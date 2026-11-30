@@ -1,26 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Download RBE Monitor Desktop</title>
-  <meta http-equiv="refresh" content="1;url=https://github.com/anthonyshishokitop-stack/RBE/releases/download/v2.8.2/RBE.Monitor.Enterprise.Setup.2.8.2.exe">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Download RBE Monitor Enterprise Desktop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --primary: #0c4a6e;
+      --primary-light: #0369a1;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(145deg, #0b1220 0%, #0c4a6e 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f1f5f9;
+      padding: 20px;
+    }
+    .card {
+      background: #111827;
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      max-width: 520px;
+      width: 100%;
       text-align: center;
-      padding-top: 100px;
-      background: #0c4a6e;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      border: 1px solid #1e293b;
+    }
+    .logo {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, #0c4a6e, #0369a1);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      margin: 0 auto 1.5rem;
       color: white;
     }
-    a {
-      color: #38bdf8;
-      font-size: 1.2rem;
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
     }
+    .version {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #0c4a6e, #0369a1);
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(12,74,110,0.4);
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(12,74,110,0.5);
+    }
+    .note {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .note strong { color: #e2e8f0; }
   </style>
 </head>
 <body>
-  <h1>RBE Monitor Enterprise – Desktop Version</h1>
-  <p>Your download should start automatically...</p>
-  <p>If it doesn't, <a href="https://github.com/anthonyshishokitop-stack/RBE/releases/download/v2.8.2/RBE.Monitor.Enterprise.Setup.2.8.2.exe">click here to download</a>.</p>
+  <div class="card">
+    <div class="logo">RBE</div>
+    <h1>RBE Monitor Enterprise</h1>
+    <p class="version">Desktop Version 2.8.2 for Windows</p>
+
+    <!-- REPLACE THE LINK BELOW WITH YOUR REAL GITHUB DOWNLOAD LINK -->
+    <a class="btn" href="https://github.com/anthonyshishokitop-stack/RBE/releases/download/v2.8.2/RBE.Monitor.Enterprise.Setup.2.8.2.exe">
+      ↓ Download for Windows
+    </a>
+
+    <p class="note">
+      <strong>Important:</strong> Windows may show a security warning because the app is not code-signed.<br>
+      Click <strong>More info</strong> → <strong>Run anyway</strong> to install.
+    </p>
+  </div>
 </body>
 </html>
