@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>RBE Monitor Enterprise 2.8.2 | Reliability Improvement</title>
-  <meta name="description" content="Enterprise asset reliability platform for mining operations — availability, MTBF/MTTR (data-density gated), structured status, audit trails and data-quality metrics."/>
+  <meta name="description" content="RBE operational reliability monitoring, equipment status, maintenance planning and reporting."/>
 
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com https://www.googletagmanager.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://tessdata.projectnaptha.com blob: data:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -1022,8 +1022,8 @@
         <li data-section="data-cleanup" data-roles="admin" data-tooltip="Data Cleanup" data-keywords="delete erase clean remove purge data shaft type admin">
           <i class="fas fa-trash-alt"></i><span class="menu-label">Data Cleanup</span>
         </li>
-        <li data-section="enterprise-support" data-roles="admin,executive,reliability" data-tooltip="Support & SLA" data-keywords="support sla governance platform">
-          <i class="fas fa-headset"></i><span class="menu-label">Support &amp; SLA</span>
+        <li data-section="enterprise-support" data-roles="admin,executive,reliability" data-tooltip="Support & Platform" data-keywords="support governance platform">
+          <i class="fas fa-headset"></i><span class="menu-label">Support &amp; Platform</span>
         </li>
 
         <li id="logout-btn" data-tooltip="Logout">
@@ -1033,7 +1033,6 @@
 
       <div class="version-footer">
         <div class="enterprise-badge" style="margin-bottom:0.45rem;"><i class="fas fa-cube"></i> ENTERPRISE 2.8.2</div>
-        <span class="sla-pill" style="margin-top:0.4rem;background:rgba(22,163,74,0.2);color:#86efac;border-color:rgba(134,239,172,0.3);"><i class="fas fa-check-circle"></i> 99.5% target SLA</span>
       </div>
     </aside>
 
@@ -1065,11 +1064,10 @@
 
           <div class="compliance-bar">
             <span class="enterprise-badge"><i class="fas fa-cube"></i> ENTERPRISE</span>
-            <span><i class="fas fa-lock"></i> TLS · Data residency ZA</span>
+            <span><i class="fas fa-lock"></i> Account and access controls</span>
             <span><i class="fas fa-user-shield"></i> RBAC active</span>
             <span><i class="fas fa-user-lock"></i> Invite-only accounts · Shaft-scoped RBAC · Dual audit</span>
             <span><i class="fas fa-heartbeat"></i> <a href="#" onclick="show('reliability-center');return false;" style="color:#93c5fd;text-decoration:underline;">Reliability Center</a></span>
-            <span class="sla-pill" style="background:rgba(22,163,74,0.2);color:#86efac;border-color:rgba(134,239,172,0.35);"><i class="fas fa-check-circle"></i> Event monitoring</span>
           </div>
           <div id="data-quality-bar" class="summary-alert-bar info" style="margin-top:0.5rem;">
             <div><i class="fas fa-database" style="margin-right:6px;"></i><strong>Data Quality:</strong> <span id="dq-summary-text">Calculating…</span></div>
@@ -1311,6 +1309,15 @@
               <button class="btn btn-primary" onclick="exportMaintPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
             </div>
           </div>
+          <div class="card" id="weekly-planned-maintenance" style="margin-bottom:1rem;">
+            <div class="ri-head"><div><h2><i class="fas fa-calendar-week"></i> Weekly planned service maintenance</h2>
+              <p style="color:var(--text-3);font-size:.84rem;margin-top:.2rem;">Scheduled work for the selected shaft and current week. Records show the equipment, planned service, work scope and assigned details where captured.</p></div>
+              <div class="ri-actions"><button class="btn btn-primary" type="button" onclick="exportWeeklyMaintenancePDF()"><i class="fas fa-file-pdf"></i> Weekly plan PDF</button>
+              <button class="btn btn-primary" type="button" onclick="exportWeeklyMaintenanceExcel()"><i class="fas fa-file-excel"></i> Weekly plan Excel</button></div></div>
+            <div id="weekly-maintenance-summary" class="kpi-grid" style="margin:.5rem 0;"></div>
+            <div class="ri-tbl"><table style="min-width:900px;"><thead><tr><th>Planned date</th><th>Equipment</th><th>Shaft</th><th>Service / work scope</th><th>Interval</th><th>Last completed</th><th>Responsible person</th><th>Work status</th></tr></thead><tbody id="weekly-maintenance-tbody"></tbody></table></div>
+            <p id="weekly-maintenance-note" style="font-size:.78rem;color:var(--text-3);margin-top:.55rem;">Only scheduled records with a valid due date in the current Monday–Sunday week are listed. Missing details are shown as “Not recorded”.</p>
+          </div>
           <div id="maint-summary-bar" class="summary-alert-bar hidden"></div>
           <div class="quick-find-bar">
             <label for="qf-maint"><i class="fas fa-search"></i> Find</label>
@@ -1319,8 +1326,8 @@
             <button type="button" class="btn" style="padding:0.4rem 0.85rem;background:var(--surface);border:1px solid var(--border);" onclick="clearQuickFind('maint-table','qf-maint')">Clear</button>
           </div>
           <div style="overflow-x:auto;">
-            <table id="maint-table">
-              <thead><tr><th>Equipment</th><th>Task</th><th>Interval</th><th>Last Done</th><th>Due</th><th>Days Left</th><th>Source</th><th>Actions</th></tr></thead>
+            <table id="maint-table" style="min-width:980px;">
+              <thead><tr><th>Equipment</th><th>Shaft</th><th>Service / work scope</th><th>Interval</th><th>Last Done</th><th>Due</th><th>Days Left</th><th>Source</th><th>Actions</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -1523,13 +1530,12 @@
           <div class="header-bar">
             <h1><i class="fas fa-industry"></i> Reliability Center</h1>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <span class="sla-pill"><i class="fas fa-chart-line"></i> Event-risk analytics (heuristic)</span>
               <button class="btn btn-primary" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);color:white;" onclick="exportReliabilityPDF()"><i class="fas fa-file-pdf"></i> Executive PDF</button>
             </div>
           </div>
           <div class="compliance-bar">
             <span><i class="fas fa-lock"></i> Encrypted in transit (TLS)</span>
-            <span><i class="fas fa-map-marker-alt"></i> Data residency: South Africa</span>
+            <span><i class="fas fa-map-marker-alt"></i> Operational data controls</span>
             <span><i class="fas fa-user-shield"></i> Role-based access control</span>
             <span><i class="fas fa-history"></i> Full audit trail</span>
             <span><i class="fas fa-server"></i> Continuous monitoring</span>
@@ -1738,53 +1744,18 @@
           </div>
         </section>
 
-        <!-- ENTERPRISE SUPPORT & SLA -->
+        <!-- PLATFORM OVERVIEW -->
         <section id="enterprise-support" class="hidden">
-          <div class="header-bar">
-            <h1><i class="fas fa-headset"></i> Support, SLA &amp; Platform Governance</h1>
-          </div>
-          <div class="compliance-bar">
-            <span><i class="fas fa-globe"></i> Global-ready architecture</span>
-            <span><i class="fas fa-clock"></i> Target uptime 99.5%</span>
-            <span><i class="fas fa-code-branch"></i> Continuous improvement cadence</span>
-          </div>
-          <div class="kpi-grid">
-            <div class="kpi-card green"><i class="fas fa-check-circle"></i><h2>99.5%</h2><p>Target SLA (uptime)</p></div>
-            <div class="kpi-card blue"><i class="fas fa-bolt"></i><h2>&lt; 4h</h2><p>Critical incident response</p></div>
-            <div class="kpi-card purple"><i class="fas fa-sync"></i><h2>Bi-weekly</h2><p>R&amp;D / release cycle</p></div>
-            <div class="kpi-card orange"><i class="fas fa-map-marker-alt"></i><h2>ZA</h2><p>Primary data residency</p></div>
-          </div>
+          <div class="header-bar"><h1><i class="fas fa-headset"></i> Support &amp; Platform Overview</h1></div>
           <div class="card">
-            <h2><i class="fas fa-shield-alt"></i> Enterprise controls in this build</h2>
-            <ul style="margin:0.75rem 0 0 1.25rem;line-height:1.7;color:var(--text-2);">
-              <li><strong>Role-based access</strong> — admin, reliability, operations, executive, viewer with menu and action gating</li>
-              <li><strong>Audit trail</strong> — actor, action, timestamp, equipment context on critical writes</li>
-              <li><strong>Data residency indicator</strong> — South Africa primary; TLS in transit via Firebase</li>
-              <li><strong>Reliability layer</strong> — Event-based risk scores, gated MTBF/MTTR, data-quality metrics (RUL deferred until calibrated models exist)</li>
-              <li><strong>Export &amp; governance</strong> — Executive PDF/Excel for board and reliability reviews</li>
+            <h2><i class="fas fa-shield-alt"></i> Available platform functions</h2>
+            <ul style="margin:.75rem 0 0 1.25rem;line-height:1.8;color:var(--text-2);">
+              <li>Role-based menu and action access as configured in this application.</li>
+              <li>Equipment status history, maintenance planning and operational reporting.</li>
+              <li>Availability and reliability indicators calculated from recorded equipment events.</li>
+              <li>PDF and spreadsheet exports generated from the currently available application data.</li>
             </ul>
-          </div>
-          <div class="card">
-            <h2><i class="fas fa-rocket"></i> Roadmap toward Emerson / ABB / AVEVA class</h2>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:0.75rem;">
-              <div style="padding:1rem;background:var(--surface-2);border-radius:10px;border-left:4px solid var(--primary);">
-                <strong>Near term</strong>
-                <p style="margin:0.4rem 0 0;font-size:0.88rem;color:var(--text-3);">IoT/sensor connectors, historian API, webhook alerts, SSO (SAML/OIDC)</p>
-              </div>
-              <div style="padding:1rem;background:var(--surface-2);border-radius:10px;border-left:4px solid var(--warning);">
-                <strong>Mid term</strong>
-                <p style="margin:0.4rem 0 0;font-size:0.88rem;color:var(--text-3);">Calibrated reliability models, multi-site hierarchy, CMMS/ERP bi-directional sync (Phase 3–4)</p>
-              </div>
-              <div style="padding:1rem;background:var(--surface-2);border-radius:10px;border-left:4px solid var(--success);">
-                <strong>Strategic</strong>
-                <p style="margin:0.4rem 0 0;font-size:0.88rem;color:var(--text-3);">Digital twins, edge agents, global support org, formal SOC 2 / ISO program</p>
-              </div>
-            </div>
-          </div>
-          <div class="card">
-            <h2><i class="fas fa-life-ring"></i> Support channels</h2>
-            <p style="color:var(--text-2);">For production deployment: designate a platform owner, define RACI for reliability vs operations, and route critical alerts to on-call. This build is ready for site-level use and staged enterprise pilot; full 24/7 global support requires vendor or internal SRE capability beyond the application shell.</p>
-            <p style="margin-top:0.75rem;font-size:0.9rem;"><strong>Version:</strong> RBE Monitor Enterprise 2.2 · <strong>Build focus:</strong> stability fixes — shaft-scoped writes, invite/RBAC clarity, import safety, dual-SDK removed</p>
+            <p style="margin-top:.8rem;color:var(--text-3);font-size:.82rem;">This page describes functions present in the application. It does not state an uptime commitment, incident-response target, hosting location, certification or service-level guarantee.</p>
           </div>
         </section>
 
@@ -1871,6 +1842,10 @@
         <div class="form-group"><label>Task</label><input id="edit-task" type="text" required></div>
         <div class="form-group"><label>Interval</label><select id="edit-interval"><option>weekly</option><option>monthly</option><option>quarterly</option></select></div>
         <div class="form-group"><label>Last Done</label><input id="edit-last" type="date" required></div>
+        <div class="form-group"><label>Planned service date</label><input id="edit-due" type="date"></div>
+        <div class="form-group"><label>Detailed service scope</label><textarea id="edit-service-description" rows="3" placeholder="Describe inspections, components, measurements and work to be completed"></textarea></div>
+        <div class="form-group"><label>Responsible artisan / team</label><input id="edit-responsible" type="text"></div>
+        <div class="form-group"><label>Work status</label><select id="edit-work-status"><option>Scheduled</option><option>In Progress</option><option>Completed</option><option>Deferred</option><option>Cancelled</option></select></div>
         <button type="submit" class="btn btn-primary">Save</button>
       </form>
     </div>
@@ -1887,7 +1862,11 @@
         <div class="form-group"><label>Task</label><input type="text" required></div>
         <div class="form-group"><label>Interval</label><select><option>weekly</option><option>monthly</option><option>quarterly</option></select></div>
         <div class="form-group"><label>Last Done</label><input id="m-last" type="date" required></div>
-        <button type="submit" class="btn btn-primary">Add Task</button>
+        <div class="form-group"><label>Planned service date</label><input id="m-due" type="date" required></div>
+        <div class="form-group"><label>Detailed service scope <span style="color:var(--danger)">*</span></label><textarea id="m-service-description" rows="3" required placeholder="Describe the actual planned work: inspection points, components, checks, lubrication, adjustments and acceptance checks"></textarea></div>
+        <div class="form-group"><label>Responsible artisan / team</label><input id="m-responsible" type="text" placeholder="Name, artisan number or maintenance team"></div>
+        <div class="form-group"><label>Work status</label><select id="m-work-status"><option>Scheduled</option><option>In Progress</option><option>Completed</option><option>Deferred</option></select></div>
+        <button type="submit" class="btn btn-primary">Add Planned Service</button>
       </form>
     </div>
   </div>
@@ -3331,13 +3310,11 @@
       const wantShaft = currentShaftFilter ? normaliseShaftName(currentShaftFilter) : null;
       list = list.filter(u => {
         const uid = normaliseEquipId(u.equipmentId || u.locoNumber);
-        // Primary: equipment doc is in the filtered set
-        if (allowedIds.has(uid)) return true;
-        // Secondary: update carries a shaft that matches the UI/RBAC filter
-        // (covers rows where equipment doc is missing or has a legacy shaft name)
+        // Resolve shaft first; IDs can be reused across shafts in legacy imports.
+        const knownEq = (equipment || []).find(e => normaliseEquipId(e.id) === uid);
+        const updateShaft = normaliseShaftName(u.shaft) || (knownEq ? normaliseShaftName(knownEq.shaft) : '');
         if (wantShaft) {
-          const us = normaliseShaftName(u.shaft);
-          if (us && us === wantShaft) {
+          if (updateShaft === wantShaft) {
             // Honour type filter if set
             if (currentTypeFilter) {
               const eq = eqById.get(uid) || (equipment || []).find(e => normaliseEquipId(e.id) === uid);
@@ -3353,6 +3330,7 @@
           }
           return false;
         }
+        if (allowedIds.has(uid)) return true;
         // RBAC only (no UI shaft filter): allow if update shaft is in allowedShafts
         if (ENFORCE_SHAFT_SCOPE && (currentUserRole || '') !== 'admin') {
           const us = normaliseShaftName(u.shaft);
@@ -3386,13 +3364,10 @@
       ? null
       : (currentAllowedShafts || []).map(normaliseShaftName).filter(Boolean);
     list = list.filter(m => {
-      const mid = normaliseEquipId(m.equipment);
-      if (mid && allowed.has(mid)) return true;
-      // Fallback: maintenance row may carry shaft, or equipment exists outside filtered set with matching shaft
+      const mid = normaliseEquipId(m.equipment || m.equipmentId);
       const mShaft = normaliseShaftName(m.shaft) || shaftByEquip.get(mid) || '';
-      if (wantShaft) {
-        return !!mShaft && mShaft === wantShaft;
-      }
+      if (wantShaft) return !!mShaft && mShaft === wantShaft && (!currentTypeFilter || (equipment || []).some(e => normaliseEquipId(e.id) === mid && inferEquipmentType(e) === currentTypeFilter));
+      if (mid && allowed.has(mid)) return true;
       // All Shafts + RBAC: allow if shaft is in role scope (or admin)
       if (roleAllowed === null) return true; // admin — include orphan maint rows
       if (!roleAllowed.length) return false;
@@ -3425,8 +3400,13 @@
     const chip = document.getElementById('filter-status-chip');
     if (chip) chip.textContent = (currentShaftFilter || 'All Shafts') + ' · ' + (currentTypeFilter || 'All Types');
     syncSearchFilterIndicators();
+    // Invalidate cached views so the shaft selection is applied consistently when users switch tabs.
+    document.querySelectorAll('section[data-rk-ok="1"]').forEach(sec => { sec.dataset.rkOk = '0'; });
+    if (window._statusCache && typeof window._statusCache.clear === 'function') window._statusCache.clear();
+    if (window._relCache && typeof window._relCache.clear === 'function') window._relCache.clear();
     refreshCurrentView();
     if (typeof refreshTextMiningInsights === 'function') refreshTextMiningInsights();
+    if (typeof renderWeeklyMaintenance === 'function') renderWeeklyMaintenance();
   }
   window.applySystemFilters = applySystemFilters;
   function clearSystemFilters() {
@@ -3969,8 +3949,8 @@
       }
       availabilityLabel = avail.toFixed(1) + '%';
     } else if (!hasObservation) {
-      avail = currentlyDown ? null : 100;
-      availabilityLabel = currentlyDown ? 'Insufficient data' : '100.0%';
+      avail = null;
+      availabilityLabel = 'Insufficient data';
     }
 
     const lastMs = last ? _eventTimeMs(last) : 0;
@@ -4060,15 +4040,30 @@
     let mtbfLabel = 'Insufficient data';
     let mttrLabel = 'Insufficient data';
     if (fails >= 1) {
-      const hoursSpan = Math.max(24, per.hours);
-      const upH = Math.max(0, hoursSpan - Math.min(downtime, hoursSpan));
+      const hoursSpan = Math.max(0, Number(per.hours) || 0);
+      const downH = Math.min(Math.max(0, Number(downtime) || 0), hoursSpan);
+      const upH = Math.max(0, hoursSpan - downH);
       mtbf = upH / fails;
       mtbfLabel = mtbf.toFixed(1) + ' h' + (fails < MIN_FAILURES_FOR_MTBF || periodDays < MIN_DAYS_FOR_MTBF ? ' (low confidence)' : '');
-      if (downtime > 0) {
-        mttr = downtime / fails;
-        mttrLabel = mttr.toFixed(1) + ' h' + (fails < MIN_FAILURES_FOR_MTBF ? ' (low confidence)' : '');
+      // MTTR is based on completed repairs, not every failure report. An open failure is not a completed repair.
+      const openFailure = (st.status === 'Down' || st.status === 'Restricted') ? 1 : 0;
+      const completedRepairs = Math.max(0, fails - openFailure);
+      // Exclude the still-open event's elapsed downtime from completed-repair time.
+      let openDownH = 0;
+      if (openFailure && eu.length) {
+        const lastEvent = eu[eu.length - 1];
+        if (isFailureEvent(lastEvent)) {
+          const eventMs = _eventTimeMs(lastEvent);
+          const fromMs = Math.max(eventMs || per.start.getTime(), per.start.getTime());
+          openDownH = Math.max(0, (Date.now() - fromMs) / 3600000);
+        }
+      }
+      const completedDownH = Math.max(0, downH - Math.min(downH, openDownH));
+      if (completedRepairs > 0) {
+        mttr = completedDownH / completedRepairs;
+        mttrLabel = mttr.toFixed(1) + ' h' + (completedRepairs < MIN_FAILURES_FOR_MTBF ? ' (low confidence)' : '');
       } else {
-        mttrLabel = '0 h (no downtime logged)';
+        mttrLabel = 'Insufficient data (no completed repair)';
       }
     }
 
@@ -4139,15 +4134,9 @@
     const st = getEquipmentStatus(id);
     const m = getReliabilityMetrics(id);
     const fails = Math.max(0, st.failures || 0);
-    const downtime = st.downtime || 0;
-    const per = getSystemPeriod();
-    const hoursSpan = Math.max(24, per.hours);
-    let mtbf = null, mttr = null;
-    if (fails > 0) {
-      mtbf = Math.max(0, (hoursSpan - downtime) / fails);
-      mttr = downtime / fails;
-    }
-    const high = fails >= MIN_FAILURES_FOR_MTBF && Math.ceil(per.days) >= MIN_DAYS_FOR_MTBF;
+    const mtbf = m.mtbf;
+    const mttr = m.mttr;
+    const high = fails >= MIN_FAILURES_FOR_MTBF && Math.ceil(getSystemPeriod().days) >= MIN_DAYS_FOR_MTBF;
     return {
       id,
       shaft: (typeof parseEquipKey === 'function' ? parseEquipKey(id).shaft : '') || st.shaft || '—',
@@ -4882,6 +4871,7 @@
 
     try { renderTrendCharts(); } catch (e) { console.warn('Trend charts', e); }
     renderUpcomingMaintenance();
+    renderWeeklyMaintenance();
   }
 
   function renderUpcomingMaintenance() {
@@ -5293,14 +5283,19 @@
     if (fails > 0) {
       r.mttf = upH / fails;
       r.mttfLabel = r.mttf.toFixed(1);
-      r.mttr = down / fails;
-      r.mttrLabel = r.mttr.toFixed(1);
+      const completedRepairs = Math.max(0, fails - ((st.status === 'Down' || st.status === 'Restricted') ? 1 : 0));
+      if (completedRepairs > 0) {
+        r.mttr = down / completedRepairs;
+        r.mttrLabel = r.mttr.toFixed(1);
+      } else {
+        r.mttrLabel = 'No completed repair';
+      }
     } else {
       r.mttfLabel = 'No failures (≥ ' + Math.round(upH) + ' h)';
       r.mttrLabel = '—';
     }
     if (repairs > 0) {
-      r.mtbr = periodH / repairs;
+      r.mtbr = upH / repairs;
       r.mtbrLabel = r.mtbr.toFixed(1);
     } else {
       r.mtbrLabel = fails > 0 ? 'No repair completed yet' : 'No repairs';
@@ -5807,7 +5802,76 @@
   }
   window.openEquipmentRowActions = openEquipmentRowActions;
 
+  function weeklyMaintenanceRows() {
+    const now = new Date();
+    const monday = new Date(now); monday.setHours(0,0,0,0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const sunday = new Date(monday); sunday.setDate(sunday.getDate() + 7);
+    const rows = getFilteredMaintenance().map(m => {
+      const due = resolveMaintDue(m);
+      if (!due || !/^\\d{4}-\\d{2}-\\d{2}$/.test(due)) return null;
+      const dt = new Date(due + 'T12:00:00');
+      if (isNaN(dt.getTime()) || dt < monday || dt >= sunday) return null;
+      const eq = (equipment || []).find(e => normaliseEquipId(e.id) === normaliseEquipId(m.equipment || m.equipmentId));
+      return {
+        date: due, equipment: m.equipment || m.equipmentId || '—',
+        shaft: m.shaft || (eq && eq.shaft) || '—',
+        task: [m.task || m.description || 'Service', m.serviceDescription || 'Detailed scope not recorded'].join(' — '),
+        interval: m.interval || m.frequency || m.pmInterval || '—',
+        lastDone: m.lastDone || m.lastService || m.completedDate || '—',
+        responsible: m.responsiblePerson || m.assignedTo || m.artisan || m.technician || 'Not recorded',
+        status: m.workStatus || m.status || (m.source === 'failure-pattern' ? 'Predictive — verify plan' : 'Scheduled')
+      };
+    }).filter(Boolean).sort((a,b) => a.date.localeCompare(b.date) || a.equipment.localeCompare(b.equipment));
+    return {rows, monday, sunday};
+  }
+  function renderWeeklyMaintenance() {
+    const data = weeklyMaintenanceRows(), body = document.getElementById('weekly-maintenance-tbody');
+    const summary = document.getElementById('weekly-maintenance-summary');
+    if (!body) return;
+    const rows = data.rows;
+    if (summary) summary.innerHTML = [
+      ['Scheduled services', rows.length], ['Distinct equipment', new Set(rows.map(r => r.equipment)).size],
+      ['Selected shaft', currentShaftFilter || 'All permitted shafts']
+    ].map(x => `<div class="kpi-card"><p>${escapeHtml(x[0])}</p><h2 style="font-size:1.15rem;">${escapeHtml(x[1])}</h2></div>`).join('');
+    body.innerHTML = rows.length ? rows.map(r => `<tr>
+      <td>${escapeHtml(r.date)}</td><td><strong>${escapeHtml(r.equipment)}</strong></td><td>${escapeHtml(r.shaft)}</td>
+      <td style="white-space:normal;min-width:220px;">${escapeHtml(r.task)}</td><td>${escapeHtml(r.interval)}</td>
+      <td>${escapeHtml(r.lastDone)}</td><td>${escapeHtml(r.responsible)}</td><td>${escapeHtml(r.status)}</td></tr>`).join('')
+      : '<tr><td colspan="8" style="text-align:center;padding:1.2rem;color:var(--text-3);">No planned services are scheduled for this week in the selected shaft scope.</td></tr>';
+  }
+  window.exportWeeklyMaintenanceExcel = function() {
+    const rows = weeklyMaintenanceRows().rows;
+    if (!window.XLSX) { showToast('Excel export library is unavailable', 'error'); return; }
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows.map(r => ({
+      'Planned date':r.date,'Equipment ID':r.equipment,'Shaft':r.shaft,'Service / work scope':r.task,
+      'Interval':r.interval,'Last completed':r.lastDone,'Responsible person':r.responsible,'Work status':r.status
+    })));
+    ws['!cols'] = [{wch:15},{wch:20},{wch:20},{wch:48},{wch:16},{wch:16},{wch:26},{wch:24}];
+    XLSX.utils.book_append_sheet(wb, ws, 'Weekly Service Plan');
+    XLSX.writeFile(wb, 'RBE_Weekly_Planned_Maintenance_' + new Date().toISOString().slice(0,10) + '.xlsx');
+  };
+  window.exportWeeklyMaintenancePDF = function() {
+    if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF export library is unavailable', 'error'); return; }
+    const rows = weeklyMaintenanceRows().rows;
+    const doc = new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const w = doc.internal.pageSize.getWidth();
+    doc.setFillColor(12,74,110); doc.rect(0,0,w,22,'F');
+    doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text('RBE | WEEKLY PLANNED SERVICE MAINTENANCE',12,10);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.text('Shaft scope: ' + (currentShaftFilter || 'All permitted shafts') + '  |  Generated: ' + new Date().toLocaleString('en-ZA'),12,17);
+    doc.setTextColor(15,23,42); doc.setFontSize(10);
+    if (typeof doc.autoTable !== 'function') { showToast('PDF table component is unavailable', 'error'); return; }
+    doc.autoTable({startY:28,head:[['Planned date','Equipment','Shaft','Service / work scope','Interval','Last completed','Responsible person','Work status']],
+      body:rows.map(r=>[r.date,r.equipment,r.shaft,r.task,r.interval,r.lastDone,r.responsible,r.status]),
+      styles:{font:'helvetica',fontSize:7,cellPadding:2.5,overflow:'linebreak'},
+      headStyles:{fillColor:[12,74,110],textColor:255,fontStyle:'bold'},
+      alternateRowStyles:{fillColor:[241,245,249]},margin:{left:10,right:10,bottom:15},
+      didDrawPage:()=>{const h=doc.internal.pageSize.getHeight();doc.setFontSize(7);doc.setTextColor(100,116,139);doc.text('RBE operational planning report | Verify work execution against approved work orders.',10,h-7);}});
+    doc.save('RBE_Weekly_Planned_Maintenance_' + new Date().toISOString().slice(0,10) + '.pdf');
+  };
   function populateMaintTable() {
+    renderWeeklyMaintenance();
     const list = getFilteredMaintenance();
     let overdue = 0, dueSoon = 0, pattern = 0;
     const rows = list.map(m => {
@@ -5819,12 +5883,13 @@
       const escEq = escJs(m.equipment || '');
       const escId = escJs(m.id || '');
       return `<tr class="row-clickable" onclick="openMaintRowActions('${escEq}','${escId}')" title="Click for actions">
-        <td>${m.equipment}</td><td>${m.task}</td><td>${m.interval || '-'}</td><td>${m.lastDone || '-'}</td>
-        <td>${m.dueDate || calculateNextDue(m.lastDone, m.interval) || '-'}</td><td>${disp}</td><td>${source}</td>
+        <td>${escapeHtml(m.equipment || m.equipmentId || '—')}</td><td>${escapeHtml(m.shaft || (equipment.find(e => normaliseEquipId(e.id) === normaliseEquipId(m.equipment)) || {}).shaft || '—')}</td>
+        <td>${escapeHtml([m.task || m.description || 'Service', m.serviceDescription || 'Detailed scope not recorded'].join(' — '))}</td><td>${escapeHtml(m.interval || m.frequency || '-')}</td><td>${escapeHtml(m.lastDone || m.lastService || '-')}</td>
+        <td>${escapeHtml(resolveMaintDue(m) || '-')}</td><td>${disp}</td><td>${source}</td>
         <td style="color:var(--text-3);font-size:0.85rem;"><i class="fas fa-ellipsis-h"></i> Actions</td></tr>`;
     });
     if (!rows.length) {
-      document.querySelector('#maint-table tbody').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:16px;">No tasks</td></tr>';
+      document.querySelector('#maint-table tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:16px;">No tasks</td></tr>';
       setSummaryBar('maint-summary-bar', '');
       return;
     }
@@ -6309,7 +6374,7 @@
     doc.text('RBE MONITOR', 14, 10);
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
-    doc.text('Rustenburg Based Operations – Executive Report', 14, 16);
+    doc.text('Reliability & Business Excellence | Operational Report', 14, 16);
     doc.setTextColor(15, 23, 42);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(16);
@@ -6325,7 +6390,7 @@
       doc.line(14, pageHeight - 12, pageWidth - 14, pageHeight - 12);
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
-      doc.text(`Generated ${new Date().toLocaleString('en-ZA')}  |  Confidential – RBE Executive`, 14, pageHeight - 7);
+      doc.text(`Generated ${new Date().toLocaleString('en-ZA')}  |  RBE Operational Report | Controlled copy when approved`, 14, pageHeight - 7);
       doc.text(`Page ${pageNum}`, pageWidth - 14, pageHeight - 7, { align: 'right' });
     };
     return { doc, pageWidth, pageHeight, addFooter, startY: subtitle ? 45 : 38 };
@@ -6424,18 +6489,18 @@
     const ids = new Set(getFilteredEquipment().map(e => String(e.id)));
     getFilteredUpdates().forEach(u => { if (u.equipmentId) ids.add(String(u.equipmentId)); });
     const idList = [...ids].filter(id => !isUnknownEquipmentId(id)).sort((a,b) => String(a).localeCompare(String(b), undefined, {numeric:true}));
-    let up = 0, down = 0, totalAvail = 0, totalFailures = 0, totalDownHrs = 0;
+    let up = 0, down = 0, totalAvail = 0, availCount = 0, totalFailures = 0, totalDownHrs = 0;
     const statusRows = [];
     idList.forEach(id => {
       const st = getEquipmentStatus(id);
       if (st.status === 'Up') up++; else down++;
       const av = parseFloat(st.availability);
-      totalAvail += isFinite(av) ? av : 100;
+      if (isFinite(av)) { totalAvail += av; availCount++; }
       totalFailures += st.failures || 0;
       totalDownHrs += st.downtime || 0;
       statusRows.push({ id, st });
     });
-    const avgAvail = idList.length ? (totalAvail / idList.length).toFixed(1) : '100.0';
+    const avgAvail = availCount ? (totalAvail / availCount).toFixed(1) : '—';
     const opPct = idList.length ? ((up / idList.length) * 100).toFixed(1) : '100.0';
 
     let sumRisk = 0, riskN = 0, critical = 0, highAnomaly = 0;
@@ -7519,12 +7584,17 @@ document.getElementById('add-eq-form').addEventListener('submit', async e => {
     e.preventDefault();
     const id = document.getElementById('edit-index').value;
     try {
-      updateDoc(doc(db, "maintenance", id), {
+      await updateDoc(doc(db, "maintenance", id), {
         equipment: document.getElementById('edit-equipment').value,
         task: document.getElementById('edit-task').value,
         interval: document.getElementById('edit-interval').value,
-        lastDone: document.getElementById('edit-last').value
-      }).catch(err => showToast('Save failed: ' + err.message, 'error'));
+        lastDone: document.getElementById('edit-last').value,
+        dueDate: document.getElementById('edit-due').value || '',
+        serviceDescription: document.getElementById('edit-service-description').value.trim(),
+        responsiblePerson: document.getElementById('edit-responsible').value.trim(),
+        workStatus: document.getElementById('edit-work-status').value,
+        shaft: resolveShaftForEquipment(document.getElementById('edit-equipment').value, '')
+      });
       closeModal('edit-modal');
       refreshCurrentView();
     } catch (err) { alert('Error: ' + err.message); }
@@ -7533,17 +7603,21 @@ document.getElementById('add-eq-form').addEventListener('submit', async e => {
   document.getElementById('add-maint-form').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target;
-    const maintEquip = String(f[0].value || '').trim();
+    const maintEquip = String(f.querySelector('input[list="loco-list"]').value || '').trim();
     const data = {
       equipment: maintEquip,
-      task: String(f[1].value || '').trim(),
-      interval: f[2].value,
-      lastDone: f[3].value,
+      task: String(f.querySelector('input[type="text"]').value || '').trim(),
+      interval: f.querySelector('select').value,
+      lastDone: document.getElementById('m-last').value,
+      dueDate: document.getElementById('m-due').value,
+      serviceDescription: document.getElementById('m-service-description').value.trim(),
+      responsiblePerson: document.getElementById('m-responsible').value.trim(),
+      workStatus: document.getElementById('m-work-status').value,
       shaft: resolveShaftForEquipment(maintEquip, ''),
       source: 'manual',
       createdAt: new Date().toISOString()
     };
-    if (!data.equipment || !data.task || !data.lastDone) return alert('Required fields missing');
+    if (!data.equipment || !data.task || !data.lastDone || !data.dueDate || !data.serviceDescription) return alert('Equipment, task, last completed date, planned service date and detailed service scope are required.');
     try {
       addDoc(collection(db, "maintenance"), data).catch(err => showToast('Save failed: ' + err.message, 'error'));
       showToast('Maintenance task added', 'success'); closeModal('add-maint-modal'); e.target.reset();
@@ -10105,10 +10179,10 @@ window.RBE = {
         'Purge or clean data by shaft / type and related admin tools. Destructive — use carefully.'
     },
     support: {
-      title: 'Support & SLA',
-      where: 'Sidebar → <strong>Support & SLA</strong> (admin, executive, reliability).',
+      title: 'Support & Platform',
+      where: 'Sidebar → <strong>Support & Platform</strong> (admin, executive, reliability).',
       body:
-        'Platform governance, support channels, and SLA targets (e.g. 99.5% target SLA badge).'
+        'Platform overview and available support channels. No uptime, response-time or hosting-location commitment is represented.'
     },
     rbac: {
       title: 'Roles, shafts & data scope',
@@ -10117,7 +10191,9 @@ window.RBE = {
         '• <strong>RBAC</strong>: menu items and actions are role-gated (admin, operations, reliability, executive, viewer).<br>' +
         '• <strong>Shaft scope</strong>: users only see equipment and events for shafts they are assigned.<br>' +
         '• Dashboard shaft/type filters further narrow what KPIs, charts, and Ask RBE data answers use.<br>' +
-        '• Metrics are <strong>data-density gated</strong> — no invented MTBF/MTTR defaults when history is thin.<br>' +
+        '• Availability = (analysis-window hours − recorded downtime within the window) ÷ analysis-window hours × 100; unavailable when observation data is insufficient.<br>' +
+        '• MTBF = operating hours ÷ recorded failure events. MTTR = recorded downtime ÷ completed repairs; an open failure is not counted as a completed repair.<br>' +
+        '• Metrics are <strong>data-density gated</strong> — low-confidence estimates are labelled and missing values are not replaced with 100%.<br>' +
         '• Safety / “is it safe?” answers are <strong>advisory only</strong> from logged status data — never a formal pre-use clearance.'
     },
     exports: {
@@ -10137,7 +10213,7 @@ window.RBE = {
         'Monitoring & Analytics: Text Mining & Anomaly · Reliability Center<br>' +
         'Operations: Search History · Import Reports · Log Status Update · + New Equipment<br>' +
         'Assets & Planning: Equipment Register · Maintenance Plan · Calendar<br>' +
-        'Reporting & Governance: Operations Report · Audit Trail · User Management · Data Cleanup · Support & SLA'
+        'Reporting & Governance: Operations Report · Audit Trail · User Management · Data Cleanup · Support & Platform'
     }
   };
 
