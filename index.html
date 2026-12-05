@@ -867,6 +867,30 @@
 
     @media print{.sidebar,#v23-fab,#v23-net,#v23-pal,.toast,#rbe-chat-fab,#rbe-chat-panel{display:none!important}.main{margin:0!important}body{background:#fff!important}}
 
+
+    /* ===== Ask RBE Option A — suggestions, actions, a11y ===== */
+    .rbe-suggestions {
+      display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem;
+    }
+    .rbe-sug {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+      border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s;
+      font-family: inherit;
+    }
+    .rbe-sug:hover {
+      background: var(--primary-soft); border-color: var(--primary); color: var(--primary);
+    }
+    .rbe-msg-actions {
+      display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; opacity: 0.9;
+    }
+    .rbe-msg-actions button {
+      background: transparent; border: 1px solid var(--border-light); color: var(--text-3);
+      border-radius: 6px; padding: 0.22rem 0.55rem; font-size: 0.72rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .rbe-msg-actions button:hover { color: var(--primary); border-color: var(--primary); }
+    #rbe-chat-messages { outline: none; }
     /* ── Reliability Improvement layout ── */
     #reliability-improvement .ri-wrap{max-width:1600px;margin:0 auto;padding:0 1.5rem 2rem;display:grid;gap:1.1rem;width:100%;box-sizing:border-box}
     #reliability-improvement .card{margin:0;min-width:0}
@@ -9875,7 +9899,7 @@ window.RBE = {
     <button type="button" id="rbe-chat-clear" title="Clear chat"><i class="fas fa-eraser"></i></button>
     <button type="button" id="rbe-chat-close" title="Close"><i class="fas fa-times"></i></button>
   </div>
-  <div id="rbe-chat-messages"></div>
+  <div id="rbe-chat-messages" aria-live="polite" aria-relevant="additions"></div>
   <div id="rbe-chat-input-wrap">
     <input type="text" id="rbe-chat-input" placeholder="e.g. where is MTBF? · brake faults on 11 shaft" autocomplete="off">
     <button type="button" id="rbe-chat-send" title="Send" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
@@ -9893,9 +9917,156 @@ window.RBE = {
   var clearBtn = document.getElementById('rbe-chat-clear');
   if (!fab || !panel || !msgs || !input) return;
 
-  /* one-turn context for follow-ups */
+  /* multi-turn context + history (Option A) */
   var lastCtx = { equipId: null, shaft: null, type: null, topic: null, periodKey: null };
   var welcomePoll = null;
+  var chatHistory = [];
+  var MAX_HISTORY = 12;
+  var lastUserQuery = '';
+
+  function pushHistory(role, text) {
+    chatHistory.push({ role: role, text: String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400), ts: Date.now() });
+    if (chatHistory.length > MAX_HISTORY) chatHistory = chatHistory.slice(-MAX_HISTORY);
+    saveChatLocal();
+  }
+  function recentContextSummary() {
+    if (!chatHistory.length) return '';
+    return chatHistory.slice(-6).map(function (t) {
+      return (t.role === 'user' ? 'User: ' : 'Bot: ') + t.text.slice(0, 140);
+    }).join('\n');
+  }
+  function saveChatLocal() {
+    try {
+      localStorage.setItem('rbe_ask_v1', JSON.stringify({ history: chatHistory.slice(-20), lastCtx: lastCtx }));
+    } catch (e) {}
+  }
+  function loadChatLocal() {
+    try {
+      var raw = localStorage.getItem('rbe_ask_v1');
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+  function buildSuggestions() {
+    var s = [];
+    if (lastCtx.equipId) {
+      s.push('Status of ' + lastCtx.equipId);
+      s.push('MTBF of ' + lastCtx.equipId);
+      s.push('Is ' + lastCtx.equipId + ' safe?');
+      s.push('Faults on ' + lastCtx.equipId);
+    }
+    if (lastCtx.shaft) {
+      s.push('Highest downtime on ' + lastCtx.shaft);
+      s.push('Overdue PM on ' + lastCtx.shaft);
+      s.push('Down equipment on ' + lastCtx.shaft);
+    }
+    if (lastCtx.topic === 'downtime' || lastCtx.topic === 'worst') s.push('Most reliable equipment');
+    if (lastCtx.topic === 'faults') s.push('Who reported these faults?');
+    if (lastCtx.topic === 'maintenance') s.push('Maintenance due in next 14 days');
+    if (lastCtx.topic === 'equipment' || lastCtx.topic === 'safety') s.push('Highest downtime');
+    s.push('Where is Reliability Center?');
+    s.push('What is MTBF?');
+    s.push('How do I import a PDF?');
+    var seen = {}, out = [];
+    s.forEach(function (t) {
+      var k = String(t).toLowerCase();
+      if (!seen[k]) { seen[k] = 1; out.push(t); }
+    });
+    return out.slice(0, 4);
+  }
+  function attachSuggestions(div) {
+    if (!div) return;
+    var sug = buildSuggestions();
+    if (!sug.length) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'rbe-suggestions';
+    sug.forEach(function (label) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rbe-sug';
+      b.textContent = label;
+      b.onclick = function () {
+        input.value = label;
+        send();
+      };
+      wrap.appendChild(b);
+    });
+    div.appendChild(wrap);
+  }
+  function attachActions(div, originalQuery) {
+    if (!div) return;
+    div.dataset.query = originalQuery || '';
+    var actions = document.createElement('div');
+    actions.className = 'rbe-msg-actions';
+
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.textContent = 'Copy';
+    copyBtn.title = 'Copy reply';
+    copyBtn.onclick = function () {
+      var text = div.innerText || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function () {});
+      }
+    };
+    actions.appendChild(copyBtn);
+
+    var regenBtn = document.createElement('button');
+    regenBtn.type = 'button';
+    regenBtn.textContent = 'Regenerate';
+    regenBtn.title = 'Ask again';
+    regenBtn.onclick = function () {
+      var q = div.dataset.query || lastUserQuery;
+      if (q) { input.value = q; send(); }
+    };
+    actions.appendChild(regenBtn);
+
+    if (lastCtx.equipId) {
+      var openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.textContent = 'Open equipment';
+      openBtn.onclick = function () {
+        try {
+          if (typeof show === 'function') show('search-status');
+          var el = document.getElementById('s-loco');
+          if (el) { el.value = lastCtx.equipId; }
+          var form = document.getElementById('search-form');
+          if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
+        } catch (e) {}
+      };
+      actions.appendChild(openBtn);
+    }
+    if (lastCtx.topic === 'maintenance') {
+      var mBtn = document.createElement('button');
+      mBtn.type = 'button';
+      mBtn.textContent = 'Open Maintenance Plan';
+      mBtn.onclick = function () { try { if (typeof show === 'function') show('maintenance-schedule'); } catch (e) {} };
+      actions.appendChild(mBtn);
+    }
+    if (lastCtx.topic === 'reliable' || lastCtx.topic === 'worst' || lastCtx.topic === 'downtime' || lastCtx.topic === 'equipment') {
+      var rBtn = document.createElement('button');
+      rBtn.type = 'button';
+      rBtn.textContent = 'Open Reliability Center';
+      rBtn.onclick = function () { try { if (typeof show === 'function') show('reliability-center'); } catch (e) {} };
+      actions.appendChild(rBtn);
+    }
+    if (lastCtx.topic === 'faults' || lastCtx.topic === 'reporter') {
+      var tBtn = document.createElement('button');
+      tBtn.type = 'button';
+      tBtn.textContent = 'Open Text Mining';
+      tBtn.onclick = function () { try { if (typeof show === 'function') show('text-mining'); } catch (e) {} };
+      actions.appendChild(tBtn);
+    }
+    div.appendChild(actions);
+  }
+  function addBotReply(html, originalQuery) {
+    var div = addMsg(html, 'bot');
+    attachActions(div, originalQuery);
+    attachSuggestions(div);
+    pushHistory('bot', html);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
 
   function api() { return window.RBE || null; }
   function esc(s) {
@@ -9934,10 +10105,11 @@ window.RBE = {
     var ready = dataReady();
     var chip = filterChip();
     addMsg(
-      '<strong>Ask RBE</strong> — official assistant for <em>RBE Monitor Enterprise 2.6</em>.<br>' +
-      'Ask anything about the platform (screens, workflows, metrics) <strong>or</strong> your live equipment data.<br><br>' +
+      '<strong>Ask RBE</strong> — assistant for <em>RBE Monitor Enterprise 2.8.2</em> (Option A).<br>' +
+      'Ask about the platform <strong>or</strong> live shaft-scoped equipment data. Follow-ups work — e.g. after an equipment answer try <em>and its MTBF?</em> or <em>is it safe?</em><br><br>' +
       '<strong>Platform:</strong> <em>where is MTBF?</em> · <em>how do I import a PDF?</em> · <em>what is Reliability Center?</em><br>' +
-      '<strong>Data:</strong> <em>brake faults on 11 shaft this week</em> · <em>highest downtime</em> · <em>is 511 safe?</em> · <em>overdue PM</em>' +
+      '<strong>Data:</strong> <em>brake faults on 11 shaft this week</em> · <em>highest downtime</em> · <em>is 511 safe?</em> · <em>overdue PM</em><br>' +
+      '<strong>Tips:</strong> use the suggestion chips under replies · Copy / Regenerate on every answer · Esc closes the panel' +
       '<div class="meta" style="margin-top:0.5rem">' +
       (ready
         ? ('Live data linked: ' + nEq + ' equipment · ' + nUp + ' status events · ' + nMt + ' maintenance · scope ' + esc(chip))
@@ -9983,8 +10155,18 @@ window.RBE = {
   if (closeBtn) closeBtn.onclick = closeChat;
   if (clearBtn) clearBtn.onclick = function () {
     lastCtx = { equipId: null, shaft: null, type: null, topic: null, periodKey: null };
+    chatHistory = [];
+    lastUserQuery = '';
+    try { localStorage.removeItem('rbe_ask_v1'); } catch (e) {}
     welcome();
   };
+
+  /* Esc closes chat */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && panel.classList.contains('open')) {
+      closeChat();
+    }
+  });
   if (sendBtn) sendBtn.onclick = send;
   input.onkeydown = function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
@@ -11019,13 +11201,17 @@ window.RBE = {
     var raw = String(q || '').trim();
     var t = raw.toLowerCase();
     var range = parseDateRange(raw);
+    var isFollowUp = /^(and|also|what about|how about|same|that|it|its|the same)\b/i.test(raw)
+      || (/\b(its|it|that|this|same)\b/i.test(t) && raw.split(/\s+/).length <= 8)
+      || (raw.split(/\s+/).length <= 4 && !!lastCtx.equipId);
     var shaft = extractShaft(raw) || (/\b(same|that)\s+shaft\b/.test(t) ? lastCtx.shaft : null) || null;
     var type = extractType(raw);
     var equipToken = extractEquipToken(raw);
-    if (!equipToken && lastCtx.equipId && (/\b(its|it|that|this|same)\b/.test(t) || /^(and|also)\b/.test(t))) {
+    if (!equipToken && lastCtx.equipId && (isFollowUp || /\b(its|it|that|this|same)\b/.test(t) || /^(and|also)\b/.test(t))) {
       equipToken = lastCtx.equipId;
     }
-    if (!shaft && lastCtx.shaft && /\b(there|same|that shaft)\b/.test(t)) shaft = lastCtx.shaft;
+    if (!shaft && lastCtx.shaft && (isFollowUp || /\b(there|same|that shaft)\b/.test(t))) shaft = lastCtx.shaft;
+    if (!type && lastCtx.type && isFollowUp) type = lastCtx.type;
 
     var words = tokens(raw).filter(function (w) {
       if (shaft && shaft.toLowerCase().indexOf(w) !== -1) return false;
@@ -11195,7 +11381,9 @@ window.RBE = {
     var q = (input.value || '').trim();
     if (!q) return;
     input.value = '';
+    lastUserQuery = q;
     addMsg(esc(q), 'user');
+    pushHistory('user', q);
     if (sendBtn) sendBtn.disabled = true;
     showTyping();
     setTimeout(function () {
@@ -11206,7 +11394,7 @@ window.RBE = {
         console.error(err);
         reply = 'Something went wrong. Wait for data to load, then try again.';
       }
-      addMsg(reply, 'bot');
+      addBotReply(reply, q);
       if (sendBtn) sendBtn.disabled = false;
       input.focus();
       try {
