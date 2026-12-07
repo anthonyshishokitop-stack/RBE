@@ -935,6 +935,135 @@
     .ri-imp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin:0 0 .9rem}
     .ri-imp div{padding:.55rem .7rem;border-radius:8px;border:1px solid var(--border-light);background:var(--surface-2);font-size:.8rem;display:flex;justify-content:space-between;gap:.5rem;align-items:center}
     @media(max-width:700px){#reliability-improvement .ri-wrap{padding:0 .75rem 1.25rem}#ri-kpis{grid-template-columns:repeat(2,1fr);gap:.7rem}.ri-two{grid-template-columns:1fr}}
+    /* ===== RBE drill-down + dashboard polish ===== */
+    body.rd-lock{overflow:hidden}
+    .rd-overlay{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.55);display:flex;justify-content:flex-end;backdrop-filter:blur(2px)}
+    .rd-overlay[hidden]{display:none}
+    .rd-panel{width:min(1040px,100%);height:100%;background:var(--bg);color:var(--text);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(15,23,42,.35);outline:none;animation:rdIn .22s ease-out}
+    @keyframes rdIn{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+    .rd-head{display:flex;gap:.75rem;align-items:flex-start;padding:1rem 1.25rem;background:linear-gradient(135deg,#0c4a6e,#0369a1);color:#fff;flex-shrink:0}
+    .rd-titles{flex:1;min-width:0}
+    .rd-titles h2{margin:0;font-size:1.2rem;line-height:1.25;color:#fff;word-break:break-word}
+    .rd-sub{font-size:.8rem;opacity:.88;margin-top:.2rem}
+    .rd-crumbs{font-size:.72rem;opacity:.8;margin-bottom:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rd-actions{display:flex;gap:.5rem;align-items:center;flex-shrink:0}
+    .rd-ic{width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:.95rem;flex-shrink:0}
+    .rd-ic:hover{background:rgba(255,255,255,.25)}
+    .rd-btn{display:inline-flex;gap:.4rem;align-items:center;padding:.45rem .85rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;font-size:.82rem;cursor:pointer;font-family:inherit}
+    .rd-btn:hover:not(:disabled){border-color:var(--primary-600);color:var(--primary-600)}
+    .rd-btn:disabled{opacity:.4;cursor:default}
+    .rd-btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .rd-btn.primary:hover{background:var(--primary-600);color:#fff}
+    .rd-head .rd-csv{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:#fff}
+    .rd-body{flex:1;overflow:auto;padding:1rem 1.25rem 2rem;display:flex;flex-direction:column;gap:.9rem}
+    .rd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
+    .rd-kpi{background:var(--surface);border:1px solid var(--border-light);border-top:3px solid var(--primary);border-radius:10px;padding:.65rem .8rem;display:flex;flex-direction:column;gap:.1rem;box-shadow:var(--shadow-sm)}
+    .rd-kpi b{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.15}
+    .rd-kpi b small{font-size:.7rem;font-weight:600;color:var(--text-3)}
+    .rd-kpi span{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--text-3)}
+    .rd-kpi.r{border-top-color:var(--danger)}.rd-kpi.r b{color:var(--danger)}
+    .rd-kpi.o{border-top-color:var(--warning)}.rd-kpi.o b{color:var(--warning)}
+    .rd-kpi.g{border-top-color:var(--success)}.rd-kpi.g b{color:var(--success)}
+    .rd-note{background:var(--primary-soft);border-left:4px solid var(--primary-light);border-radius:8px;padding:.65rem .85rem;font-size:.84rem;color:var(--text-2);line-height:1.5}
+    .rd-note.warn{background:rgba(194,65,12,.08);border-left-color:var(--warning)}
+    .rd-issues{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem}
+    .rd-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.75rem}
+    .rd-chart{background:var(--surface);border:1px solid var(--border-light);border-radius:10px;padding:.65rem .75rem;min-width:0}
+    .rd-chart h4{margin:0 0 .4rem;font-size:.8rem;color:var(--primary);display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+    .rd-chart h4 small{font-weight:500;color:var(--text-3);font-size:.68rem}
+    .rd-cv{position:relative;height:190px}
+    .rd-chips{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+    .rd-chips:empty{display:none}
+    .rd-fchip{border:1px solid var(--primary-light);background:var(--primary-soft);color:var(--primary);border-radius:99px;padding:.25rem .7rem;font-size:.76rem;cursor:pointer;font-family:inherit}
+    .rd-fchip i{font-size:.65rem;margin-left:.25rem}
+    .rd-clear{border:0;background:none;color:var(--danger);font-weight:700;font-size:.76rem;cursor:pointer;text-decoration:underline;font-family:inherit}
+    .rd-tools{display:flex;gap:.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .rd-search{display:flex;align-items:center;gap:.45rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.35rem .65rem;flex:1;max-width:360px;color:var(--text-3)}
+    .rd-search input{border:0;outline:0;background:transparent;color:var(--text);width:100%;font-size:.88rem;font-family:inherit}
+    .rd-count{font-size:.78rem;color:var(--text-3)}
+    .rd-tbl{overflow:auto;border:1px solid var(--border-light);border-radius:10px;background:var(--surface);max-width:100%}
+    .rd-tbl table{margin:0;width:100%;min-width:0;font-size:.84rem}
+    .rd-tbl th,.rd-tbl td{padding:.5rem .7rem;vertical-align:top}
+    .rd-tbl th[data-k]{cursor:pointer;user-select:none}
+    .rd-tbl th[data-k]:hover{background:#1e3a5f}
+    .rd-tbl th.sorted::after{content:" " attr(data-dir);font-size:.65rem;opacity:.85}
+    .rd-tbl td.nw,.rd-tbl th.nw{white-space:nowrap}
+    .rd-tbl td.wrap{white-space:normal;min-width:160px;max-width:340px;word-break:break-word}
+    .rd-tbl td.num,.rd-tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+    .rd-tbl tr.rd-row{cursor:pointer}
+    .rd-tbl tr.rd-row:hover{background:rgba(3,105,161,.1)!important;box-shadow:inset 3px 0 0 var(--primary-light)}
+    .rd-tbl tr.rd-row:focus-visible{outline:2px solid var(--primary-light);outline-offset:-2px}
+    .rd-empty{text-align:center;color:var(--text-3);padding:1.2rem!important}
+    .rd-pager{display:flex;gap:.75rem;align-items:center;justify-content:center;font-size:.82rem;color:var(--text-3)}
+    .rd-pager:empty{display:none}
+    .rd-kvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem}
+    .rd-kv{background:var(--surface);border:1px solid var(--border-light);border-radius:10px;padding:.55rem .75rem}
+    .rd-kv.wide{grid-column:1/-1}
+    .rd-kv span{display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--text-3);margin-bottom:.15rem}
+    .rd-kv div{font-size:.9rem;word-break:break-word}
+    .rd-rowbtns{display:flex;gap:.5rem;flex-wrap:wrap}
+    .rd-rowbtns:empty{display:none}
+    .rd-h3{margin:.4rem 0 0;font-size:.95rem;color:var(--primary)}
+    .rd-h3 small{font-weight:500;color:var(--text-3);font-size:.75rem;margin-left:.4rem}
+    .rd-raw{background:var(--surface);border:1px solid var(--border-light);border-radius:10px;padding:.5rem .75rem}
+    .rd-raw summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--text-2)}
+    @media(max-width:700px){.rd-panel{width:100%}.rd-head{padding:.8rem}.rd-body{padding:.8rem .8rem 2rem}.rd-csv span{display:none}.rd-cv{height:170px}}
+    @media print{.rd-overlay{display:none!important}}
+
+    /* ---- Reliability Improvement: tabs, clickable tables, layout fixes ---- */
+    .ri-filters .ri-bar{margin-bottom:.1rem}
+    .ri-hint{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.7rem;font-size:.78rem;color:var(--text-3)}
+    .ri-hint i{color:var(--primary-600)}
+    .ri-hint .ri-reset{margin-left:auto;border:1px solid var(--border);background:var(--surface);color:var(--text-2);border-radius:8px;padding:.3rem .7rem;font-weight:600;font-size:.76rem;cursor:pointer;font-family:inherit}
+    .ri-hint .ri-reset:hover{border-color:var(--primary-600);color:var(--primary-600)}
+    #ri-kpis .kpi-card.clickable{cursor:pointer;text-align:center}
+    #ri-kpis .kpi-card.clickable::after{content:"View details ›";display:block;font-size:.68rem;font-weight:700;color:var(--primary-600);margin-top:.3rem;opacity:.8}
+    #ri-kpis .kpi-card.clickable:focus-visible{outline:2px solid var(--primary-light);outline-offset:2px}
+    .ri-tabs{display:flex;gap:.35rem;overflow-x:auto;padding:.35rem;background:var(--surface);border:1px solid var(--border-light);border-radius:12px;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:20;scrollbar-width:thin}
+    .ri-tab{flex:0 0 auto;border:0;background:transparent;color:var(--text-2);font-weight:600;font-size:.86rem;padding:.55rem .95rem;border-radius:9px;cursor:pointer;display:inline-flex;gap:.45rem;align-items:center;font-family:inherit;white-space:nowrap}
+    .ri-tab:hover{background:var(--primary-soft)}
+    .ri-tab[aria-selected="true"]{background:var(--primary);color:#fff}
+    .ri-tab .ri-badge{background:rgba(15,23,42,.1);border-radius:99px;padding:.05rem .5rem;font-size:.7rem;font-weight:800}
+    .ri-tab[aria-selected="true"] .ri-badge{background:rgba(255,255,255,.25)}
+    .ri-tab .ri-badge.hot{background:var(--danger);color:#fff}
+    .ri-panel{display:grid;gap:1.1rem;min-width:0}
+    .ri-panel[hidden]{display:none}
+    .ri-intro{font-size:.84rem;color:var(--text-3);margin:-.2rem 0 .7rem;line-height:1.45}
+    .ri-head{align-items:flex-start}
+    .ri-head h2,.ri-head h3{flex:1 1 auto;min-width:160px}
+    .ri-search{padding:.38rem .65rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.82rem;width:190px;max-width:100%;font-family:inherit}
+    .ri-tbl{max-height:min(70vh,560px)}
+    .ri-tbl table{min-width:0}
+    #ri-open-table,#ri-shaft-table,#ri-forecast-table,#ri-repeat-table,#ri-action-table{min-width:640px}
+    #ri-shaft-table{min-width:900px}
+    .ri-tbl th[data-i]{cursor:pointer;user-select:none}
+    .ri-tbl th[data-i]:hover{background:#1e3a5f}
+    .ri-tbl th.sorted::after{content:" " attr(data-dir);font-size:.65rem;opacity:.85}
+    .ri-tbl tr.ri-click{cursor:pointer}
+    .ri-tbl tr.ri-click:hover{background:rgba(3,105,161,.1)!important;box-shadow:inset 3px 0 0 var(--primary-light)}
+    .ri-tbl tr.ri-click:focus-visible{outline:2px solid var(--primary-light);outline-offset:-2px}
+    .ri-tbl tr.ri-click td:last-child{position:relative}
+    .ri-two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+    .ri-two .ri-tbl table{min-width:0;width:100%}
+    .ri-stack{display:grid;gap:1.1rem;align-content:start;min-width:0}
+    button.ri-chip{border:0;font-family:inherit;cursor:pointer}
+    button.ri-chip:hover{filter:brightness(.93)}
+    .ri-chip.b{background:rgba(3,105,161,.12);color:var(--primary-600)}
+    .ri-shift-note{font-size:.76rem;color:var(--text-3);margin:-.2rem 0 .6rem}
+    .ri-chart-hint{font-size:.7rem;font-weight:500;color:var(--text-3);margin-left:auto}
+    .ri-wrap .chart-container canvas{cursor:pointer}
+    @media(max-width:700px){.ri-tab{padding:.5rem .7rem;font-size:.8rem}.ri-search{width:100%}}
+
+    /* ---- clickable KPI cards (Text Mining / Reliability Center) ---- */
+    .kpi-card.clickable{cursor:pointer}
+    .kpi-card.clickable::after{content:"View details ›";display:block;font-size:.68rem;font-weight:700;color:var(--primary-600);margin-top:.35rem;opacity:.8}
+    .kpi-card.clickable:focus-visible{outline:2px solid var(--primary-light);outline-offset:2px}
+    #tm-kpi-top-mode{font-size:clamp(1.05rem,2.4vw,1.35rem);line-height:1.2;word-break:break-word;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+    #reliability-kpi-grid .kpi-card h2{word-break:break-word}
+    #reliability-kpi-grid .kpi-card.clickable h2{font-size:clamp(1.5rem,2.6vw,1.9rem)!important}
+    .tm-cta{margin-left:.6rem;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:.2rem .65rem;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit}
+    #tm-bad-table tbody tr.row-clickable:hover td:first-child,#tm-recur-table tbody tr.row-clickable:hover td:first-child{box-shadow:inset 3px 0 0 var(--primary-light)}
+
   </style>
 </head>
 <body>
@@ -1482,10 +1611,10 @@
           </div>
           <div id="tm-content">
             <div class="kpi-grid">
-              <div class="kpi-card blue"><i class="fas fa-align-left"></i><h2 id="tm-kpi-records">0</h2><p>Records with fault text</p></div>
-              <div class="kpi-card orange"><i class="fas fa-tags"></i><h2 id="tm-kpi-top-mode">—</h2><p>Top failure mode</p></div>
-              <div class="kpi-card red"><i class="fas fa-exclamation-triangle"></i><h2 id="tm-kpi-bad">0</h2><p>Equipment with 2+ faults</p></div>
-              <div class="kpi-card green"><i class="fas fa-clock"></i><h2 id="tm-kpi-down">0</h2><p>Total downtime hours</p></div>
+              <div class="kpi-card blue clickable" role="button" tabindex="0" onclick="tmDrill('records')"><i class="fas fa-align-left"></i><h2 id="tm-kpi-records">0</h2><p>Records with fault text</p></div>
+              <div class="kpi-card orange clickable" role="button" tabindex="0" onclick="tmDrill('mode')"><i class="fas fa-tags"></i><h2 id="tm-kpi-top-mode">—</h2><p>Top failure mode</p></div>
+              <div class="kpi-card red clickable" role="button" tabindex="0" onclick="tmDrill('bad')"><i class="fas fa-exclamation-triangle"></i><h2 id="tm-kpi-bad">0</h2><p>Equipment with 2+ faults</p></div>
+              <div class="kpi-card green clickable" role="button" tabindex="0" onclick="tmDrill('down')"><i class="fas fa-clock"></i><h2 id="tm-kpi-down">0</h2><p>Total downtime hours</p></div>
             </div>
             <div id="tm-alerts"></div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem;">
@@ -1795,26 +1924,20 @@
             </div>
           </div>
           <div class="ri-wrap">
-            <div class="card"><div class="ri-bar">
+            <div class="card ri-filters"><div class="ri-bar">
               <label>Window<select id="ri-window" onchange="window.rbeReliabilityRefresh()"><option value="sys">Follow Analysis period</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="180">Last 180 days</option><option value="365">Last 365 days</option></select></label><label>Shaft<select id="ri-shaft" onchange="window.rbeReliabilityRefresh()"></select></label><label>Equipment type<select id="ri-type" onchange="window.rbeReliabilityRefresh()"></select></label><label>Classification<select id="ri-class" onchange="window.rbeReliabilityRefresh()"><option value="">All events</option><option>Mechanical</option><option>Electrical</option><option>Derailment</option><option>Operational</option><option>Unclassified</option></select></label>
               <label>Scheduled h / day<input id="ri-sched" type="number" min="1" max="24" step="0.5"></label>
               <label>Availability target %<input id="ri-target" type="number" min="1" max="100" step="0.5"></label>
-            </div></div>
+            </div><div class="ri-hint"><i class="fas fa-hand-pointer"></i> Click any KPI card, chart bar or table row to drill down to the underlying events. Column headings sort; boxes search.<button type="button" class="ri-reset"><i class="fas fa-rotate-left"></i> Reset filters</button></div></div>
             <div class="kpi-grid" id="ri-kpis"></div>
-            <div class="ri-charts">
-              <div class="chart-wrapper"><div class="chart-title"><i class="fas fa-chart-bar"></i> Downtime Pareto – equipment</div><div class="chart-container"><canvas id="ri-pareto"></canvas></div></div>
-              <div class="chart-wrapper"><div class="chart-title"><i class="fas fa-chart-bar"></i> Downtime Pareto – fault mode</div><div class="chart-container"><canvas id="ri-pareto-mode"></canvas></div></div>
-              <div class="chart-wrapper"><div class="chart-title"><i class="fas fa-chart-pie"></i> Failure classification</div><div class="chart-container"><canvas id="ri-class-chart"></canvas></div></div>
-            </div>
-            <div class="card"><div class="ri-head"><h2><i class="fas fa-exclamation-triangle"></i> Open breakdowns</h2><div class="ri-chips" id="ri-open-chips"></div></div><div class="ri-tbl"><table id="ri-open-table"><thead><tr><th class="">Equipment</th><th class="">Shaft</th><th class="">Reported</th><th class="">Age</th><th class="">Age band</th><th class="">Reported fault</th><th class="">Fault found</th></tr></thead><tbody></tbody></table></div></div>
-            <div class="card"><div class="ri-head"><h2><i class="fas fa-list-check"></i> Weekly action list</h2></div><div class="ri-tbl"><table id="ri-action-table"><thead><tr><th class="">Type</th><th class="">Item</th><th class="">Detail</th></tr></thead><tbody></tbody></table></div></div>
-            <div class="card"><div class="ri-head"><h2><i class="fas fa-ranking-star"></i> Shaft performance</h2></div><div class="ri-tbl"><table id="ri-shaft-table"><thead><tr><th class="">Shaft</th><th class="num">Equip.</th><th class="num">Failures</th><th class="num">Downtime (h)</th><th class="">Availability</th><th class="num">Target</th><th class="num">MTBF (h)</th><th class="num">MTTR (h)</th><th class="num">vs last week</th><th class="num">vs last month</th><th class="num">vs best shaft</th></tr></thead><tbody></tbody></table></div></div>
-            <div class="card"><div class="ri-head"><h2><i class="fas fa-hourglass-half"></i> Failure forecast</h2></div><div class="ri-tbl"><table id="ri-forecast-table"><thead><tr><th class="">Equipment</th><th class="">Shaft</th><th class="">Fault mode</th><th class="num">Events</th><th class="num">Mean gap (d)</th><th class="">Consistency</th><th class="num">Since last (d)</th><th class="">Risk ratio</th><th class="">Basis</th></tr></thead><tbody></tbody></table></div></div>
-            <div class="card"><div class="ri-head"><h2><i class="fas fa-repeat"></i> Repeat failures</h2></div><div class="ri-tbl"><table id="ri-repeat-table"><thead><tr><th class="">Equipment</th><th class="">Shaft</th><th class="">Fault</th><th class="">Earlier</th><th class="">Repeat</th><th class="num">Gap (h)</th><th class="">Flag</th><th class="">Repair team</th></tr></thead><tbody></tbody></table></div></div>
-            <div class="ri-two"><div class="card"><div class="ri-head"><h3>Repeat rate by shaft</h3></div><div class="ri-tbl"><table id="ri-repeat-shaft"><thead><tr><th class="">Shaft</th><th class="num">Events</th><th class="num">Repeats</th><th class="">Rate</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="ri-head"><h3>Repeat rate by repair team</h3></div><div class="ri-tbl"><table id="ri-repeat-team"><thead><tr><th class="">Team</th><th class="num">Events</th><th class="num">Repeats</th><th class="">Rate</th></tr></thead><tbody></tbody></table></div></div></div>
-            <div class="ri-two"><div class="card"><div class="ri-head"><h2><i class="fas fa-clipboard-check"></i> Data quality</h2></div><div class="ri-tbl"><table id="ri-quality-table"><thead><tr><th class="">Issue</th><th class="num">Count</th></tr></thead><tbody></tbody></table></div></div><div style="display:grid;gap:1.1rem;align-content:start"><div class="card"><div class="ri-head"><h3>Score by shaft</h3></div><div class="ri-tbl"><table id="ri-dq-shaft"><thead><tr><th class="">Shaft</th><th class="num">Events</th><th class="">Score</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="ri-head"><h3>Score by shift</h3></div><div class="ri-tbl"><table id="ri-dq-shift"><thead><tr><th class="">Shift</th><th class="num">Events</th><th class="">Score</th></tr></thead><tbody></tbody></table></div></div></div></div>
-            <div class="ri-two"><div class="card"><div class="ri-head"><h2><i class="fas fa-map-marker-alt"></i> Location hotspots</h2></div><div class="ri-tbl"><table id="ri-location-table"><thead><tr><th class="">Workplace / section</th><th class="num">Events</th><th class="num">Derailments</th><th class="num">Downtime (h)</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="ri-head"><h2><i class="fas fa-clock"></i> Shift-start failures</h2><div class="ri-shift-set"><label>M<input id="ri-start-M" type="time"></label><label>A<input id="ri-start-A" type="time"></label><label>N<input id="ri-start-N" type="time"></label></div></div><div class="ri-tbl"><table id="ri-shift-table"><thead><tr><th class="">Shift</th><th class="num">First hour</th><th class="num">Total</th><th class="">Share</th></tr></thead><tbody></tbody></table></div></div></div>
-            <div class="ri-two"><div class="card"><div class="ri-head"><h2><i class="fas fa-book"></i> Unclassified fault phrases</h2></div><div class="ri-tbl"><table id="ri-phrase-table"><thead><tr><th class="">Phrase</th><th class="num">Count</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="ri-head"><h2><i class="fas fa-code-compare"></i> Reported vs fault found</h2></div><div class="ri-tbl"><table id="ri-mismatch-table"><thead><tr><th class="">Reported group</th><th class="num">Pairs</th><th class="num">Differ</th><th class="">Mismatch</th></tr></thead><tbody></tbody></table></div></div></div>
+            <nav class="ri-tabs" role="tablist" aria-label="Reliability sections"><button type="button" role="tab" class="ri-tab" data-tab="overview" aria-selected="false"><i class="fas fa-gauge-high"></i> Overview</button><button type="button" role="tab" class="ri-tab" data-tab="open" aria-selected="false"><i class="fas fa-triangle-exclamation"></i> Open breakdowns <span class="ri-badge">0</span></button><button type="button" role="tab" class="ri-tab" data-tab="shafts" aria-selected="false"><i class="fas fa-ranking-star"></i> Shafts & forecast <span class="ri-badge">0</span></button><button type="button" role="tab" class="ri-tab" data-tab="repeats" aria-selected="false"><i class="fas fa-repeat"></i> Repeat failures <span class="ri-badge">0</span></button><button type="button" role="tab" class="ri-tab" data-tab="quality" aria-selected="false"><i class="fas fa-clipboard-check"></i> Data quality <span class="ri-badge">0</span></button><button type="button" role="tab" class="ri-tab" data-tab="where" aria-selected="false"><i class="fas fa-map-location-dot"></i> Location & shift <span class="ri-badge">0</span></button><button type="button" role="tab" class="ri-tab" data-tab="language" aria-selected="false"><i class="fas fa-book"></i> Fault language <span class="ri-badge">0</span></button></nav>
+<div class="ri-panel" data-panel="overview" role="tabpanel" hidden><div class="ri-charts"><div class="chart-wrapper"><div class="chart-title"><i class="fas fa-chart-bar"></i> Downtime Pareto – equipment<span class="ri-chart-hint">click a bar to drill down</span></div><div class="chart-container"><canvas id="ri-pareto"></canvas></div></div><div class="chart-wrapper"><div class="chart-title"><i class="fas fa-chart-bar"></i> Downtime Pareto – fault mode<span class="ri-chart-hint">click a bar to drill down</span></div><div class="chart-container"><canvas id="ri-pareto-mode"></canvas></div></div><div class="chart-wrapper"><div class="chart-title"><i class="fas fa-chart-bar"></i> Failure classification<span class="ri-chart-hint">click a bar to drill down</span></div><div class="chart-container"><canvas id="ri-class-chart"></canvas></div></div></div><div class="card"><div class="ri-head"><h2><i class="fas fa-list-check"></i> Weekly action list</h2><input class="ri-search" data-t="ri-action-table" type="search" placeholder="Search…" aria-label="Search Weekly action list"></div><div class="ri-tbl"><table id="ri-action-table"><thead><tr><th class="">Type</th><th class="">Item</th><th class="">Detail</th></tr></thead><tbody></tbody></table></div></div></div>
+<div class="ri-panel" data-panel="open" role="tabpanel" hidden><p class="ri-intro">Breakdowns with no repair time recorded. Click a row for the full event and the equipment’s history.</p><div class="card"><div class="ri-head"><h2><i class="fas fa-exclamation-triangle"></i> Open breakdowns</h2><div class="ri-chips" id="ri-open-chips"></div><input class="ri-search" data-t="ri-open-table" type="search" placeholder="Search…" aria-label="Search Open breakdowns"></div><div class="ri-tbl"><table id="ri-open-table"><thead><tr><th class="">Equipment</th><th class="">Shaft</th><th class="">Reported</th><th class="num">Age</th><th class="">Age band</th><th class="">Reported fault</th><th class="">Fault found</th></tr></thead><tbody></tbody></table></div></div></div>
+<div class="ri-panel" data-panel="shafts" role="tabpanel" hidden><p class="ri-intro">Availability, MTBF and MTTR per shaft, plus equipment that is due or overdue to fail again by its own pattern.</p><div class="card"><div class="ri-head"><h2><i class="fas fa-ranking-star"></i> Shaft performance</h2><input class="ri-search" data-t="ri-shaft-table" type="search" placeholder="Search…" aria-label="Search Shaft performance"></div><div class="ri-tbl"><table id="ri-shaft-table"><thead><tr><th class="">Shaft</th><th class="num">Equip.</th><th class="num">Failures</th><th class="num">Downtime (h)</th><th class="">Availability</th><th class="num">Target</th><th class="num">MTBF (h)</th><th class="num">MTTR (h)</th><th class="num">vs last week</th><th class="num">vs last month</th><th class="num">vs best shaft</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="ri-head"><h2><i class="fas fa-hourglass-half"></i> Failure forecast</h2><input class="ri-search" data-t="ri-forecast-table" type="search" placeholder="Search…" aria-label="Search Failure forecast"></div><div class="ri-tbl"><table id="ri-forecast-table"><thead><tr><th class="">Equipment</th><th class="">Shaft</th><th class="">Fault mode</th><th class="num">Events</th><th class="num">Mean gap (d)</th><th class="">Consistency</th><th class="num">Since last (d)</th><th class="">Risk ratio</th><th class="">Basis</th></tr></thead><tbody></tbody></table></div></div></div>
+<div class="ri-panel" data-panel="repeats" role="tabpanel" hidden><p class="ri-intro">The same fault returning on the same equipment within 7 days.</p><div class="card"><div class="ri-head"><h2><i class="fas fa-repeat"></i> Repeat failures</h2><input class="ri-search" data-t="ri-repeat-table" type="search" placeholder="Search…" aria-label="Search Repeat failures"></div><div class="ri-tbl"><table id="ri-repeat-table"><thead><tr><th class="">Equipment</th><th class="">Shaft</th><th class="">Fault</th><th class="">Earlier</th><th class="">Repeat</th><th class="num">Gap (h)</th><th class="">Flag</th><th class="">Repair team</th></tr></thead><tbody></tbody></table></div></div><div class="ri-two"><div class="card"><div class="ri-head"><h3>Repeat rate by shaft</h3><input class="ri-search" data-t="ri-repeat-shaft" type="search" placeholder="Search…" aria-label="Search Repeat rate by shaft"></div><div class="ri-tbl"><table id="ri-repeat-shaft"><thead><tr><th class="">Shaft</th><th class="num">Events</th><th class="num">Repeats</th><th class="">Rate</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="ri-head"><h3>Repeat rate by repair team</h3><input class="ri-search" data-t="ri-repeat-team" type="search" placeholder="Search…" aria-label="Search Repeat rate by repair team"></div><div class="ri-tbl"><table id="ri-repeat-team"><thead><tr><th class="">Team</th><th class="num">Events</th><th class="num">Repeats</th><th class="">Rate</th></tr></thead><tbody></tbody></table></div></div></div></div>
+<div class="ri-panel" data-panel="quality" role="tabpanel" hidden><p class="ri-intro">Strict = no issue at all. Core = no critical issue. Click an issue to list the records to correct.</p><div class="ri-two"><div class="card"><div class="ri-head"><h2><i class="fas fa-clipboard-check"></i> Data quality issues</h2><input class="ri-search" data-t="ri-quality-table" type="search" placeholder="Search…" aria-label="Search Data quality issues"></div><div class="ri-tbl"><table id="ri-quality-table"><thead><tr><th class="">Issue</th><th class="num">Records</th></tr></thead><tbody></tbody></table></div></div><div class="ri-stack"><div class="card"><div class="ri-head"><h3>Score by shaft</h3><input class="ri-search" data-t="ri-dq-shaft" type="search" placeholder="Search…" aria-label="Search Score by shaft"></div><div class="ri-tbl"><table id="ri-dq-shaft"><thead><tr><th class="">Shaft</th><th class="num">Events</th><th class="">Strict</th><th class="">Core</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="ri-head"><h3>Score by shift</h3><input class="ri-search" data-t="ri-dq-shift" type="search" placeholder="Search…" aria-label="Search Score by shift"></div><div class="ri-tbl"><table id="ri-dq-shift"><thead><tr><th class="">Shift</th><th class="num">Events</th><th class="">Strict</th><th class="">Core</th></tr></thead><tbody></tbody></table></div></div></div></div></div>
+<div class="ri-panel" data-panel="where" role="tabpanel" hidden><div class="ri-two"><div class="card"><div class="ri-head"><h2><i class="fas fa-map-marker-alt"></i> Location hotspots</h2><input class="ri-search" data-t="ri-location-table" type="search" placeholder="Search…" aria-label="Search Location hotspots"></div><div class="ri-tbl"><table id="ri-location-table"><thead><tr><th class="">Workplace / section</th><th class="num">Events</th><th class="num">Derailments</th><th class="num">Downtime (h)</th><th class="">Top fault</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="ri-head"><h2><i class="fas fa-clock"></i> Shift-start failures</h2><div class="ri-shift-set"><label>M<input id="ri-start-M" type="time"></label><label>A<input id="ri-start-A" type="time"></label><label>N<input id="ri-start-N" type="time"></label></div><input class="ri-search" data-t="ri-shift-table" type="search" placeholder="Search…" aria-label="Search Shift-start failures"></div><p class="ri-shift-note">Enter each shift’s start time to flag failures in its first hour.</p><div class="ri-tbl"><table id="ri-shift-table"><thead><tr><th class="">Shift</th><th class="num">First hour</th><th class="num">Total</th><th class="">Share</th></tr></thead><tbody></tbody></table></div></div></div></div>
+<div class="ri-panel" data-panel="language" role="tabpanel" hidden><p class="ri-intro">Find wording the fault dictionary does not recognise, and where operators and artisans disagree.</p><div class="ri-two"><div class="card"><div class="ri-head"><h2><i class="fas fa-book"></i> Unclassified fault phrases</h2><input class="ri-search" data-t="ri-phrase-table" type="search" placeholder="Search…" aria-label="Search Unclassified fault phrases"></div><div class="ri-tbl"><table id="ri-phrase-table"><thead><tr><th class="">Phrase</th><th class="num">Count</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="ri-head"><h2><i class="fas fa-code-compare"></i> Reported vs fault found</h2><input class="ri-search" data-t="ri-mismatch-table" type="search" placeholder="Search…" aria-label="Search Reported vs fault found"></div><div class="ri-tbl"><table id="ri-mismatch-table"><thead><tr><th class="">Reported group</th><th class="num">Pairs</th><th class="num">Differ</th><th class="">Mismatch</th></tr></thead><tbody></tbody></table></div></div></div></div>
           </div>
         </section>
 </main>
@@ -4256,15 +4379,16 @@
     const insuff = metrics.filter(m => m.health == null).length;
     try { renderEquipReliabilityTable(ids); } catch (e) { console.warn('Equip reliability table', e); }
 
+    window._rcMetrics = metrics;
     const kpi = document.getElementById('reliability-kpi-grid');
     if (kpi) {
       kpi.innerHTML = `
-        <div class="kpi-card green enterprise-kpi"><i class="fas fa-heartbeat"></i><h2>${avgHealth}</h2><p>Avg Event-Risk Score</p></div>
-        <div class="kpi-card red"><i class="fas fa-skull-crossbones"></i><h2>${critical}</h2><p>Critical Risk (&lt;40)</p></div>
-        <div class="kpi-card orange"><i class="fas fa-percentage"></i><h2>${highAnomaly}</h2><p>High Anomaly Score</p></div>
-        <div class="kpi-card blue"><i class="fas fa-clock"></i><h2 style="font-size:1.1rem;">${avgMtbf}</h2><p>Avg MTBF (gated)</p></div>
-        <div class="kpi-card purple"><i class="fas fa-wrench"></i><h2 style="font-size:1.1rem;">${avgMttr}</h2><p>Avg MTTR (gated)</p></div>
-        <div class="kpi-card blue"><i class="fas fa-cogs"></i><h2>${metrics.length}</h2><p>Assets · ${insuff} insuff. data</p></div>
+        <div class="kpi-card green enterprise-kpi clickable" role="button" tabindex="0" onclick="rcDrill('avg')"><i class="fas fa-heartbeat"></i><h2>${avgHealth}</h2><p>Avg Event-Risk Score</p></div>
+        <div class="kpi-card red clickable" role="button" tabindex="0" onclick="rcDrill('critical')"><i class="fas fa-skull-crossbones"></i><h2>${critical}</h2><p>Critical Risk (&lt;40)</p></div>
+        <div class="kpi-card orange clickable" role="button" tabindex="0" onclick="rcDrill('anomaly')"><i class="fas fa-percentage"></i><h2>${highAnomaly}</h2><p>High Anomaly Score</p></div>
+        <div class="kpi-card blue clickable" role="button" tabindex="0" onclick="rcDrill('mtbf')"><i class="fas fa-clock"></i><h2 style="font-size:1.1rem;">${avgMtbf}</h2><p>Avg MTBF (gated)</p></div>
+        <div class="kpi-card purple clickable" role="button" tabindex="0" onclick="rcDrill('mttr')"><i class="fas fa-wrench"></i><h2 style="font-size:1.1rem;">${avgMttr}</h2><p>Avg MTTR (gated)</p></div>
+        <div class="kpi-card blue clickable" role="button" tabindex="0" onclick="rcDrill('assets')"><i class="fas fa-cogs"></i><h2>${metrics.length}</h2><p>Assets · ${insuff} insuff. data</p></div>
       `;
     }
 
@@ -6232,10 +6356,10 @@
     if (/derail/.test(t)) return { mode: 'Derailment', color: '#7c3aed' };
     if (/brake|binding/.test(t)) return { mode: 'Brakes / Binding', color: '#dc2626' };
     if (/battery|cell|charger/.test(t)) return { mode: 'Battery / Cells', color: '#16a34a' };
-    if (/antenna|gabooz|pulse|network|canbus|rf\b/.test(t)) return { mode: 'Antenna / Comms / Display', color: '#1d4ed8' };
+    if (/antenna|anterna|antena|connection|gabooz|pulse|network|canbus|rf\b/.test(t)) return { mode: 'Antenna / Comms / Display', color: '#1d4ed8' };
     if (/light|siren|speedo|screen|display/.test(t)) return { mode: 'Lights / Siren / Speedo / Display', color: '#0891b2' };
-    if (/motor|gear|power|control|movement|tram|hydraulic/.test(t)) return { mode: 'Motor / Power / Control / Movement', color: '#ea580c' };
-    if (/door|magnet|buffer/.test(t)) return { mode: 'Door / Magnet / Buffer', color: '#ca8a04' };
+    if (/motor|gear|power|control|movement|tram|hydraulic|trip|starter box|fuse|contactor|burn|air leak|pneum|chute/.test(t)) return { mode: 'Motor / Power / Control / Movement', color: '#ea580c' };
+    if (/door|magnet|buffer|mexus/.test(t)) return { mode: 'Door / Magnet / Buffer', color: '#ca8a04' };
     return { mode: 'Other / Unclassified', color: '#64748b' };
   }
   function tmGetReason(u) { return String(u.reason || u.fault || u.description || '').trim(); }
@@ -6302,7 +6426,7 @@
     if (emptyEl) emptyEl.style.display = 'none';
     contentEl.style.display = 'block';
     document.getElementById('tm-kpi-records').textContent = analysis.total.toLocaleString();
-    document.getElementById('tm-kpi-top-mode').textContent = analysis.topMode.length > 18 ? analysis.topMode.slice(0, 16) + '…' : analysis.topMode;
+    document.getElementById('tm-kpi-top-mode').textContent = analysis.topMode; document.getElementById('tm-kpi-top-mode').title = analysis.topMode;
     document.getElementById('tm-kpi-bad').textContent = analysis.multiFault;
     document.getElementById('tm-kpi-down').textContent = (Math.round(analysis.totalDown * 10) / 10).toLocaleString();
 
@@ -6311,6 +6435,9 @@
     if (analysis.topModeCount > 0) {
       const pct = ((analysis.topModeCount / analysis.total) * 100).toFixed(1);
       html += `<div class="alert-banner alert-predictive"><strong>Dominant mode:</strong> ${analysis.topMode} (${analysis.topModeCount} · ${pct}%)</div>`;
+    }
+    if (analysis.topMode === 'Other / Unclassified') {
+      html += `<div class="alert-banner alert-high-risk"><strong>Unclassified:</strong> ${((analysis.topModeCount / analysis.total) * 100).toFixed(0)}% of fault text matched no failure mode. <button type="button" class="tm-cta" onclick="tmDrill('phrases')">Review unclassified wording</button></div>`;
     }
     if (analysis.recurrence[0]) {
       const t = analysis.recurrence[0];
@@ -6321,7 +6448,7 @@
     window._lastBadActors = analysis.badList || [];
     const badRows = (analysis.badList || []).map((r, i) => {
       const escId = escJs(r.id || '');
-      return `<tr class="row-clickable" onclick="showBadActorDetail('${escId}')" title="Click for detail">
+      return `<tr class="row-clickable" onclick="tmDrill('equip','${escId}')" title="Click to drill down">
         <td>${i+1}</td><td><strong>${String(r.id).replace(/</g,'&lt;')}</strong></td><td>${r.count}</td><td>${Math.round(r.down*10)/10}</td><td>${r.topMode}</td>
         <td style="max-width:280px;white-space:normal;">${(r.lastReason||'').replace(/</g,'&lt;')}</td></tr>`;
     });
@@ -6342,7 +6469,7 @@
       setSummaryBar('tm-recur-summary', '');
     } else {
       if (recurEmpty) recurEmpty.style.display = 'none';
-      const rows = analysis.recurrence.map(r => `<tr><td><strong>${r.id}</strong></td><td>${r.mode}</td><td>${r.times}</td><td>${r.dates}</td><td style="color:var(--danger);font-weight:600;">Escalate</td></tr>`);
+      const rows = analysis.recurrence.map(r => `<tr class="row-clickable" onclick="tmDrill('recur','${escJs(r.id)}','${escJs(r.mode)}')" title="Click to drill down"><td><strong>${r.id}</strong></td><td>${r.mode}</td><td>${r.times}</td><td>${r.dates}</td><td style="color:var(--danger);font-weight:600;">Escalate</td></tr>`);
       renderPagedTable('tm-recur', rows);
       setSummaryBar('tm-recur-summary', rows.length > 10 ? `<div><strong>Recurrence:</strong> ${rows.length}</div><div class="bar-actions"><button type="button" class="btn-view-more" onclick="toggleTableExpand('tm-recur')">View more</button></div>` : '', 'purple');
     }
@@ -6359,7 +6486,7 @@
         window._tmModeChart = new Chart(modeCanvas, {
           type: 'doughnut',
           data: { labels: modeLabels.length ? modeLabels : ['No data'], datasets: [{ data: modeData.length ? modeData : [1], backgroundColor: modeLabels.map(m => colorMap[m] || '#64748b'), borderWidth: 2, borderColor: '#fff' }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } } }
+          options: { responsive: true, maintainAspectRatio: false, onClick: (e, els) => { if (els.length) tmDrill('mode', modeLabels[els[0].index]); }, onHover: (e, els) => { try { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; } catch (x) {} }, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } } }
         });
       }
       if (levelCanvas) {
@@ -6367,12 +6494,70 @@
         window._tmLevelChart = new Chart(levelCanvas, {
           type: 'bar',
           data: { labels: levelLabels.length ? levelLabels : ['No data'], datasets: [{ data: levelLabels.map(l => analysis.levelCounts[l]), backgroundColor: '#1d4ed8', borderRadius: 6 }] },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+          options: { responsive: true, maintainAspectRatio: false, onClick: (e, els) => { if (els.length) tmDrill('level', levelLabels[els[0].index]); }, onHover: (e, els) => { try { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; } catch (x) {} }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
         });
       }
     }
   }
   window.refreshTextMiningInsights = refreshTextMiningInsights;
+  /* ===== Drill-downs for Text Mining + Reliability Center (uses window.rbeDrill) ===== */
+  function tmEvents() {
+    const D = window.rbeDrill;
+    const rows = getFilteredUpdates().filter(u => tmGetReason(u).length > 0);
+    const eqMap = new Map(); (equipment || []).forEach(e => { const k = String(e.id); if (!eqMap.has(k)) eqMap.set(k, e); });
+    const ev = D.buildAll(rows, { keepUndated: true, noHours: true });
+    ev.forEach(x => {
+      x.id = tmGetEquipId(x.u); x.hours = tmGetDowntime(x.u); x.est = false;
+      x.lab = tmClassifyReason(x.reported).mode;
+      const eq = eqMap.get(x.id); x.level = (eq && (eq.level || eq.workPlace)) || 'Unknown';
+    });
+    return ev;
+  }
+  window.tmDrill = function (kind, a, b) {
+    const D = window.rbeDrill; if (!D) return;
+    const ev = tmEvents(), an = tmAnalyseLiveData();
+    const R = (cells, d) => { cells.d = d; return cells; };
+    const sub = 'Fault-text records · current filters';
+    const spec = (title, list, o) => Object.assign({ title, sub, events: list, pool: ev }, o || {});
+    const eqSpec = id => spec('Equipment ' + id, ev.filter(x => x.id === id), { sort: { k: 'dt', dir: -1 } });
+    if (kind === 'records') return D.open(spec('Records with fault text', ev, { note: 'Every record that contains Reason / Fault text. Use the charts to filter by equipment, failure mode or date.' }));
+    if (kind === 'mode') { const m = a || an.topMode; return D.open(spec('Failure mode: ' + m, ev.filter(x => x.lab === m), { sort: { k: 'hours', dir: -1 }, note: m === 'Other / Unclassified' ? 'These fault descriptions did not match any failure-mode keyword. Open <b>Review unclassified wording</b> in the banner above to see the commonest phrases.' : '' })); }
+    if (kind === 'down') return D.open(spec('Downtime hours – longest first', ev.filter(x => x.hours > 0), { sort: { k: 'hours', dir: -1 }, note: 'Recorded downtime hours per record.' }));
+    if (kind === 'equip') return D.open(eqSpec(a));
+    if (kind === 'recur') return D.open(spec(a + ' · ' + b, ev.filter(x => x.id === a && x.lab === b), { note: 'The same failure mode recorded on more than one date for this equipment.' }));
+    if (kind === 'level') return D.open(spec('Workplace: ' + a, ev.filter(x => x.level === a), { sort: { k: 'hours', dir: -1 } }));
+    if (kind === 'bad') return D.open({ title: 'Equipment with 2+ faults', sub, note: 'Click an equipment row to see every fault entry.', table: { cols: [{ h: 'Equipment', nw: 1 }, { h: 'Fault entries', num: 1 }, { h: 'Down hrs', num: 1 }, { h: 'Top mode', nw: 1 }, { h: 'Last fault', wrap: 1 }],
+      rows: an.badList.filter(x => x.count >= 2).map(r => R([{ h: '<strong>' + escapeHtml(r.id) + '</strong>', c: 'nw' }, { h: r.count, c: 'num' }, { h: Math.round(r.down * 10) / 10, c: 'num' }, { h: escapeHtml(r.topMode), c: 'nw' }, { h: escapeHtml(r.lastReason || ''), c: 'wrap' }], () => D.open(eqSpec(r.id)))) } });
+    if (kind === 'phrases') {
+      const m = new Map(); ev.filter(x => x.lab === 'Other / Unclassified').forEach(x => { const p = x.reported.toLowerCase().replace(/\s+/g, ' ').slice(0, 70); (m.get(p) || m.set(p, []).get(p)).push(x); });
+      return D.open({ title: 'Unclassified fault wording', sub, note: 'Most common descriptions that matched no failure mode. Click a phrase to see the records.', kpis: [{ l: 'Unclassified records', v: ev.filter(x => x.lab === 'Other / Unclassified').length, t: 'o' }],
+        table: { cols: [{ h: 'Phrase', wrap: 1 }, { h: 'Records', num: 1 }, { h: 'Equipment', num: 1 }],
+          rows: [...m.entries()].sort((x, y) => y[1].length - x[1].length).map(([k, l]) => R([{ h: escapeHtml(k), c: 'wrap' }, { h: l.length, c: 'num' }, { h: new Set(l.map(x => x.id)).size, c: 'num' }], () => D.open(spec('Phrase: “' + k + '”', l)))) } });
+    }
+  };
+
+  let _rcMetrics = [];
+  window.rcDrill = function (kind) {
+    const D = window.rbeDrill; if (!D) return;
+    const M = window._rcMetrics || [];
+    const R = (cells, d) => { cells.d = d; return cells; };
+    const num = v => (v == null || !isFinite(v)) ? -1 : Number(v);
+    const evFor = m => { const pk = parseEquipKey(String(m.id)); const ups = getFilteredUpdates().filter(u => normaliseEquipId(u.equipmentId || u.locoNumber || '') === pk.id && (!pk.shaft || shaftsMatch(u.shaft, pk.shaft))); return D.buildAll(ups, { keepUndated: true }); };
+    const equipSpec = m => { const ev = evFor(m); return { title: displayEquipId(m.id), sub: 'Event-risk detail · ' + ((m.eq && m.eq.shaft) || '—'), events: ev, pool: ev,
+      kpis: [{ l: 'Event-risk score', v: m.health == null ? '—' : m.health, t: m.health == null ? '' : m.health < 40 ? 'r' : m.health < 60 ? 'o' : 'g' }, { l: 'Anomaly', v: m.anomaly, t: m.anomaly >= 50 ? 'r' : m.anomaly >= 30 ? 'o' : 'g' }, { l: 'MTBF', v: m.mtbfLabel || 'Insuff.' }, { l: 'MTTR', v: m.mttrLabel || 'Insuff.' }, { l: 'Remaining life', v: m.rulLabel || 'N/A' }] }; };
+    const table = (title, list, note) => D.open({ title, sub: list.length + ' assets · current filters', note,
+      table: { cols: [{ h: 'Equipment', nw: 1 }, { h: 'Type', nw: 1 }, { h: 'Shaft', nw: 1 }, { h: 'Risk score', num: 1 }, { h: 'Anomaly', num: 1 }, { h: 'MTBF', num: 1 }, { h: 'MTTR', num: 1 }, { h: 'Status', nw: 1 }],
+        rows: list.map(m => R([{ h: '<strong>' + escapeHtml(displayEquipId(m.id)) + '</strong>', c: 'nw', sv: String(displayEquipId(m.id)).toLowerCase() }, { h: escapeHtml(m.eq ? inferEquipmentType(m.eq) : ''), c: 'nw' }, { h: escapeHtml((m.eq && m.eq.shaft) || '—'), c: 'nw' },
+          { h: m.health == null ? '—' : m.health, c: 'num', sv: num(m.health) }, { h: m.anomaly, c: 'num', sv: num(m.anomaly) }, { h: escapeHtml(m.mtbfLabel || 'Insuff.'), c: 'num', sv: num(m.mtbf) }, { h: escapeHtml(m.mttrLabel || 'Insuff.'), c: 'num', sv: num(m.mttr) },
+          { h: '<span style="font-weight:700;color:' + ((m.status === 'Down' || m.status === 'Restricted') ? '#dc2626' : '#16a34a') + '">' + escapeHtml(m.status || '') + '</span>', c: 'nw', sv: String(m.status || '') }], () => D.open(equipSpec(m)))) } });
+    const sc = M.filter(m => m.health != null);
+    if (kind === 'avg') return table('Event-risk score – lowest first', [...sc].sort((a, b) => a.health - b.health), 'Every scored asset, worst first. Click an asset for its failure events.');
+    if (kind === 'critical') return table('Critical risk assets (score < 40)', sc.filter(m => m.health < 40).sort((a, b) => a.health - b.health), 'Assets with the lowest event-risk scores – plan intervention first.');
+    if (kind === 'anomaly') return table('High anomaly assets', M.filter(m => m.anomaly >= 40).sort((a, b) => b.anomaly - a.anomaly), 'Assets whose recent failure pattern deviates most from normal.');
+    if (kind === 'mtbf') return table('MTBF – shortest first', M.filter(m => m.mtbf != null).sort((a, b) => a.mtbf - b.mtbf), 'Assets with enough history for a gated MTBF. Shortest time between failures first.');
+    if (kind === 'mttr') return table('MTTR – longest first', M.filter(m => m.mttr != null).sort((a, b) => b.mttr - a.mttr), 'Assets with enough history for a gated MTTR. Slowest repairs first.');
+    if (kind === 'assets') return table('Assets with insufficient data', M.filter(m => m.health == null), 'Not enough recorded events to score these assets. Log status updates against them to include them in the analysis.');
+  };
 
   function tmTestClassify() {
     const input = document.getElementById('tm-classify-input');
@@ -9449,6 +9634,7 @@ window.RBE = {
   getEquipmentStatus: function (id) { return typeof getEquipmentStatus === 'function' ? getEquipmentStatus(id) : null; },
   getReliabilityMetrics: function (id) { return typeof getReliabilityMetrics === 'function' ? getReliabilityMetrics(id) : null; },
   getSystemPeriod: function () { return typeof getSystemPeriod === 'function' ? getSystemPeriod() : { key: 'weekly', label: 'selected period' }; },
+  normaliseShaftName: function (v) { return typeof normaliseShaftName === 'function' ? normaliseShaftName(v) : String(v || '').trim(); },
   normaliseEquipId: function (id) { return typeof normaliseEquipId === 'function' ? normaliseEquipId(id) : String(id || '').trim().toUpperCase(); },
   parseEquipKey: function (k) { return typeof parseEquipKey === 'function' ? parseEquipKey(k) : { id: String(k||'').toUpperCase(), shaft: '' }; },
   inferEquipmentType: function (e) { return typeof inferEquipmentType === 'function' ? inferEquipmentType(e) : ((e && e.equipmentType) || '—'); },
@@ -9607,63 +9793,466 @@ window.RBE = {
 </script>
 
 <script>
-/* RBE Monitor reliability review. Reads existing RBE data only; settings kept in this browser. */
+/* ===== RBE Drill-down Engine v1 =====
+   Shared by Reliability Improvement, Text Mining and Reliability Center.
+   Provides: event normalisation, clean shift / team / shaft / place labels,
+   a slide-in drill-down panel (KPIs, clickable charts, filter chips, sortable
+   searchable tables, single-event view, CSV export). Reads existing RBE data only. */
 (function () {
   'use strict';
-  const LS = 'rbe_ri_settings';
-  let S = {sched:{}, target:{}, start:{}};
-  try { S = Object.assign(S, JSON.parse(localStorage.getItem(LS) || '{}')); } catch(e) {}
-  const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e) {} };
-  const ch = {}, pg = {}, expanded = {};
-  let lastRows = [], lastWinDays = 90;
-  const $ = id => document.getElementById(id);
+  if (window.rbeDrill) return;
+
+  /* ---------- helpers ---------- */
+  const NIL = /^(|nan|null|undefined|none|n\/a|na|-|—|–)$/i;
   const txt = v => String(v == null ? '' : v).trim();
   const esc = v => txt(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const first = (o, keys) => { for (const k of keys) if (o && o[k] != null && txt(o[k]) !== '') return o[k]; return ''; };
-  const parseDT = (d, t) => { if (!d) return null; const x = new Date(String(d).length === 10 ? d + 'T' + (t || '00:00') : d); return isNaN(x) ? null : x; };
+  const pad = n => String(n).padStart(2, '0');
+  const parseDT = (d, t) => {
+    if (!d) return null;
+    let s = String(d);
+    if (s.length === 10) { let tt = String(t || '00:00').trim().replace(/^(\d):/, '0$1:'); if (/^\d\d:\d\d$/.test(tt)) tt += ':00'; s = s + 'T' + tt; }
+    const x = new Date(s); return isNaN(x) ? null : x;
+  };
   const hb = (a, b) => Math.max(0, (b - a) / 3600000);
-  const fmt = d => d ? d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') : '—';
+  const fmt = d => d ? d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '—';
   const n1 = v => v == null || !isFinite(v) ? '—' : Number(v).toFixed(1);
   const chip = (t, c) => '<span class="ri-chip ' + (c || '') + '">' + esc(t) + '</span>';
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
+  const titleCase = s => String(s).toLowerCase().replace(/(^|[\s\/(-])([a-z])/g, (m, p, c) => p + c.toUpperCase());
 
-  const FAULTS = [['Derailment',/derail|off.?rail/],['No operator / waiting',/no operator|no driver|waiting/],['No power',/no power|power (off|fail|outage)/],['Brakes',/brake/],['Battery / charging',/batter|charg|lithium|alternator/],['Winch tripped',/winch/],['Cable / wiring',/cable|wiring|short circuit|contactor/],['Motor',/motor/],['Controller / system fault',/system fault|checklist|controller|plc|fault code|display|abort/],['Hydraulics / pneumatics',/hydraul|pneum|hose|air leak/],['Wheels / drive train',/wheel|axle|bearing|gearbox|coupling|chain|transmission/],['Communication',/antenna|radio|comm|signal/]];
+  /* ---------- label normalisers (fix "Night / NIGHT SHIFT / N/S / nan", "12 Shaft / Shaft_12" …) ---------- */
+  function normShift(v) {
+    v = txt(v); if (NIL.test(v)) return 'Not recorded';
+    const s = v.toLowerCase();
+    if (/^(m\b|m\/s|morn)/.test(s)) return 'Morning';
+    if (/^(a\b|a\/s|aft)/.test(s)) return 'Afternoon';
+    if (/^(n\b|n\/s|night)/.test(s)) return 'Night';
+    return titleCase(v);
+  }
+  function normTeam(v) { v = txt(v).replace(/\s+/g, ' '); return NIL.test(v) ? 'Not recorded' : titleCase(v); }
+  function normShaft(s) {
+    s = txt(s); if (NIL.test(s)) return '';
+    try { if (window.RBE && window.RBE.normaliseShaftName) { const r = window.RBE.normaliseShaftName(s); if (r) return r; } } catch (e) {}
+    const m = s.toLowerCase().replace(/[-_\s]+/g, '_').match(/^(?:shaft_?)?(\d+[a-z]?)(?:_?shaft)?$/);
+    return m ? m[1].toUpperCase() + ' Shaft' : s;
+  }
+  function normPart(p) {
+    p = txt(p).replace(/\s+/g, ' '); if (NIL.test(p)) return '';
+    const m = p.match(/^(\d+)\s*(?:lvl|level)$/i); if (m) return m[1] + ' Level';
+    if (!/[a-z]/.test(p) && /[A-Z]/.test(p)) return titleCase(p);
+    return p;
+  }
+  const place = (w, s) => [normPart(w), normPart(s)].filter(Boolean).join(' / ') || 'Not recorded';
+  const SHIFT_KEY = {Morning: 'M', Afternoon: 'A', Night: 'N'};
+
+  /* ---------- fault dictionary ---------- */
+  const FAULTS = [
+    ['Derailment', /derail|off.?rail/],
+    ['No operator / waiting', /no operator|no driver|waiting/],
+    ['No power', /no power|power (off|fail|outage)/],
+    ['Brakes', /brake|binding/],
+    ['Battery / charging', /batter|charg|lithium|alternator|\bcells?\b/],
+    ['Winch tripped', /winch/],
+    ['Tripping / protection', /\btrip/],
+    ['Cable / wiring', /cable|wiring|short circuit|contactor|connection|starter box|fuse|\bburn/],
+    ['Motor', /motor/],
+    ['Controller / system fault', /system fault|checklist|controller|plc|fault code|display|abort|screen|speedo/],
+    ['Hydraulics / pneumatics', /hydraul|pneum|hose|air leak|leakage|chute box/],
+    ['Wheels / drive train', /wheel|axle|bearing|gearbox|coupling|chain|transmission/],
+    ['Loose / damaged parts', /bolt|loose|damag|broken|crack|bent/],
+    ['Movement / drive', /no (forward|backward|backwards|movement)|not moving|movement/],
+    ['Doors / body', /door|mexus|buffer|magnet|boilermaker/],
+    ['Communication', /ant+e?r?n+a|antenna|anterna|radio|comm|signal|network|canbus/]
+  ];
   const label = s => { s = txt(s).toLowerCase(); for (const f of FAULTS) if (f[1].test(s)) return f[0]; return 'Other'; };
   const classify = s => {
     s = txt(s).toLowerCase();
     if (/derail|off.?rail|wheel climb|track obstruction/.test(s)) return 'Derailment';
     if (/no operator|waiting for track|no power|waiting for production|operational delay|no driver/.test(s)) return 'Operational';
-    if (/motor|cable|electrical|short circuit|contactor|battery|charg|alternator|wiring|winch tripped|tripped/.test(s)) return 'Electrical';
-    if (/bearing|gearbox|brake|wheel|axle|hydraulic|pneumatic|mechanical|coupling|chain|pump|engine|transmission/.test(s)) return 'Mechanical';
+    if (/motor|cable|electrical|short circuit|contactor|battery|charg|alternator|wiring|winch tripped|tripped|\btrip|starter box|fuse|connection|antenna|anterna|radio|\bburn/.test(s)) return 'Electrical';
+    if (/bearing|gearbox|brake|wheel|axle|hydraulic|pneumatic|mechanical|coupling|chain|pump|engine|transmission|bolt|loose|door|air leak|leakage|chute|boilermaker|binding|damag/.test(s)) return 'Mechanical';
     return 'Unclassified';
   };
-  const EQ = new Set(['Mechanical','Electrical','Unclassified']);
-  const isFailure = u => { const s = txt(u.status).toLowerCase(); return u.isFailure === '1' || u.isFailure === 1 || u.isFailure === true || ['down','breakdown','failed'].includes(s); };
-  const isClosed = u => ['yes','y','true','1'].includes(txt(first(u,['fixedYn','fixedY/N'])).toLowerCase()) || ['fixed','up','closed','repaired'].includes(txt(u.status).toLowerCase()) || !!(u.dateFixed && (u.timeFinished || u.timeOff || u.timeRepaired));
-  const dur = u => { const n = Number(first(u,['downtimeHours','downtime','totalDowntime','downHours'])); return isFinite(n) && n > 0 ? n : null; };
-  const startOf = u => u.startAt ? new Date(u.startAt) : parseDT(first(u,['date','dateReported']), first(u,['time','timeReported']));
-  const repOf = u => u.endAt ? new Date(u.endAt) : parseDT(first(u,['dateFixed','dateRepaired']), first(u,['timeFinished','timeOff','timeRepaired']));
-  const setting = (k, shaft, def) => { const m = S[k]; return m[shaft] != null ? Number(m[shaft]) : (m['*'] != null ? Number(m['*']) : def); };
-  const normShaft = s => (window.RBE && window.RBE.normaliseEquipId && txt(s)) || txt(s);
+  const EQ = new Set(['Mechanical', 'Electrical', 'Unclassified']);
+  const isFailure = u => { const s = txt(u.status).toLowerCase(); return u.isFailure === '1' || u.isFailure === 1 || u.isFailure === true || ['down', 'breakdown', 'failed'].includes(s); };
+  const isClosed = u => ['yes', 'y', 'true', '1'].includes(txt(first(u, ['fixedYn', 'fixedY/N'])).toLowerCase()) || ['fixed', 'up', 'closed', 'repaired'].includes(txt(u.status).toLowerCase()) || !!(u.dateFixed && (u.timeFinished || u.timeOff || u.timeRepaired));
+  const dur = u => { const n = Number(first(u, ['downtimeHours', 'downtime', 'totalDowntime', 'downHours'])); return isFinite(n) && n > 0 ? n : null; };
+  const startOf = u => u.startAt ? new Date(u.startAt) : parseDT(first(u, ['date', 'dateReported']), first(u, ['time', 'timeReported']));
+  const repOf = u => u.endAt ? new Date(u.endAt) : parseDT(first(u, ['dateFixed', 'dateRepaired']), first(u, ['timeFinished', 'timeOff', 'timeRepaired']));
 
+  /* ---------- event builder ---------- */
+  function build(u, c) {
+    const id = txt(first(u, ['equipmentId', 'locoNumber', 'equipment', 'equipmentNo']));
+    const e = c.regMap && c.regMap.get(id.toUpperCase());
+    let dt = startOf(u); if (dt && isNaN(dt)) dt = null;
+    let rep = repOf(u); if (rep && isNaN(rep)) rep = null;
+    const found = txt(first(u, ['actualFault', 'actionTaken', 'faultFound', 'servicemanReport']));
+    const reported = txt(first(u, ['reason', 'fault', 'description']));
+    const closed = isClosed(u), now = c.now;
+    const raw = dt ? hb(dt, closed && rep && rep >= dt ? rep : now) : null;
+    const wp = txt(first(u, ['workplace', 'level', 'workingPlace'])), sec = txt(u.section);
+    return {
+      u, id, e, shaft: normShaft(u.shaft), dt, rep, found, reported, closed, rawAge: raw,
+      age: raw == null ? null : Math.min(168, raw),
+      mode: classify(found || reported), lab: label(found || reported), labRep: label(reported),
+      duration: dur(u), typeName: e && c.eqType ? c.eqType(e) : '',
+      workplace: wp, section: sec, place: place(wp, sec),
+      rawShift: txt(first(u, ['shift'])), shift: normShift(first(u, ['shift'])),
+      team: normTeam(first(u, ['signedBy', 'repairedBy'])), est: false, hours: null, issues: []
+    };
+  }
+  function addHours(x, now) {
+    if (x.duration) x.hours = Math.min(168, x.duration);
+    else if (x.rep && x.dt && x.rep >= x.dt) x.hours = Math.min(168, hb(x.dt, x.rep));
+    else if (!x.closed) x.hours = x.age;
+    else { const m = window.rbeEstimatedRepairH ? window.rbeEstimatedRepairH(x.u) : null; x.hours = m; x.est = m != null; }
+  }
+  function buildAll(list, o) {
+    o = o || {};
+    const R = window.RBE || {};
+    const register = o.register || R.equipment || [];
+    const eqId = e => txt(first(e, ['equipmentId', 'locoNumber', 'id', 'equipmentNo'])).toUpperCase();
+    const regMap = o.regMap || new Map(register.map(e => [eqId(e), e]));
+    const eqType = o.eqType || (e => txt((R.inferEquipmentType && R.inferEquipmentType(e)) || first(e, ['equipmentType', 'type', 'category'])));
+    const now = o.now || new Date();
+    const c = {regMap, eqType, now};
+    let out = list.map(u => build(u, c));
+    if (!o.keepUndated) out = out.filter(x => x.dt);
+    if (!o.noHours) out.forEach(x => addHours(x, now));
+    return out;
+  }
+
+  /* ---------- cell / sort helpers ---------- */
+  const cellHtml = c => c && typeof c === 'object' && c.h != null ? c.h : (c == null ? '' : String(c));
+  const cellText = c => String(cellHtml(c)).replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  const cellSv = c => {
+    if (c && typeof c === 'object' && c.sv != null) return c.sv;
+    const t = cellText(c); const m = t.match(/^[-+]?\d[\d,]*\.?\d*/);
+    if (m && (m[0].length === t.length || /^[-+]?\d[\d,]*\.?\d*\s*(%|h|d|pp|×)?$/.test(t))) return parseFloat(m[0].replace(/,/g, ''));
+    return t.toLowerCase();
+  };
+  const cmp = (a, b) => (typeof a === 'number' && typeof b === 'number') ? a - b : String(a).localeCompare(String(b), undefined, {numeric: true});
+  const rowText = r => r._t || (r._t = r.map(cellText).join(' ').toLowerCase());
+
+  /* ---------- CSV ---------- */
+  function csv(name, rows) {
+    const safe = v => { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; };
+    const body = '\ufeff' + rows.map(r => r.map(v => '"' + safe(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([body], {type: 'text/csv;charset=utf-8;'}));
+    a.href = url; a.download = name + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  /* ---------- event table columns ---------- */
+  const modeChip = m => chip(m, m === 'Derailment' ? 'r' : m === 'Operational' ? '' : m === 'Unclassified' ? 'o' : 'g');
+  const EV_COLS = [
+    {k: 'dt', h: 'Reported', cls: 'nw', html: x => esc(fmt(x.dt)), sv: x => x.dt ? x.dt.getTime() : 0, csv: x => fmt(x.dt)},
+    {k: 'id', h: 'Equipment', cls: 'nw', html: x => '<strong>' + esc(x.id || '—') + '</strong>', sv: x => x.id.toLowerCase(), csv: x => x.id},
+    {k: 'shaft', h: 'Shaft', cls: 'nw', html: x => esc(x.shaft || '—'), sv: x => x.shaft.toLowerCase(), csv: x => x.shaft},
+    {k: 'shift', h: 'Shift', cls: 'nw', html: x => esc(x.shift), sv: x => x.shift, csv: x => x.shift},
+    {k: 'reported', h: 'Reported fault', cls: 'wrap', html: x => esc(x.reported || '—'), sv: x => x.reported.toLowerCase(), csv: x => x.reported},
+    {k: 'found', h: 'Fault found', cls: 'wrap', html: x => esc(x.found || '—'), sv: x => x.found.toLowerCase(), csv: x => x.found},
+    {k: 'lab', h: 'Fault group', cls: 'nw', html: x => esc(x.lab), sv: x => x.lab, csv: x => x.lab},
+    {k: 'mode', h: 'Class', cls: 'nw', html: x => modeChip(x.mode), sv: x => x.mode, csv: x => x.mode},
+    {k: 'hours', h: 'Down (h)', cls: 'num nw', html: x => x.hours == null ? '—' : n1(x.hours) + (x.est ? '<span class="ri-est">est.</span>' : ''), sv: x => x.hours == null ? -1 : x.hours, csv: x => x.hours == null ? '' : x.hours.toFixed(2)},
+    {k: 'status', h: 'Status', cls: 'nw', html: x => chip(x.closed ? 'Closed' : 'Open', x.closed ? 'g' : 'o'), sv: x => x.closed ? 1 : 0, csv: x => x.closed ? 'Closed' : 'Open'}
+  ];
+
+  /* ---------- drawer ---------- */
+  const ST = {stack: [], charts: [], last: null};
+  let root, body, titleEl, subEl, crumbEl, backBtn, csvBtn;
+  const cur = () => ST.stack[ST.stack.length - 1];
+
+  function ensure() {
+    if (root) return;
+    root = document.createElement('div'); root.id = 'rbe-drill'; root.className = 'rd-overlay'; root.hidden = true;
+    root.innerHTML = '<aside class="rd-panel" role="dialog" aria-modal="true" aria-labelledby="rd-title" tabindex="-1">' +
+      '<header class="rd-head"><button type="button" class="rd-ic rd-back" aria-label="Back" title="Back"><i class="fas fa-arrow-left"></i></button>' +
+      '<div class="rd-titles"><div class="rd-crumbs"></div><h2 id="rd-title"></h2><div class="rd-sub"></div></div>' +
+      '<div class="rd-actions"><button type="button" class="rd-btn rd-csv"><i class="fas fa-file-csv"></i> <span>Export CSV</span></button>' +
+      '<button type="button" class="rd-ic rd-close" aria-label="Close"><i class="fas fa-times"></i></button></div></header>' +
+      '<div class="rd-body"></div></aside>';
+    document.body.appendChild(root);
+    body = root.querySelector('.rd-body'); titleEl = root.querySelector('#rd-title'); subEl = root.querySelector('.rd-sub');
+    crumbEl = root.querySelector('.rd-crumbs'); backBtn = root.querySelector('.rd-back'); csvBtn = root.querySelector('.rd-csv');
+    root.addEventListener('click', onClick);
+    root.addEventListener('input', e => { if (e.target.matches('.rd-search input')) { const v = cur(); v.q = e.target.value; v.page = 0; update(v); } });
+    root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-i]')) e.target.click(); });
+    document.addEventListener('keydown', e => { if (root && !root.hidden && e.key === 'Escape') { e.stopPropagation(); ST.stack.length > 1 ? back() : close(); } }, true);
+  }
+  function prep(v) {
+    v.f = v.f || {}; v.q = v.q || ''; v.page = 0; v.size = v.size || 25;
+    if (v.events) {
+      const t = v.events.filter(x => x.dt).map(x => x.dt.getTime());
+      v.bk = t.length && (Math.max(...t) - Math.min(...t)) / 864e5 > 62 ? 'week' : 'day';
+    }
+    return v;
+  }
+  function open(spec) {
+    ensure();
+    if (root.hidden) { ST.stack = []; ST.last = document.activeElement; root.hidden = false; document.body.classList.add('rd-lock'); }
+    ST.stack.push(prep(spec)); render();
+    setTimeout(() => { try { root.querySelector('.rd-panel').focus(); } catch (e) {} }, 30);
+    return spec;
+  }
+  function detail(x) {
+    ensure(); const base = ST.stack.find(s => s.pool || s.events) || {};
+    ST.stack.push({detail: x, title: (x.id || 'Event') + ' · ' + fmt(x.dt), sub: esc(x.shaft || '') + (x.shaft ? ' · ' : '') + esc(x.lab), pool: base.pool || base.events || [], f: {}, q: '', page: 0});
+    if (root.hidden) { root.hidden = false; document.body.classList.add('rd-lock'); }
+    render();
+  }
+  function back() { if (ST.stack.length > 1) { ST.stack.pop(); render(); } else close(); }
+  function close() {
+    if (!root || root.hidden) return;
+    destroyCharts(); ST.stack = []; root.hidden = true; document.body.classList.remove('rd-lock');
+    try { ST.last && ST.last.focus && ST.last.focus(); } catch (e) {}
+  }
+  function destroyCharts() { ST.charts.forEach(c => { try { c && c.destroy(); } catch (e) {} }); ST.charts = []; }
+
+  function render() {
+    destroyCharts();
+    const v = cur(); if (!v) return;
+    titleEl.textContent = v.title || ''; subEl.innerHTML = v.sub || '';
+    crumbEl.textContent = ST.stack.slice(0, -1).map(s => s.title).join('  ›  ');
+    crumbEl.style.display = ST.stack.length > 1 ? '' : 'none';
+    backBtn.style.visibility = ST.stack.length > 1 ? 'visible' : 'hidden';
+    csvBtn.style.display = v.detail ? 'none' : '';
+    body.scrollTop = 0;
+    if (v.detail) return renderDetail(v);
+    renderList(v);
+  }
+
+  /* ----- list view (events or generic table) ----- */
+  function renderList(v) {
+    const isEv = !!v.events;
+    const charts = isEv && window.Chart && v.charts !== false && v.events.length > 2;
+    body.innerHTML = '<div class="rd-kpis"></div>' + (v.note ? '<div class="rd-note">' + v.note + '</div>' : '') +
+      (charts ? '<div class="rd-charts"><div class="rd-chart"><h4>Downtime by equipment<small>click a bar to filter</small></h4><div class="rd-cv"><canvas id="rd-c1"></canvas></div></div>' +
+        '<div class="rd-chart"><h4>Events by fault group<small>click a bar to filter</small></h4><div class="rd-cv"><canvas id="rd-c2"></canvas></div></div>' +
+        '<div class="rd-chart"><h4>Timeline<small>click a bar to filter</small></h4><div class="rd-cv"><canvas id="rd-c3"></canvas></div></div></div>' : '') +
+      '<div class="rd-chips"></div><div class="rd-tools"><label class="rd-search"><i class="fas fa-search"></i><input type="search" placeholder="Search this list…" value="' + esc(v.q) + '" aria-label="Search this list"></label><span class="rd-count"></span></div>' +
+      '<div class="rd-tbl"></div><div class="rd-pager"></div>';
+    v._charts = charts; update(v);
+  }
+  const bucketKey = (v, x) => {
+    if (!x.dt) return 'Undated'; const d = new Date(x.dt);
+    if (v.bk === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  };
+  function cols(v) {
+    if (v.events) return EV_COLS.concat(v.extraCols || []);
+    return v.table.cols.map((c, i) => ({k: 'c' + i, h: c.h, cls: (c.num ? 'num ' : '') + (c.nw ? 'nw ' : '') + (c.wrap ? 'wrap' : ''), html: r => cellHtml(r[i]), sv: r => cellSv(r[i]), csv: r => cellText(r[i])}));
+  }
+  function evText(v, x) {
+    const base = x._t || (x._t = [x.id, x.shaft, x.shift, x.reported, x.found, x.mode, x.lab, x.team, x.place, x.typeName].join(' ').toLowerCase());
+    return (v.extraCols && v.extraCols.length) ? base + ' ' + v.extraCols.map(c => String(c.csv ? c.csv(x) : '')).join(' ').toLowerCase() : base;
+  }
+  function evFilter(v, skip) {
+    const f = v.f, q = v.q.toLowerCase();
+    return v.events.filter(x => {
+      if (skip !== 'equip' && f.equip != null && (x.id || 'Not recorded') !== f.equip) return false;
+      if (skip !== 'group' && f.group != null && x.lab !== f.group) return false;
+      if (skip !== 'bucket' && f.bucket != null && bucketKey(v, x) !== f.bucket) return false;
+      if (q && !evText(v, x).includes(q)) return false;
+      return true;
+    });
+  }
+  function kpiHtml(items) { return items.map(k => '<div class="rd-kpi ' + (k.t || '') + '"><b>' + k.v + '</b><span>' + esc(k.l) + '</span></div>').join(''); }
+
+  function update(v) {
+    if (v.detail) return;
+    const isEv = !!v.events; let list, items;
+    if (isEv) {
+      list = evFilter(v);
+      const hrs = list.reduce((s, x) => s + (x.hours || 0), 0), eqs = new Set(list.map(x => x.id || 'Not recorded')).size;
+      const meas = list.filter(x => x.closed && !x.est && x.hours != null).map(x => x.hours);
+      const auto = [{l: 'Events', v: list.length.toLocaleString() + (list.length !== v.events.length ? ' <small>of ' + v.events.length.toLocaleString() + '</small>' : '')}, {l: 'Downtime (h)', v: n1(hrs)}, {l: 'Equipment', v: eqs}, {l: 'Still open', v: list.filter(x => !x.closed).length, t: list.some(x => !x.closed) ? 'o' : 'g'}, {l: 'Avg repair (h)', v: n1(avg(meas))}];
+      body.querySelector('.rd-kpis').innerHTML = kpiHtml((v.kpis || []).concat(auto));
+      items = list;
+    } else {
+      const q = v.q.toLowerCase(); items = q ? v.table.rows.filter(r => rowText(r).includes(q)) : v.table.rows;
+      body.querySelector('.rd-kpis').innerHTML = kpiHtml((v.kpis || []).concat([{l: 'Rows', v: items.length.toLocaleString() + (items.length !== v.table.rows.length ? ' <small>of ' + v.table.rows.length.toLocaleString() + '</small>' : '')}]));
+    }
+    // chips
+    const chipsEl = body.querySelector('.rd-chips'), names = {equip: 'Equipment', group: 'Fault group', bucket: v.bk === 'week' ? 'Week of' : 'Day'};
+    const act = Object.keys(v.f).filter(k => v.f[k] != null);
+    chipsEl.innerHTML = act.length ? act.map(k => '<button type="button" class="rd-fchip" data-rm="' + k + '">' + names[k] + ': <b>' + esc(v.f[k]) + '</b> <i class="fas fa-times"></i></button>').join('') + '<button type="button" class="rd-clear" data-rm="*">Clear filters</button>' : '';
+    // sorting
+    const cs = cols(v); let sort = v.sort || (isEv ? {k: 'dt', dir: -1} : null);
+    let view = items;
+    if (sort) { const c = cs.find(c => c.k === sort.k); if (c) view = [...items].sort((a, b) => cmp(c.sv(a), c.sv(b)) * sort.dir); }
+    v.view = view; v.cs = cs;
+    const pages = Math.max(1, Math.ceil(view.length / v.size)); if (v.page >= pages) v.page = pages - 1;
+    const slice = view.slice(v.page * v.size, v.page * v.size + v.size);
+    const drillable = isEv ? () => true : r => !!r.d;
+    body.querySelector('.rd-tbl').innerHTML = '<table><thead><tr>' + cs.map(c => '<th class="' + (c.cls || '') + (sort && sort.k === c.k ? ' sorted' : '') + '" data-k="' + c.k + '"' + (sort && sort.k === c.k ? ' data-dir="' + (sort.dir > 0 ? '▲' : '▼') + '"' : '') + '>' + esc(c.h) + '</th>').join('') + '</tr></thead><tbody>' +
+      (slice.length ? slice.map((it, i) => '<tr class="' + (drillable(it) ? 'rd-row' : '') + '" data-i="' + (v.page * v.size + i) + '"' + (drillable(it) ? ' tabindex="0"' : '') + '>' + cs.map(c => '<td class="' + (c.cls || '') + '">' + c.html(it) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + cs.length + '" class="rd-empty">No records match.</td></tr>') + '</tbody></table>';
+    body.querySelector('.rd-count').textContent = view.length ? 'Showing ' + (v.page * v.size + 1) + '–' + Math.min(view.length, v.page * v.size + v.size) + ' of ' + view.length.toLocaleString() : '';
+    body.querySelector('.rd-pager').innerHTML = pages > 1 ? '<button type="button" class="rd-btn" data-pg="-1"' + (v.page ? '' : ' disabled') + '><i class="fas fa-chevron-left"></i> Prev</button><span>Page ' + (v.page + 1) + ' of ' + pages + '</span><button type="button" class="rd-btn" data-pg="1"' + (v.page < pages - 1 ? '' : ' disabled') + '>Next <i class="fas fa-chevron-right"></i></button>' : '';
+    if (isEv && v._charts) drawCharts(v);
+  }
+
+  /* ----- charts inside the drawer ----- */
+  function setChart(i, id, type, labels, data, colors, horiz, pick) {
+    const cv = body.querySelector('#' + id); if (!cv || !window.Chart) return;
+    let c = ST.charts[i];
+    if (c) { c.data.labels = labels; c.data.datasets[0].data = data; c.data.datasets[0].backgroundColor = colors; c.update('none'); c._pick = pick; return; }
+    c = new Chart(cv, {type, data: {labels, datasets: [{data, backgroundColor: colors, borderRadius: 4, maxBarThickness: 26}]},
+      options: {indexAxis: horiz ? 'y' : 'x', responsive: true, maintainAspectRatio: false, animation: false, plugins: {legend: {display: false}},
+        onClick: (e, els, ch) => { if (els.length && ch._pick) ch._pick(ch.data.labels[els[0].index]); },
+        onHover: (e, els) => { try { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; } catch (x) {} },
+        scales: {x: {beginAtZero: true, ticks: {precision: 0, font: {size: 10}, maxRotation: 60, autoSkip: true}}, y: {beginAtZero: true, ticks: {precision: 0, font: {size: 10}}}}}});
+    c._pick = pick; ST.charts[i] = c;
+  }
+  function drawCharts(v) {
+    const hi = (arr, sel) => arr.map(l => l === sel ? '#b91c1c' : '#0369a1');
+    // equipment
+    const e1 = evFilter(v, 'equip'), m1 = new Map();
+    e1.forEach(x => { const k = x.id || 'Not recorded'; m1.set(k, (m1.get(k) || 0) + (x.hours || 0)); });
+    let t1 = [...m1.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8), byCount = false;
+    if (!t1.some(e => e[1] > 0)) { const mc = new Map(); e1.forEach(x => { const k = x.id || 'Not recorded'; mc.set(k, (mc.get(k) || 0) + 1); }); t1 = [...mc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8); byCount = true; }
+    const c1 = body.querySelector('#rd-c1'); if (c1) c1.closest('.rd-chart').querySelector('h4').firstChild.textContent = byCount ? 'Events by equipment' : 'Downtime by equipment (h)';
+    setChart(0, 'rd-c1', 'bar', t1.map(e => e[0]), t1.map(e => Number(e[1].toFixed(1))), hi(t1.map(e => e[0]), v.f.equip), true, l => { v.f.equip = v.f.equip === l ? null : l; v.page = 0; update(v); });
+    // group
+    const m2 = new Map(); evFilter(v, 'group').forEach(x => m2.set(x.lab, (m2.get(x.lab) || 0) + 1));
+    const t2 = [...m2.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    setChart(1, 'rd-c2', 'bar', t2.map(e => e[0]), t2.map(e => e[1]), t2.map(e => e[0] === v.f.group ? '#b91c1c' : '#0f766e'), true, l => { v.f.group = v.f.group === l ? null : l; v.page = 0; update(v); });
+    // timeline
+    const m3 = new Map(); evFilter(v, 'bucket').filter(x => x.dt).forEach(x => { const k = bucketKey(v, x); m3.set(k, (m3.get(k) || 0) + 1); });
+    const t3 = [...m3.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-40);
+    setChart(2, 'rd-c3', 'bar', t3.map(e => e[0]), t3.map(e => e[1]), t3.map(e => e[0] === v.f.bucket ? '#b91c1c' : '#6d28d9'), false, l => { v.f.bucket = v.f.bucket === l ? null : l; v.page = 0; update(v); });
+  }
+
+  /* ----- single event view ----- */
+  function renderDetail(v) {
+    const x = v.detail, u = x.u || {};
+    const kv = [
+      ['Equipment', '<strong>' + esc(x.id || '—') + '</strong>'], ['Shaft', esc(x.shaft || '—')], ['Equipment type', esc(x.typeName || '—')],
+      ['Reported at', esc(fmt(x.dt))], ['Repaired at', x.closed ? esc(fmt(x.rep)) : chip('Still open', 'o')],
+      ['Downtime', x.hours == null ? '—' : n1(x.hours) + ' h' + (x.est ? ' <span class="ri-est">estimated</span>' : '') + (x.rawAge != null && x.rawAge > 168 ? ' <span class="ri-est">capped at 168 h</span>' : '')],
+      ['Shift', esc(x.shift)], ['Workplace / section', esc(x.place)], ['Repair team', esc(x.team)],
+      ['Class', modeChip(x.mode)], ['Fault group', esc(x.lab)], ['Status', chip(x.closed ? 'Closed' : 'Open', x.closed ? 'g' : 'o')],
+      ['Reported fault', esc(x.reported || '—')], ['Fault found / action taken', esc(x.found || '—')]
+    ];
+    const wide = {'Reported fault': 1, 'Fault found / action taken': 1};
+    let h = '<div class="rd-kvs">' + kv.map(p => '<div class="rd-kv' + (wide[p[0]] ? ' wide' : '') + '"><span>' + p[0] + '</span><div>' + p[1] + '</div></div>').join('') + '</div>';
+    if (x.issues && x.issues.length) h += '<div class="rd-note warn"><b>Data issues on this record</b><div class="rd-issues">' + x.issues.map(i => chip(i, 'o')).join('') + '</div></div>';
+    h += '<div class="rd-rowbtns">' + (x.id && window.showEquipmentDetail ? '<button type="button" class="rd-btn primary" data-profile="' + esc(x.id) + '"><i class="fas fa-id-card"></i> Open equipment profile</button>' : '') + '</div>';
+    const hist = (v.pool || []).filter(e => e !== x && e.id === x.id && e.shaft === x.shaft).sort((a, b) => (b.dt || 0) - (a.dt || 0));
+    v._hist = hist.slice(0, 12);
+    h += '<h3 class="rd-h3">Other events on this equipment <small>' + hist.length + ' in loaded history</small></h3>';
+    h += hist.length ? '<div class="rd-tbl"><table><thead><tr><th>Reported</th><th>Fault group</th><th>Fault found</th><th class="num">Down (h)</th><th>Status</th></tr></thead><tbody>' + v._hist.map((e, i) => '<tr class="rd-row" data-h="' + i + '" tabindex="0"><td class="nw">' + esc(fmt(e.dt)) + '</td><td class="nw">' + esc(e.lab) + '</td><td class="wrap">' + esc(e.found || e.reported || '—') + '</td><td class="num nw">' + n1(e.hours) + '</td><td class="nw">' + chip(e.closed ? 'Closed' : 'Open', e.closed ? 'g' : 'o') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="rd-empty">No other events recorded for this equipment.</p>';
+    const raw = Object.entries(u).filter(([k, val]) => val != null && val !== '' && typeof val !== 'object').slice(0, 60);
+    if (raw.length) h += '<details class="rd-raw"><summary>Raw record (' + raw.length + ' fields)</summary><div class="rd-tbl"><table><tbody>' + raw.map(([k, val]) => '<tr><td class="nw"><b>' + esc(k) + '</b></td><td class="wrap">' + esc(String(val).slice(0, 400)) + '</td></tr>').join('') + '</tbody></table></div></details>';
+    body.innerHTML = h;
+  }
+
+  /* ----- events ----- */
+  function onClick(e) {
+    const t = e.target, v = cur(); if (!v) return;
+    if (t === root) return close();
+    if (t.closest('.rd-close')) return close();
+    if (t.closest('.rd-back')) return back();
+    if (t.closest('.rd-csv')) return exportCsv();
+    const prof = t.closest('[data-profile]');
+    if (prof) { const id = prof.dataset.profile; close(); try { window.showEquipmentDetail(id); } catch (err) {} return; }
+    const rm = t.closest('[data-rm]');
+    if (rm) { if (rm.dataset.rm === '*') v.f = {}; else delete v.f[rm.dataset.rm]; v.page = 0; return update(v); }
+    const th = t.closest('th[data-k]');
+    if (th && !v.detail) { const k = th.dataset.k, s = v.sort || (v.events ? {k: 'dt', dir: -1} : null); v.sort = s && s.k === k ? {k, dir: -s.dir} : {k, dir: 1}; v.page = 0; return update(v); }
+    const pgb = t.closest('[data-pg]');
+    if (pgb && !pgb.disabled) { v.page += Number(pgb.dataset.pg); update(v); body.scrollTop = Math.max(0, body.querySelector('.rd-tools').offsetTop - 10); return; }
+    const hr = t.closest('tr[data-h]');
+    if (hr && v.detail) return detail(v._hist[Number(hr.dataset.h)]);
+    const tr = t.closest('tr[data-i]');
+    if (tr && !v.detail) {
+      const it = v.view[Number(tr.dataset.i)]; if (!it) return;
+      if (v.events) return detail(it);
+      if (it.d) it.d();
+    }
+  }
+  function exportCsv() {
+    const v = cur(); if (!v || v.detail) return;
+    const cs = cols(v), head = cs.map(c => c.h);
+    const rows = (v.view || []).map(it => cs.map(c => c.csv ? c.csv(it) : ''));
+    csv('RBE_' + String(v.title || 'drilldown').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 50), [head].concat(rows));
+  }
+
+  window.rbeDrill = {open, detail, close, back, csv, buildAll, build, addHours, normShift, normTeam, normShaft, place, SHIFT_KEY,
+    h: {txt, esc, first, parseDT, hb, fmt, n1, chip, avg, label, classify, isFailure, isClosed, dur, startOf, repOf, EQ, FAULTS, cellText, cellSv, cmp, rowText, titleCase}};
+})();
+</script>
+
+<script>
+/* RBE Monitor reliability review (v3 – interactive). Reads existing RBE data only; settings kept in this browser.
+   Every KPI, chart bar and table row opens a drill-down (window.rbeDrill). */
+(function () {
+  'use strict';
+  const D = window.rbeDrill;
+  if (!D) { console.warn('[RI] drill engine missing'); return; }
+  const {txt, esc, first, hb, fmt, n1, chip, avg, EQ, cellSv, cmp, rowText} = D.h;
+  const LS = 'rbe_ri_settings';
+  let S = {sched: {}, target: {}, start: {}, tab: 'overview'};
+  try { S = Object.assign(S, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+  S.sched = S.sched || {}; S.target = S.target || {}; S.start = S.start || {};
+  const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };
+  const ch = {}, pg = {}, expanded = {};
+  let lastRows = [], lastWinDays = 90, kpiDrills = [], pickers = {}, _open = {list: [], spec: () => null};
+  const lastOpen = () => _open;
+  const $ = id => document.getElementById(id);
+  const sec = () => $('reliability-improvement');
+  const setting = (k, shaft, def) => { const m = S[k]; return m[shaft] != null ? Number(m[shaft]) : (m['*'] != null ? Number(m['*']) : def); };
+  const C = (h, c, sv) => ({h, c, sv});
+  const R = (cells, d) => { cells.d = d; return cells; };
+  const FUT = 'Future-dated report (excluded)';
+  const CRIT = new Set(['Missing equipment ID', 'Missing shaft', 'Repair time before report time', 'Duplicate row', 'Closed without repair time or duration', 'Unrecognised equipment ID']);
+  const HOW = {
+    'Missing equipment ID': 'Enter the loco / equipment number on the breakdown report. Without it the failure cannot be tied to an asset, so MTBF, repeats and forecasts skip it.',
+    'Missing shaft': 'Capture the shaft on every report so the event counts towards the right shaft availability and scoping.',
+    'Repair time before report time': 'The repair time is earlier than the report time – usually a wrong date or a 12/24-hour mix-up. Correct the date or time on the record.',
+    'Duplicate row': 'Same equipment, same minute and same fault reported twice. Delete the extra row so downtime and failure counts are not inflated.',
+    'Duration capped at 168 h': 'Downtime is longer than 7 days and is capped in calculations. Confirm whether the equipment was really down that long or the close-out was never recorded.',
+    'Unrecognised equipment ID': 'The ID is not in the equipment register (typo or new asset). Fix the spelling or add the asset to the register.',
+    'Closed without repair time or duration': 'The breakdown is marked fixed but has no repair time or downtime hours, so the real repair time is estimated. Add the time finished.',
+    'Missing fault found': 'The artisan did not record the actual fault found. Reported-vs-found analysis and fault classification depend on this field.',
+    'Missing workplace / section': 'No level / section recorded, so the event cannot appear in the location hotspot view.',
+    'Missing shift': 'The shift field is empty or "nan". Shift analysis and shift-start failures cannot place the event.',
+    'Missing repair team': 'The repairing artisan / team was not recorded, so repeat failures cannot be traced back to who fixed it first.'
+  };
+  const SHIFTS = ['Morning', 'Afternoon', 'Night'];
+
+  /* ---------- tables: sort · search · show more · row drill-down ---------- */
+  const sv = c => cellSv(c);
   function pagedTable(id, rows, cols, empty, n) {
-    pg[id] = {rows, cols, empty, n: n || 15};
-    const el = $(id); if (!el) return;
+    const old = pg[id] || {};
+    pg[id] = {rows, cols, empty, n: n || 15, sort: old.sort || null, q: old.q || ''};
+    draw(id);
+  }
+  function draw(id) {
+    const p = pg[id], el = $(id); if (!el || !p) return;
+    let list = p.rows;
+    if (p.q) { const q = p.q.toLowerCase(); list = list.filter(r => rowText(r).includes(q)); }
+    if (p.sort) { const i = p.sort.i, d = p.sort.dir; list = [...list].sort((a, b) => cmp(sv(a[i]), sv(b[i])) * d); }
+    p.view = list;
     const wrap = el.closest('.ri-tbl');
     let more = wrap.nextElementSibling;
     if (!more || !more.classList.contains('ri-more')) { more = document.createElement('div'); more.className = 'ri-more'; wrap.after(more); }
-    const lim = pg[id].n, exp = !!expanded[id], list = exp ? rows : rows.slice(0, lim);
-    el.querySelector('tbody').innerHTML = list.length ? list.map(r => '<tr>' + r.map(v => v && v.h != null ? '<td class="' + (v.c || '') + '">' + v.h + '</td>' : '<td>' + v + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + cols + '">' + empty + '</td></tr>';
-    more.innerHTML = rows.length > lim
-      ? '<button type="button" class="ri-more-btn" data-id="' + id + '"><i class="fas fa-chevron-' + (exp ? 'up' : 'down') + '"></i> ' + (exp ? 'Show less' : 'Show more (' + (rows.length - lim) + ')') + '</button><span class="ri-count">Showing ' + list.length + ' of ' + rows.length + '</span>'
-      : (rows.length ? '<span class="ri-count">' + rows.length + ' record' + (rows.length > 1 ? 's' : '') + '</span>' : '');
+    const lim = p.n, exp = !!expanded[id], shown = exp ? list : list.slice(0, lim);
+    el.querySelector('tbody').innerHTML = shown.length
+      ? shown.map((r, i) => '<tr' + (r.d ? ' class="ri-click" data-ri="' + id + '" data-i="' + i + '" tabindex="0" title="Click for details"' : '') + '>' + r.map(v => v && v.h != null ? '<td class="' + (v.c || '') + '">' + v.h + '</td>' : '<td>' + v + '</td>').join('') + '</tr>').join('')
+      : '<tr><td colspan="' + p.cols + '">' + (p.q ? 'No matches for “' + esc(p.q) + '”.' : p.empty) + '</td></tr>';
+    el.querySelectorAll('thead th').forEach((th, i) => {
+      th.dataset.i = i; const on = p.sort && p.sort.i === i;
+      th.classList.toggle('sorted', !!on); if (on) th.dataset.dir = p.sort.dir > 0 ? '▲' : '▼'; else delete th.dataset.dir;
+    });
+    more.innerHTML = list.length > lim
+      ? '<button type="button" class="ri-more-btn" data-id="' + id + '"><i class="fas fa-chevron-' + (exp ? 'up' : 'down') + '"></i> ' + (exp ? 'Show less' : 'Show more (' + (list.length - lim) + ')') + '</button><span class="ri-count">Showing ' + shown.length + ' of ' + list.length + (p.q ? ' matching' : '') + '</span>'
+      : (list.length ? '<span class="ri-count">' + list.length + ' record' + (list.length > 1 ? 's' : '') + (p.rows.some(r => r.d) ? ' · click a row for details' : '') + '</span>' : '');
   }
-  const C = (h, c) => ({h, c});
-
   function opts(id, vals, all) {
     const el = $(id); if (!el) return; const old = el.value;
-    vals = [...new Set(vals.map(txt).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    vals = [...new Set(vals.map(txt).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
     el.innerHTML = '<option value="">' + all + '</option>' + vals.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('');
     if (vals.includes(old)) el.value = old;
   }
@@ -9672,69 +10261,74 @@ window.RBE = {
     if (ch[id]) ch[id].destroy();
     ch[id] = new Chart(c, cfg);
   }
-  function pareto(id, entries, color) {
+  const hover = (e, els) => { try { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; } catch (x) {} };
+  function pareto(id, entries, color, pick) {
     const top = entries.sort((a, b) => b[1] - a[1]).slice(0, 10), tot = entries.reduce((s, e) => s + e[1], 0) || 1;
     let run = 0; const cum = top.map(e => (run += e[1], Number((100 * run / tot).toFixed(1))));
+    pickers[id] = pick;
     chart(id, {data: {labels: top.map(e => e[0]), datasets: [
       {type: 'bar', label: 'Downtime (h)', data: top.map(e => Number(e[1].toFixed(1))), backgroundColor: color, yAxisID: 'y'},
       {type: 'line', label: 'Cumulative %', data: cum, borderColor: '#b91c1c', backgroundColor: '#b91c1c', pointRadius: 3, tension: .25, yAxisID: 'y2'}]},
-      options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
+      options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, onHover: hover,
+        onClick: (e, els, c) => { if (els.length && pickers[id]) pickers[id](c.data.labels[els[0].index]); },
         plugins: {legend: {position: 'bottom', labels: {boxWidth: 12}}},
         scales: {x: {ticks: {maxRotation: 55, minRotation: 0, autoSkip: false, font: {size: 10}}}, y: {beginAtZero: true, title: {display: true, text: 'Hours'}}, y2: {position: 'right', min: 0, max: 100, grid: {drawOnChartArea: false}, ticks: {callback: v => v + '%'}}}}});
   }
+  function showTab(k, noSave, scroll) {
+    const s = sec(); if (!s) return;
+    if (!s.querySelector('.ri-panel[data-panel="' + k + '"]')) k = 'overview';
+    s.querySelectorAll('.ri-tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === k ? 'true' : 'false'));
+    s.querySelectorAll('.ri-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
+    if (!noSave) { S.tab = k; save(); }
+    Object.values(ch).forEach(c => { try { c.resize(); } catch (e) {} });
+    if (scroll) { const t = s.querySelector('.ri-tabs'); if (t && t.scrollIntoView) t.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  }
 
+  /* ---------- main render ---------- */
   function render() {
-    if (!window.RBE) return;
+    if (!window.RBE || !sec()) return;
+    const RB = window.RBE;
     let all = [];
-    try { all = (window.RBE.getScopedUpdates ? window.RBE.getScopedUpdates() : window.RBE.getFilteredUpdates()) || []; } catch(e) {}
-    const register = window.RBE.equipment || [];
-    const eqId = e => txt(first(e, ['equipmentId','locoNumber','id','equipmentNo'])).toUpperCase();
-    const eqType = e => txt((window.RBE.inferEquipmentType && window.RBE.inferEquipmentType(e)) || first(e, ['equipmentType','type','category']));
+    try { all = (RB.getScopedUpdates ? RB.getScopedUpdates() : RB.getFilteredUpdates()) || []; } catch (e) {}
+    const register = RB.equipment || [];
+    const eqId = e => txt(first(e, ['equipmentId', 'locoNumber', 'id', 'equipmentNo'])).toUpperCase();
+    const eqType = e => txt((RB.inferEquipmentType && RB.inferEquipmentType(e)) || first(e, ['equipmentType', 'type', 'category']));
     const regMap = new Map(register.map(e => [eqId(e), e]));
-    let scoped = []; try { scoped = window.RBE.getFilteredEquipment() || []; } catch(e) {}
-    opts('ri-shaft', all.map(u => u.shaft).concat(scoped.map(e => e.shaft)), 'All shafts');
+    let scoped = []; try { scoped = RB.getFilteredEquipment() || []; } catch (e) {}
+    opts('ri-shaft', all.map(u => D.normShaft(u.shaft)).concat(scoped.map(e => D.normShaft(e.shaft))), 'All shafts');
     opts('ri-type', scoped.map(eqType), 'All types');
     const shaft = $('ri-shaft').value, type = $('ri-type').value, cls = $('ri-class').value;
-    const key = shaft || '*';
     if (document.activeElement !== $('ri-sched')) $('ri-sched').value = setting('sched', shaft, 24);
     if (document.activeElement !== $('ri-target')) $('ri-target').value = setting('target', shaft, 90);
-    ['M','A','N'].forEach(k => { const el = $('ri-start-' + k); if (el && document.activeElement !== el) el.value = S.start[k] || ''; });
+    ['M', 'A', 'N'].forEach(k => { const el = $('ri-start-' + k); if (el && document.activeElement !== el) el.value = S.start[k] || ''; });
 
-    const winEl = $('ri-window'); if (winEl && !winEl.dataset.init) { winEl.value = S.win || 'sys'; winEl.dataset.init = '1'; } const winSel = winEl ? winEl.value : '90'; if (S.win !== winSel) { S.win = winSel; save(); } let winDays = 90; if (winSel === 'sys') { try { winDays = Math.max(7, Math.min(366, Math.round(Number(window.RBE.getSystemPeriod().days) || 90))); } catch(e) {} } else winDays = Number(winSel) || 90; lastWinDays = winDays; const subEl = $('ri-sub'); if (subEl) { let pl = ''; if (winSel === 'sys') { try { pl = ' · follows Analysis period (' + window.RBE.getSystemPeriod().label + ')'; } catch(e) {} } subEl.textContent = 'Rolling ' + winDays + ' days' + pl; } const now = new Date(), start90 = new Date(now - winDays * 864e5);
-    const build = u => {
-      const id = txt(first(u, ['equipmentId','locoNumber','equipment','equipmentNo'])), e = regMap.get(id.toUpperCase());
-      const dt = startOf(u), rep = repOf(u), found = txt(first(u, ['actualFault','actionTaken','faultFound','servicemanReport'])), reported = txt(first(u, ['reason','fault','description']));
-      const closed = isClosed(u), raw = dt ? hb(dt, closed && rep && rep >= dt ? rep : now) : null;
-      const sh = (txt(first(u, ['shift'])) || '—');
-      return {u, id, e, shaft: txt(u.shaft), dt, rep, found, reported, closed, rawAge: raw, age: raw == null ? null : Math.min(168, raw),
-        mode: classify(found || reported), lab: label(found || reported), labRep: label(reported), duration: dur(u),
-        typeName: e ? eqType(e) : '', workplace: txt(first(u, ['workplace','level','workingPlace'])), section: txt(u.section),
-        shift: sh, team: txt(first(u, ['signedBy','repairedBy'])) || 'Not recorded', est: false, hours: null};
-    };
-    let hist = all.filter(isFailure).map(build).filter(x => x.dt);
+    const winEl = $('ri-window'); if (winEl && !winEl.dataset.init) { winEl.value = S.win || 'sys'; winEl.dataset.init = '1'; }
+    const winSel = winEl ? winEl.value : '90'; if (S.win !== winSel) { S.win = winSel; save(); }
+    let winDays = 90;
+    if (winSel === 'sys') { try { winDays = Math.max(7, Math.min(366, Math.round(Number(RB.getSystemPeriod().days) || 90))); } catch (e) {} } else winDays = Number(winSel) || 90;
+    lastWinDays = winDays;
+    const subEl = $('ri-sub');
+    if (subEl) { let pl = ''; if (winSel === 'sys') { try { pl = ' · follows Analysis period (' + RB.getSystemPeriod().label + ')'; } catch (e) {} } subEl.textContent = 'Rolling ' + winDays + ' days' + pl; }
+    const now = new Date(), start90 = new Date(now - winDays * 864e5);
+
+    let hist = D.buildAll(all.filter(D.h.isFailure), {register, regMap, eqType, now});
     if (shaft) hist = hist.filter(x => x.shaft === shaft);
     if (type) hist = hist.filter(x => x.typeName === type);
     if (cls) hist = hist.filter(x => x.mode === cls);
-    // Effective downtime: recorded → measured from timestamps → open age → median estimate (flagged)
-    hist.forEach(x => {
-      if (x.duration) x.hours = Math.min(168, x.duration);
-      else if (x.rep && x.rep >= x.dt) x.hours = Math.min(168, hb(x.dt, x.rep));
-      else if (!x.closed) x.hours = x.age;
-      else { const m = window.rbeEstimatedRepairH ? window.rbeEstimatedRepairH(x.u) : null; x.hours = m; x.est = m != null; }
-    });
     const rows = hist.filter(x => x.dt >= start90 && x.dt <= now);
     lastRows = rows;
     const ef = rows.filter(x => EQ.has(x.mode));
     const open = hist.filter(x => !x.closed && x.dt <= now).sort((a, b) => (b.rawAge || 0) - (a.rawAge || 0));
     const hrs = a => a.reduce((s, x) => s + (x.hours || 0), 0);
 
-    // Repeats (same equipment + same fault group within 7 days; flag ≤72 h)
-    const repeats = [], byId = new Map();
+    /* repeats: same equipment + same fault group within 7 days; flag ≤72 h */
+    const repeats = [], byId = new Map(), aMap = new Map();
     rows.filter(x => x.id).forEach(x => { const k = x.id + '|' + x.shaft; (byId.get(k) || byId.set(k, []).get(k)).push(x); });
-    byId.forEach(list => { list.sort((a, b) => a.dt - b.dt); for (let i = 1; i < list.length; i++) { const a = list[i-1], b = list[i], g = hb(a.dt, b.dt); if (g <= 168 && a.lab === b.lab && a.lab !== 'Other') repeats.push({a, b, g}); } });
+    byId.forEach(list => { list.sort((a, b) => a.dt - b.dt); for (let i = 1; i < list.length; i++) { const a = list[i - 1], b = list[i], g = hb(a.dt, b.dt); if (g <= 168 && a.lab === b.lab && a.lab !== 'Other') repeats.push({a, b, g}); } });
     repeats.sort((x, y) => x.g - y.g);
+    repeats.forEach(r => { if (!aMap.has(r.a)) aMap.set(r.a, r); });
 
-    // Data quality (per event)
+    /* data quality (per event) */
     const reg = new Set(register.map(eqId)), seen = new Map(), dupKeys = new Set();
     rows.forEach(x => { const k = x.id + '|' + x.dt.getTime() + '|' + x.reported.toLowerCase(); if (seen.has(k)) dupKeys.add(x); else seen.set(k, 1); });
     const ISS = {
@@ -9743,16 +10337,20 @@ window.RBE = {
       'Duplicate row': x => dupKeys.has(x), 'Duration capped at 168 h': x => (x.duration && x.duration > 168) || (x.rawAge != null && x.rawAge > 168),
       'Unrecognised equipment ID': x => x.id && !reg.has(x.id.toUpperCase()),
       'Closed without repair time or duration': x => x.closed && !x.rep && !x.duration,
-      'Missing fault found': x => !x.found, 'Missing workplace / section': x => !x.workplace && !x.section};
-    const issueCount = {}; rows.forEach(x => { x.bad = 0; for (const k in ISS) if (ISS[k](x)) { issueCount[k] = (issueCount[k] || 0) + 1; x.bad++; } });
-    const score = list => list.length ? Math.round(100 * list.filter(x => !x.bad).length / list.length) : null;
+      'Missing fault found': x => !x.found, 'Missing workplace / section': x => !x.workplace && !x.section,
+      'Missing shift': x => x.shift === 'Not recorded', 'Missing repair team': x => x.team === 'Not recorded'};
+    const issueCount = {};
+    rows.forEach(x => { x.bad = 0; x.badCrit = 0; x.issues = []; for (const k in ISS) if (ISS[k](x)) { issueCount[k] = (issueCount[k] || 0) + 1; x.bad++; if (CRIT.has(k)) x.badCrit++; x.issues.push(k); } });
+    const future = hist.filter(x => x.dt > now); const futureN = future.length; if (futureN) issueCount[FUT] = futureN;
+    const pct = (list, f) => list.length ? Math.round(100 * list.filter(f).length / list.length) : null;
+    const strict = list => pct(list, x => !x.bad), core = list => pct(list, x => !x.badCrit);
     const scoreC = s => s == null ? '' : s >= 90 ? 'g' : s >= 70 ? 'o' : 'r';
-    const futureN = hist.filter(x => x.dt > now).length; const FUT = 'Future-dated report (excluded)'; if (futureN) issueCount[FUT] = futureN;
-    const dq = score(rows);
+    const dqStrict = strict(rows), dqCore = core(rows);
+    const totalIssues = Object.values(issueCount).reduce((a, b) => a + b, 0);
 
-    // Per-shaft performance
-    const eqByShaft = new Map(); scoped.forEach(e => { if (type && eqType(e) !== type) return; const s = txt(e.shaft); (eqByShaft.get(s) || eqByShaft.set(s, new Set()).get(s)).add(eqId(e)); });
-    const shafts = [...new Set([...eqByShaft.keys(), ...rows.map(x => x.shaft)])].filter(s => s && (!shaft || s === shaft)).sort();
+    /* per-shaft performance */
+    const eqByShaft = new Map(); scoped.forEach(e => { if (type && eqType(e) !== type) return; const s = D.normShaft(e.shaft); (eqByShaft.get(s) || eqByShaft.set(s, new Set()).get(s)).add(eqId(e)); });
+    const shafts = [...new Set([...eqByShaft.keys(), ...rows.map(x => x.shaft)])].filter(s => s && (!shaft || s === shaft)).sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
     const stat = (s, evs, days, to) => {
       const from = new Date((to || now) - days * 864e5), list = evs.filter(x => x.shaft === s && x.dt >= from && x.dt <= (to || now) && EQ.has(x.mode));
       const n = (eqByShaft.get(s) || new Set(list.map(x => x.id))).size, hpd = setting('sched', s, 24), sched = n * days * hpd, d = Math.min(hrs(list), sched);
@@ -9769,45 +10367,97 @@ window.RBE = {
     const rr = rows.length ? 100 * repeats.length / rows.length : 0;
     const old24 = open.filter(x => x.rawAge >= 24).length, old72 = open.filter(x => x.rawAge >= 72).length, old7 = open.filter(x => x.rawAge >= 168).length;
     const tgtAll = setting('target', shaft, 90);
+    const dlt = (a, b) => a == null || b == null ? '—' : (a - b >= 0 ? '+' : '') + (a - b).toFixed(1) + ' pp';
 
+    /* ---------- drill-down spec factories ---------- */
+    const subtitle = x => 'Last ' + winDays + ' days' + (shaft ? ' · ' + esc(shaft) : '') + (type ? ' · ' + esc(type) : '') + (cls ? ' · ' + esc(cls) : '') + (x ? ' · ' + x : '');
+    const evSpec = (title, list, o) => Object.assign({title, sub: subtitle(), events: list, pool: hist}, o || {});
+    const equipSpec = x => evSpec((x.id || 'Not recorded') + (x.shaft ? ' · ' + x.shaft : ''), hist.filter(e => e.id === x.id && e.shaft === x.shaft).sort((a, b) => b.dt - a.dt), {sub: 'Full failure history in the loaded data' + (x.typeName ? ' · ' + esc(x.typeName) : '')});
+    const goEvent = x => () => { D.open(equipSpec(x)); D.detail(x); };
+    const ageCol = {k: 'age', h: 'Open for', cls: 'nw num', html: x => x.rawAge == null ? '—' : x.rawAge >= 168 ? '>' + (x.rawAge / 24).toFixed(1) + ' d' : x.age.toFixed(1) + ' h', sv: x => x.rawAge || 0, csv: x => x.rawAge == null ? '' : x.rawAge.toFixed(1)};
+    const issueCol = {k: 'iss', h: 'Data issues', cls: 'wrap', html: x => x.issues && x.issues.length ? x.issues.map(i => chip(i, CRIT.has(i) ? 'r' : 'o')).join(' ') : chip('None', 'g'), sv: x => x.issues ? x.issues.length : 0, csv: x => (x.issues || []).join('; ')};
+    const openSpec = (title, list) => evSpec(title, list, {extraCols: [ageCol], sort: {k: 'age', dir: -1}, note: 'Breakdowns with no recorded repair time. Anything over 7 days is capped at 168 h – confirm whether it is genuinely still down.'});
+    _open = {list: open, spec: openSpec};
+    const shaftSpec = x => evSpec('Shaft: ' + x.s, rows.filter(r => r.shaft === x.s && EQ.has(r.mode)), {sort: {k: 'hours', dir: -1},
+      kpis: [{l: 'Availability', v: x.avail == null ? '—' : x.avail.toFixed(1) + '%', t: x.avail == null ? '' : x.avail >= x.target ? 'g' : 'r'}, {l: 'Target', v: x.target + '%'}, {l: 'MTBF (h)', v: n1(x.mtbf)}, {l: 'MTTR (h)', v: n1(x.mttr)}, {l: 'vs last week', v: dlt(x.w1.avail, x.w0.avail)}, {l: 'vs last month', v: dlt(x.m1.avail, x.m0.avail)}],
+      note: 'Equipment failures (mechanical, electrical, unclassified) that make up this shaft’s availability. Operational delays and derailments are excluded.'});
+    const fcSpec = f => {
+      const list = hist.filter(e => e.id === f.x.id && e.shaft === f.x.shaft && (f.lab === 'All faults' || e.lab === f.lab)).sort((a, b) => b.dt - a.dt);
+      const last = list.length ? list[0].dt : null, nextD = last && f.m ? new Date(last.getTime() + f.m * 864e5) : null;
+      return evSpec(f.x.id + ' · ' + f.lab, list, {sub: 'Failure forecast · ' + esc(f.basis), kpis: [{l: 'Mean gap (d)', v: n1(f.m)}, {l: 'Since last (d)', v: n1(f.since)}, {l: 'Risk ratio', v: f.ratio == null ? '—' : f.ratio.toFixed(2) + '×', t: f.ratio >= 1 ? 'r' : f.ratio >= .75 ? 'o' : 'g'}, {l: 'Expected around', v: nextD ? esc(fmt(nextD).slice(0, 10)) : '—'}],
+        note: 'Next failure is projected as the last failure plus the mean gap between past failures. A ratio of 1.0× or more means the equipment is due or overdue by its own pattern.'});
+    };
+    const repSpec = r => {
+      const list = rows.filter(e => e.id === r.b.id && e.shaft === r.b.shaft && e.lab === r.b.lab).sort((a, b) => b.dt - a.dt);
+      return evSpec(r.b.id + ' · ' + r.b.lab, list, {sub: 'Repeat failure · ' + esc(r.b.shaft || '—'), kpis: [{l: 'Gap between failures (h)', v: r.g.toFixed(0), t: r.g <= 72 ? 'r' : 'o'}, {l: 'First repaired by', v: esc(r.a.team)}], note: 'The same fault group on the same equipment returned within 7 days. ≤72 h is flagged red because it usually means the first repair did not fix the root cause.'});
+    };
+    const repCol = {k: 'rep', h: 'Failed again?', cls: 'nw', html: x => aMap.has(x) ? chip('Again in ' + aMap.get(x).g.toFixed(0) + ' h', aMap.get(x).g <= 72 ? 'r' : 'o') : '', sv: x => aMap.has(x) ? 1 : 0, csv: x => aMap.has(x) ? 'Yes (' + aMap.get(x).g.toFixed(0) + ' h)' : ''};
+    const groupRepSpec = (title, list, label) => evSpec(title, list, {extraCols: [repCol], sort: {k: 'rep', dir: -1}, kpis: [{l: 'Repeats', v: list.filter(x => aMap.has(x)).length, t: list.some(x => aMap.has(x)) ? 'r' : 'g'}], note: 'Repeats are attributed to the ' + label + ' that carried out the <b>first</b> repair. Sorted so events that failed again appear first.'});
+    const issueSpec = k => evSpec(k, k === FUT ? future : rows.filter(ISS[k]), {extraCols: [issueCol], kpis: [{l: 'Severity', v: k === FUT ? 'Excluded' : CRIT.has(k) ? 'Critical' : 'Advisory', t: CRIT.has(k) ? 'r' : 'o'}],
+      note: '<b>How to fix:</b> ' + esc(HOW[k] || 'Future-dated reports are excluded from every calculation. Correct the report date.')});
+    const dqGroupSpec = (title, list) => evSpec(title, list, {extraCols: [issueCol], sort: {k: 'iss', dir: -1}, kpis: [{l: 'Strict score', v: strict(list) == null ? '—' : strict(list) + '%', t: scoreC(strict(list))}, {l: 'Core score', v: core(list) == null ? '—' : core(list) + '%', t: scoreC(core(list))}],
+      note: '<b>Strict</b> = records with no issue at all. <b>Core</b> = records with no critical issue (equipment ID, shaft, times, duplicates). Critical issues are red, advisory issues amber.'});
+    const locSpec = k => { const list = rows.filter(x => x.place === k), d = list.filter(x => x.mode === 'Derailment').length; return evSpec('Location: ' + k, list, {sort: {k: 'hours', dir: -1}, kpis: [{l: 'Derailments', v: d, t: d >= 3 ? 'r' : ''}], note: d >= 3 ? '<b>Check track:</b> 3 or more derailments at this location in the period – inspect rails, switches and gradient.' : ''}); };
+    const shiftKey = k => D.SHIFT_KEY[k], shiftStart = k => S.start[shiftKey(k)];
+    const firstHour = x => { const v = shiftStart(x.shift); if (!v) return null; const p = v.split(':').map(Number); return ((x.dt.getHours() * 60 + x.dt.getMinutes()) - (p[0] * 60 + p[1]) + 1440) % 1440 < 60; };
+    const fhCol = {k: 'fh', h: 'First hour?', cls: 'nw', html: x => { const f = firstHour(x); return f == null ? '—' : f ? chip('Yes', 'o') : 'No'; }, sv: x => firstHour(x) ? 1 : 0, csv: x => { const f = firstHour(x); return f == null ? '' : f ? 'Yes' : 'No'; }};
+    const shiftSpec = k => evSpec('Shift: ' + k, rows.filter(x => x.shift === k), {extraCols: [fhCol], sort: {k: 'fh', dir: -1}, note: shiftStart(k) ? 'Events that start within 60 minutes of the shift start time are marked <b>First hour</b> – often a sign of pre-shift checks being skipped.' : 'Set the start time for this shift above the table to flag first-hour failures.'});
+    const phraseOf = x => (x.found || x.reported || 'No reason provided').toLowerCase().replace(/\s+/g, ' ').slice(0, 70);
+    const mmCols = [{k: 'rg', h: 'Reported group', cls: 'nw', html: x => esc(x.labRep), sv: x => x.labRep, csv: x => x.labRep}, {k: 'fg', h: 'Found group', cls: 'nw', html: x => esc(x.lab), sv: x => x.lab, csv: x => x.lab}, {k: 'df', h: 'Differs?', cls: 'nw', html: x => x.lab !== x.labRep ? chip('Differs', 'r') : chip('Match', 'g'), sv: x => x.lab !== x.labRep ? 1 : 0, csv: x => x.lab !== x.labRep ? 'Differs' : 'Match'}];
+
+    /* table row builders (shared by tab tables and KPI drill-downs) */
+    const repeatRows = () => repeats.map(r => R([C('<strong>' + esc(r.b.id) + '</strong>', 'nw'), C(esc(r.b.shaft || '—'), 'nw'), C(esc(r.b.found || r.b.reported || r.b.lab), 'wrap'), C(fmt(r.a.dt), 'nw'), C(fmt(r.b.dt), 'nw'), C(r.g.toFixed(0), 'num'), C(chip(r.g <= 72 ? '≤72 h' : '≤7 days', r.g <= 72 ? 'r' : 'o'), 'nw', r.g), C(esc(r.a.team), 'nw')], () => D.open(repSpec(r))));
+    const repeatCols = [{h: 'Equipment', nw: 1}, {h: 'Shaft', nw: 1}, {h: 'Fault', wrap: 1}, {h: 'Earlier', nw: 1}, {h: 'Repeat', nw: 1}, {h: 'Gap (h)', num: 1}, {h: 'Flag', nw: 1}, {h: 'Repair team', nw: 1}];
+    const issueRows = () => Object.keys(ISS).concat(futureN ? [FUT] : []).map(k => R([C('<span class="ri-sev">' + (k === FUT ? chip('Excluded', '') : chip(CRIT.has(k) ? 'Critical' : 'Advisory', CRIT.has(k) ? 'r' : 'o')) + '</span> ' + esc(k), 'wrap', k), C('<strong>' + (issueCount[k] || 0) + '</strong>', 'num', issueCount[k] || 0)], () => D.open(issueSpec(k))));
+
+    /* ---------- KPI cards (clickable) ---------- */
+    const mtbfSpec = () => {
+      const m = new Map(); ef.filter(x => x.id).forEach(x => { const k = x.id + '|' + x.shaft; (m.get(k) || m.set(k, []).get(k)).push(x); });
+      const items = [...m.values()].map(l => { l.sort((a, b) => a.dt - b.dt); const g = []; for (let i = 1; i < l.length; i++) g.push(hb(l[i - 1].dt, l[i].dt) / 24); return {l, id: l[0].id, shaft: l[0].shaft, n: l.length, down: hrs(l), gap: g.length ? avg(g) : null, last: l[l.length - 1].dt}; })
+        .sort((a, b) => (a.gap == null) - (b.gap == null) || (a.gap || 0) - (b.gap || 0) || b.n - a.n);
+      return {title: 'MTBF by equipment', sub: subtitle('shortest time between failures first'), kpis: [{l: 'Fleet MTBF (scheduled h)', v: n1(mtbfAll)}],
+        note: 'Mean gap between consecutive failures per equipment. Equipment with one failure has no gap yet. Click a row for its failure history.',
+        table: {cols: [{h: 'Equipment', nw: 1}, {h: 'Shaft', nw: 1}, {h: 'Failures', num: 1}, {h: 'Downtime (h)', num: 1}, {h: 'Mean gap (days)', num: 1}, {h: 'Last failure', nw: 1}],
+          rows: items.map(i => R([C('<strong>' + esc(i.id) + '</strong>', 'nw'), C(esc(i.shaft || '—'), 'nw'), C(i.n, 'num'), C(n1(i.down), 'num'), C(i.gap == null ? '—' : n1(i.gap), 'num', i.gap == null ? 1e9 : i.gap), C(fmt(i.last), 'nw')], () => D.open(evSpec(i.id + ' · ' + (i.shaft || '—'), i.l))))}};
+    };
     const kp = [
-      ['Equipment failures', tot.f || ef.length, (rows.length - ef.length) + ' operational / derailment excluded', 'blue'],
-      ['Downtime', n1(hrs(ef)) + ' h', tot.est ? tot.est + ' estimated' : 'All measured', 'blue'],
-      ['Availability', availAll == null ? '—' : availAll.toFixed(1) + '%', 'Target ' + tgtAll + '%', availAll == null ? 'blue' : availAll >= tgtAll ? 'green' : 'red'],
-      ['MTBF (scheduled)', mtbfAll == null ? '—' : mtbfAll.toFixed(1) + ' h', setting('sched', shaft, 24) + ' h/day', 'blue'],
-      ['MTTR (measured)', mttrAll == null ? '—' : mttrAll.toFixed(1) + ' h', 'Estimates excluded', 'blue'],
-      ['Open breakdowns', open.length, old7 + ' over 7 days', open.length ? 'orange' : 'green'],
-      ['Repeat rate', rr.toFixed(1) + '%', repeats.length + ' repeats within 7 days', rr > 10 ? 'orange' : 'blue'],
-      ['Data quality', dq == null ? '—' : dq + '%', Object.values(issueCount).reduce((a, b) => a + b, 0) + ' issues', dq == null ? 'blue' : dq >= 90 ? 'green' : dq >= 70 ? 'orange' : 'red']];
-    $('ri-kpis').innerHTML = kp.map(k => '<div class="kpi-card ' + k[3] + '"><p>' + k[0] + '</p><h2>' + k[1] + '</h2><p>' + k[2] + '</p></div>').join('');
+      ['Equipment failures', tot.f || ef.length, (rows.length - ef.length) + ' operational / derailment excluded', 'blue', () => D.open(evSpec('Equipment failures', ef, {sort: {k: 'dt', dir: -1}, note: 'Mechanical, electrical and unclassified failures counted in availability.'}))],
+      ['Downtime', n1(hrs(ef)) + ' h', tot.est ? tot.est + ' estimated' : 'All measured', 'blue', () => D.open(evSpec('Downtime – longest first', ef, {sort: {k: 'hours', dir: -1}}))],
+      ['Availability', availAll == null ? '—' : availAll.toFixed(1) + '%', 'Target ' + tgtAll + '%', availAll == null ? 'blue' : availAll >= tgtAll ? 'green' : 'red', () => showTab('shafts', false, true)],
+      ['MTBF (scheduled)', mtbfAll == null ? '—' : mtbfAll.toFixed(1) + ' h', setting('sched', shaft, 24) + ' h/day', 'blue', () => D.open(mtbfSpec())],
+      ['MTTR (measured)', mttrAll == null ? '—' : mttrAll.toFixed(1) + ' h', 'Estimates excluded', 'blue', () => D.open(evSpec('Repairs – slowest first', ef.filter(x => !x.est && x.hours != null && x.closed), {sort: {k: 'hours', dir: -1}, note: 'Measured repairs only (estimated durations excluded). The slowest repairs pull MTTR up.'}))],
+      ['Open breakdowns', open.length, old7 + ' over 7 days', open.length ? 'orange' : 'green', () => D.open(openSpec('Open breakdowns', open))],
+      ['Repeat rate', rr.toFixed(1) + '%', repeats.length + ' repeats within 7 days', rr > 10 ? 'orange' : 'blue', () => D.open({title: 'Repeat failures', sub: subtitle(), kpis: [{l: 'Repeat rate', v: rr.toFixed(1) + '%', t: rr > 10 ? 'o' : ''}, {l: '≤72 h repeats', v: repeats.filter(r => r.g <= 72).length, t: 'r'}], table: {cols: repeatCols, rows: repeatRows()}})],
+      ['Data quality', dqCore == null ? '—' : dqCore + '%', 'Strict ' + (dqStrict == null ? '—' : dqStrict + '%') + ' · ' + totalIssues + ' issues', dqCore == null ? 'blue' : dqCore >= 90 ? 'green' : dqCore >= 70 ? 'orange' : 'red', () => D.open({title: 'Data quality issues', sub: subtitle(), kpis: [{l: 'Core score', v: dqCore == null ? '—' : dqCore + '%', t: scoreC(dqCore)}, {l: 'Strict score', v: dqStrict == null ? '—' : dqStrict + '%', t: scoreC(dqStrict)}], note: 'Click an issue to see the exact records to correct and how to fix them.', table: {cols: [{h: 'Issue', wrap: 1}, {h: 'Records', num: 1}], rows: issueRows()}})]
+    ];
+    kpiDrills = kp.map(k => k[4]);
+    $('ri-kpis').innerHTML = kp.map((k, i) => '<div class="kpi-card clickable ' + k[3] + '" data-k="' + i + '" role="button" tabindex="0" aria-label="' + esc(k[0]) + ' – view details"><p>' + esc(k[0]) + '</p><h2>' + k[1] + '</h2><p>' + esc(k[2]) + '</p></div>').join('');
 
-    // Charts
+    /* ---------- charts ---------- */
     const eqDown = new Map(), modeDown = new Map(), classes = {Mechanical: 0, Electrical: 0, Derailment: 0, Operational: 0, Unclassified: 0};
     rows.forEach(x => { classes[x.mode]++; if (EQ.has(x.mode)) { const k = x.id || 'Not recorded'; eqDown.set(k, (eqDown.get(k) || 0) + (x.hours || 0)); modeDown.set(x.lab, (modeDown.get(x.lab) || 0) + (x.hours || 0)); } });
-    pareto('ri-pareto', [...eqDown.entries()], '#0369a1');
-    pareto('ri-pareto-mode', [...modeDown.entries()], '#0f766e');
-    chart('ri-class-chart', {type: 'doughnut', data: {labels: Object.keys(classes), datasets: [{data: Object.values(classes), backgroundColor: ['#0369a1','#d97706','#b91c1c','#64748b','#a78bfa']}]}, options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {position: 'bottom', labels: {boxWidth: 12}}}}});
+    pareto('ri-pareto', [...eqDown.entries()], '#0369a1', l => D.open(evSpec('Equipment: ' + l, ef.filter(x => (x.id || 'Not recorded') === l), {sort: {k: 'hours', dir: -1}})));
+    pareto('ri-pareto-mode', [...modeDown.entries()], '#0f766e', l => D.open(evSpec('Fault group: ' + l, ef.filter(x => x.lab === l), {sort: {k: 'hours', dir: -1}})));
+    pickers['ri-class-chart'] = l => D.open(evSpec('Failure class: ' + l, rows.filter(x => x.mode === l), {sort: {k: 'hours', dir: -1}}));
+    chart('ri-class-chart', {type: 'doughnut', data: {labels: Object.keys(classes), datasets: [{data: Object.values(classes), backgroundColor: ['#0369a1', '#d97706', '#b91c1c', '#64748b', '#a78bfa']}]},
+      options: {responsive: true, maintainAspectRatio: false, onHover: hover, onClick: (e, els, c) => { if (els.length) pickers['ri-class-chart'](c.data.labels[els[0].index]); }, plugins: {legend: {position: 'bottom', labels: {boxWidth: 12}}}}});
 
-    // Open breakdowns
-    $('ri-open-chips').innerHTML = chip('Over 24 h: ' + old24, old24 ? 'o' : 'g') + chip('Over 72 h: ' + old72, old72 ? 'o' : 'g') + chip('Over 7 days: ' + old7, old7 ? 'r' : 'g');
+    /* ---------- open breakdowns ---------- */
+    const bandBtn = (t, n, c, label) => '<button type="button" class="ri-chip ' + (n ? c : 'g') + '" data-age="' + t + '" title="Show these breakdowns">' + label + ': ' + n + '</button>';
+    $('ri-open-chips').innerHTML = bandBtn(24, old24, 'o', 'Over 24 h') + bandBtn(72, old72, 'o', 'Over 72 h') + bandBtn(168, old7, 'r', 'Over 7 days');
     const band = a => a >= 168 ? 'Over 7 days – confirm' : a >= 72 ? '72 h – 7 days' : a >= 24 ? '24 – 72 h' : 'Under 24 h';
-    pagedTable('ri-open-table', open.map(x => [C(esc(x.id || '—'), 'nw'), C(esc(x.shaft || '—'), 'nw'), C(fmt(x.dt), 'nw'),
-      C(x.rawAge >= 168 ? '>' + (x.rawAge / 24).toFixed(1) + ' d' : x.age.toFixed(1) + ' h', 'nw num'),
-      C(chip(band(x.rawAge), x.rawAge >= 168 ? 'r' : x.rawAge >= 72 ? 'o' : ''), 'nw'), C(esc(x.reported || '—'), 'wrap'), C(esc(x.found || '—'), 'wrap')]), 7, 'No open breakdowns.', 15);
+    pagedTable('ri-open-table', open.map(x => R([C(esc(x.id || '—'), 'nw'), C(esc(x.shaft || '—'), 'nw'), C(fmt(x.dt), 'nw', x.dt.getTime()),
+      C(x.rawAge >= 168 ? '>' + (x.rawAge / 24).toFixed(1) + ' d' : x.age.toFixed(1) + ' h', 'nw num', x.rawAge), C(chip(band(x.rawAge), x.rawAge >= 168 ? 'r' : x.rawAge >= 72 ? 'o' : ''), 'nw', x.rawAge), C(esc(x.reported || '—'), 'wrap'), C(esc(x.found || '—'), 'wrap')], goEvent(x))), 7, 'No open breakdowns.', 15);
 
-    // Shaft performance
-    const dlt = (a, b) => a == null || b == null ? '—' : (a - b >= 0 ? '+' : '') + (a - b).toFixed(1) + ' pp';
-    pagedTable('ri-shaft-table', st.map(x => [C('<strong>' + esc(x.s) + '</strong>', 'nw'), C(x.n, 'num'), C(x.f, 'num'), C(n1(x.down) + (x.est ? '<span class="ri-est">' + x.est + ' est.</span>' : ''), 'num nw'),
-      C(x.avail == null ? '—' : chip(x.avail.toFixed(1) + '%', x.avail >= x.target ? 'g' : 'r'), 'nw'), C(x.target + '%', 'num'), C(n1(x.mtbf), 'num'), C(n1(x.mttr), 'num'),
-      C(dlt(x.w1.avail, x.w0.avail), 'num nw'), C(dlt(x.m1.avail, x.m0.avail), 'num nw'), C(x.avail == null || best < 0 ? '—' : dlt(x.avail, best), 'num nw')]), 11, 'No shaft data.', 15);
+    /* ---------- shaft performance ---------- */
+    pagedTable('ri-shaft-table', st.map(x => R([C('<strong>' + esc(x.s) + '</strong>', 'nw'), C(x.n, 'num'), C(x.f, 'num'), C(n1(x.down) + (x.est ? '<span class="ri-est">' + x.est + ' est.</span>' : ''), 'num nw', x.down),
+      C(x.avail == null ? '—' : chip(x.avail.toFixed(1) + '%', x.avail >= x.target ? 'g' : 'r'), 'nw', x.avail == null ? -1 : x.avail), C(x.target + '%', 'num'), C(n1(x.mtbf), 'num', x.mtbf == null ? -1 : x.mtbf), C(n1(x.mttr), 'num', x.mttr == null ? -1 : x.mttr),
+      C(dlt(x.w1.avail, x.w0.avail), 'num nw', x.w1.avail == null || x.w0.avail == null ? -999 : x.w1.avail - x.w0.avail), C(dlt(x.m1.avail, x.m0.avail), 'num nw', x.m1.avail == null || x.m0.avail == null ? -999 : x.m1.avail - x.m0.avail), C(x.avail == null || best < 0 ? '—' : dlt(x.avail, best), 'num nw', x.avail == null ? -999 : x.avail - best)], () => D.open(shaftSpec(x)))), 11, 'No shaft data.', 15);
 
-    // Weekly action list
-    const acts = [];
-    open.forEach(x => acts.push([chip('Open breakdown', x.rawAge >= 168 ? 'r' : 'o'), C(esc(x.id) + ' · ' + esc(x.shaft || '—'), 'nw'), esc(x.reported || '—') + ' — ' + (x.rawAge >= 168 ? 'confirm closed' : x.age.toFixed(0) + ' h open')]));
-    // Forecast
+    /* ---------- forecast ---------- */
     const fc = [], ehist = new Map();
     hist.filter(x => EQ.has(x.mode) && x.id).forEach(x => { const k = x.id + '|' + x.shaft; (ehist.get(k) || ehist.set(k, []).get(k)).push(x); });
-    const typeGaps = new Map(); const gapsOf = list => { const s = [...list].sort((a, b) => a.dt - b.dt), g = []; for (let i = 1; i < s.length; i++) g.push(hb(s[i-1].dt, s[i].dt) / 24); return g; };
+    const typeGaps = new Map(); const gapsOf = list => { const s = [...list].sort((a, b) => a.dt - b.dt), g = []; for (let i = 1; i < s.length; i++) g.push(hb(s[i - 1].dt, s[i].dt) / 24); return g; };
     ehist.forEach(list => { const t = list[0].typeName; if (t) { const g = gapsOf(list); (typeGaps.get(t) || typeGaps.set(t, []).get(t)).push(...g); } });
     ehist.forEach(list => {
       const x0 = list[0], since = lst => hb(Math.max(...lst.map(x => x.dt)), now) / 24;
@@ -9819,59 +10469,89 @@ window.RBE = {
       }
     });
     fc.sort((a, b) => (b.ratio || 0) - (a.ratio || 0));
-    fc.filter(f => f.ratio >= 1).forEach(f => acts.push([chip('Overdue by pattern', 'o'), C(esc(f.x.id) + ' · ' + esc(f.x.shaft || '—'), 'nw'), esc(f.lab) + ' — ' + f.ratio.toFixed(1) + '× mean interval']));
-    repeats.filter(r => r.g <= 72).forEach(r => acts.push([chip('Repeat ≤72 h', 'r'), C(esc(r.b.id) + ' · ' + esc(r.b.shaft || '—'), 'nw'), esc(r.b.lab) + ' — repeat after ' + r.g.toFixed(0) + ' h']));
-    Object.entries(issueCount).forEach(([k, v]) => acts.push([chip('Data error', ''), C(esc(k), 'nw'), v + ' record' + (v > 1 ? 's' : '') + ' to correct']));
+    pagedTable('ri-forecast-table', fc.map(f => R([C('<strong>' + esc(f.x.id) + '</strong>', 'nw'), C(esc(f.x.shaft || '—'), 'nw'), esc(f.lab), C(f.n, 'num'), C(n1(f.m), 'num', f.m), C(f.cv == null ? '—' : chip(f.cv < .5 ? 'Consistent' : f.cv < 1 ? 'Moderate' : 'Erratic', f.cv < .5 ? 'g' : f.cv < 1 ? 'o' : 'r'), 'nw', f.cv == null ? -1 : f.cv), C(n1(f.since), 'num', f.since),
+      C(f.ratio == null ? '—' : chip(f.ratio.toFixed(2) + '×', f.ratio >= 1 ? 'r' : f.ratio >= .75 ? 'o' : 'g'), 'nw', f.ratio == null ? -1 : f.ratio), C(esc(f.basis), 'nw')], () => D.open(fcSpec(f)))), 9, 'Not enough history (3 failures per mode needed).', 15);
+
+    /* ---------- weekly action list ---------- */
+    const acts = [];
+    open.forEach(x => acts.push(R([chip('Open breakdown', x.rawAge >= 168 ? 'r' : 'o'), C(esc(x.id) + ' · ' + esc(x.shaft || '—'), 'nw'), esc(x.reported || '—') + ' — ' + (x.rawAge >= 168 ? 'confirm closed' : x.age.toFixed(0) + ' h open')], goEvent(x))));
+    fc.filter(f => f.ratio >= 1).forEach(f => acts.push(R([chip('Overdue by pattern', 'o'), C(esc(f.x.id) + ' · ' + esc(f.x.shaft || '—'), 'nw'), esc(f.lab) + ' — ' + f.ratio.toFixed(1) + '× mean interval'], () => D.open(fcSpec(f)))));
+    repeats.filter(r => r.g <= 72).forEach(r => acts.push(R([chip('Repeat ≤72 h', 'r'), C(esc(r.b.id) + ' · ' + esc(r.b.shaft || '—'), 'nw'), esc(r.b.lab) + ' — repeat after ' + r.g.toFixed(0) + ' h'], () => D.open(repSpec(r)))));
+    Object.entries(issueCount).forEach(([k, v]) => acts.push(R([chip('Data error', CRIT.has(k) ? 'o' : ''), C(esc(k), 'nw'), v + ' record' + (v > 1 ? 's' : '') + ' to correct'], () => D.open(issueSpec(k)))));
     pagedTable('ri-action-table', acts, 3, 'Nothing to action this week.', 15);
-    pagedTable('ri-forecast-table', fc.map(f => [C('<strong>' + esc(f.x.id) + '</strong>', 'nw'), C(esc(f.x.shaft || '—'), 'nw'), esc(f.lab), C(f.n, 'num'), C(n1(f.m), 'num'),
-      C(f.cv == null ? '—' : chip(f.cv < .5 ? 'Consistent' : f.cv < 1 ? 'Moderate' : 'Erratic', f.cv < .5 ? 'g' : f.cv < 1 ? 'o' : 'r'), 'nw'), C(n1(f.since), 'num'),
-      C(f.ratio == null ? '—' : chip(f.ratio.toFixed(2) + '×', f.ratio >= 1 ? 'r' : f.ratio >= .75 ? 'o' : 'g'), 'nw'), C(esc(f.basis), 'nw')]), 9, 'Not enough history (3 failures per mode needed).', 15);
 
-    // Repeats
-    pagedTable('ri-repeat-table', repeats.map(r => [C('<strong>' + esc(r.b.id) + '</strong>', 'nw'), C(esc(r.b.shaft || '—'), 'nw'), C(esc(r.b.found || r.b.reported || r.b.lab), 'wrap'), C(fmt(r.a.dt), 'nw'), C(fmt(r.b.dt), 'nw'), C(r.g.toFixed(0), 'num'), C(chip(r.g <= 72 ? '≤72 h' : '≤7 days', r.g <= 72 ? 'r' : 'o'), 'nw'), C(esc(r.a.team), 'nw')]), 8, 'No repeat failures.', 15);
-    const grp = (keyFn) => { const m = new Map(); rows.forEach(x => { const k = keyFn(x) || '—', o = m.get(k) || {n: 0, r: 0}; o.n++; m.set(k, o); }); repeats.forEach(r => { const o = m.get(keyFn(r.a) || '—'); if (o) o.r++; }); return [...m.entries()].sort((a, b) => b[1].r - a[1].r || b[1].n - a[1].n).map(([k, v]) => [C(esc(k), 'wrap'), C(v.n, 'num'), C(v.r, 'num'), C(chip((100 * v.r / v.n).toFixed(0) + '%', v.r / v.n > .15 ? 'r' : ''), 'nw')]); };
-    pagedTable('ri-repeat-shaft', grp(x => x.shaft), 4, 'No data.', 15);
-    pagedTable('ri-repeat-team', grp(x => x.team), 4, 'No data.', 15);
+    /* ---------- repeats ---------- */
+    pagedTable('ri-repeat-table', repeatRows(), 8, 'No repeat failures.', 15);
+    const grp = (keyFn, label) => {
+      const m = new Map(); rows.forEach(x => { const k = keyFn(x) || '—', o = m.get(k) || {n: 0, r: 0}; o.n++; m.set(k, o); });
+      repeats.forEach(r => { const o = m.get(keyFn(r.a) || '—'); if (o) o.r++; });
+      return [...m.entries()].sort((a, b) => b[1].r - a[1].r || b[1].n - a[1].n).map(([k, v]) => R([C(esc(k), 'wrap', k.toLowerCase()), C(v.n, 'num'), C(v.r, 'num'), C(chip((100 * v.r / v.n).toFixed(0) + '%', v.r / v.n > .15 ? 'r' : ''), 'nw', v.r / v.n)],
+        () => D.open(groupRepSpec(label + ': ' + k, rows.filter(x => (keyFn(x) || '—') === k), label.toLowerCase() === 'team' ? 'repair team' : 'shaft'))));
+    };
+    pagedTable('ri-repeat-shaft', grp(x => x.shaft, 'Shaft'), 4, 'No data.', 15);
+    pagedTable('ri-repeat-team', grp(x => x.team, 'Team'), 4, 'No data.', 15);
 
-    // Data quality tables
-    pagedTable('ri-quality-table', Object.keys(ISS).concat(futureN ? [FUT] : []).map(k => [esc(k), C('<strong>' + (issueCount[k] || 0) + '</strong>', 'num')]), 2, '', 15);
-    const sc = keyFn => { const m = new Map(); rows.forEach(x => { const k = keyFn(x) || '—'; (m.get(k) || m.set(k, []).get(k)).push(x); }); return [...m.entries()].sort().map(([k, l]) => { const s = score(l); return [C(esc(k), 'wrap'), C(l.length, 'num'), C(chip(s + '%', scoreC(s)), 'nw')]; }); };
-    pagedTable('ri-dq-shaft', sc(x => x.shaft), 3, 'No data.', 15);
-    pagedTable('ri-dq-shift', sc(x => x.shift), 3, 'No data.', 15);
+    /* ---------- data quality ---------- */
+    pagedTable('ri-quality-table', issueRows(), 2, '', 15);
+    const sc = (keyFn, label) => { const m = new Map(); rows.forEach(x => { const k = keyFn(x) || '—'; (m.get(k) || m.set(k, []).get(k)).push(x); });
+      return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true})).map(([k, l]) => { const s = strict(l), c = core(l); return R([C(esc(k), 'wrap'), C(l.length, 'num'), C(chip((s == null ? '—' : s + '%'), scoreC(s)), 'nw', s == null ? -1 : s), C(chip((c == null ? '—' : c + '%'), scoreC(c)), 'nw', c == null ? -1 : c)], () => D.open(dqGroupSpec(label + ': ' + k, l))); }); };
+    pagedTable('ri-dq-shaft', sc(x => x.shaft, 'Shaft'), 4, 'No data.', 15);
+    pagedTable('ri-dq-shift', sc(x => x.shift, 'Shift'), 4, 'No data.', 15);
 
-    // Hotspots and shift start
+    /* ---------- hotspots + shift start ---------- */
     const loc = new Map();
-    rows.forEach(x => { const p = [x.workplace, x.section].filter(Boolean).join(' / ') || 'Not recorded', o = loc.get(p) || {n: 0, d: 0, h: 0}; o.n++; if (x.mode === 'Derailment') o.d++; o.h += x.hours || 0; loc.set(p, o); });
-    pagedTable('ri-location-table', [...loc.entries()].sort((a, b) => b[1].h - a[1].h).map(([k, v]) => [C(esc(k), 'wrap'), C(v.n, 'num'), C(v.d >= 3 ? chip(v.d + ' · check track', 'r') : v.d, 'num nw'), C(n1(v.h), 'num')]), 4, 'No locations recorded.', 15);
-    const sh = new Map();
-    rows.forEach(x => { const o = sh.get(x.shift) || {n: 0, f: 0, cfg: false}, k = (x.shift[0] || '').toUpperCase(), v = S.start[k]; o.n++;
-      if (v) { const p = v.split(':').map(Number); o.cfg = true; if (((x.dt.getHours() * 60 + x.dt.getMinutes()) - (p[0] * 60 + p[1]) + 1440) % 1440 < 60) o.f++; } sh.set(x.shift, o); });
-    pagedTable('ri-shift-table', [...sh.entries()].map(([k, v]) => [esc(k), C(v.cfg ? v.f : '—', 'num'), C(v.n, 'num'), C(v.cfg && v.n ? chip((100 * v.f / v.n).toFixed(0) + '%', v.f / v.n > .25 ? 'o' : '') : 'Set start time', 'nw')]), 4, 'No shift data.', 15);
+    rows.forEach(x => { const o = loc.get(x.place) || {n: 0, d: 0, h: 0, m: new Map()}; o.n++; if (x.mode === 'Derailment') o.d++; o.h += x.hours || 0; o.m.set(x.lab, (o.m.get(x.lab) || 0) + 1); loc.set(x.place, o); });
+    pagedTable('ri-location-table', [...loc.entries()].sort((a, b) => b[1].h - a[1].h).map(([k, v]) => { const top = [...v.m.entries()].sort((a, b) => b[1] - a[1])[0];
+      return R([C(esc(k), 'wrap', k.toLowerCase()), C(v.n, 'num'), C(v.d >= 3 ? chip(v.d + ' · check track', 'r') : v.d, 'num nw', v.d), C(n1(v.h), 'num', v.h), C(top ? esc(top[0]) + ' <span class="ri-est">' + top[1] + '×</span>' : '—', 'wrap', top ? top[0] : '')], () => D.open(locSpec(k))); }), 5, 'No locations recorded.', 15);
+    const sh = new Map(); SHIFTS.forEach(k => sh.set(k, {n: 0, f: 0, cfg: !!S.start[D.SHIFT_KEY[k]]}));
+    rows.forEach(x => { const o = sh.get(x.shift) || {n: 0, f: 0, cfg: false}; o.n++; if (o.cfg && firstHour(x)) o.f++; sh.set(x.shift, o); });
+    pagedTable('ri-shift-table', [...sh.entries()].filter(([k, v]) => v.n || SHIFTS.includes(k)).map(([k, v]) => R([esc(k), C(v.cfg ? v.f : '—', 'num', v.cfg ? v.f : -1), C(v.n, 'num'), C(v.cfg && v.n ? chip((100 * v.f / v.n).toFixed(0) + '%', v.f / v.n > .25 ? 'o' : '') : 'Set start time', 'nw', v.cfg && v.n ? v.f / v.n : -1)], () => D.open(shiftSpec(k)))), 4, 'No shift data.', 15);
 
-    // Fault dictionary + mismatch
-    const ph = new Map(); rows.filter(x => x.lab === 'Other' || x.mode === 'Unclassified').forEach(x => { const p = (x.found || x.reported || 'No reason provided').toLowerCase().replace(/\s+/g, ' ').slice(0, 70); ph.set(p, (ph.get(p) || 0) + 1); });
-    pagedTable('ri-phrase-table', [...ph.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => [C(esc(k), 'wrap'), C(v, 'num')]), 2, 'Every fault matched the dictionary.', 15);
+    /* ---------- fault language ---------- */
+    const ph = new Map(); rows.filter(x => x.lab === 'Other' || x.mode === 'Unclassified').forEach(x => { const p = phraseOf(x); (ph.get(p) || ph.set(p, []).get(p)).push(x); });
+    pagedTable('ri-phrase-table', [...ph.entries()].sort((a, b) => b[1].length - a[1].length).map(([k, l]) => R([C(esc(k), 'wrap', k), C(l.length, 'num')],
+      () => D.open(evSpec('Phrase: “' + k + '”', l, {note: 'These reports were not matched by the fault dictionary. Common wording here can be added as keywords so future reports classify automatically.'})))), 2, 'Every fault matched the dictionary.', 15);
     const mm = new Map(); rows.filter(x => x.found && x.reported).forEach(x => { const o = mm.get(x.labRep) || {n: 0, d: 0}; o.n++; if (x.lab !== x.labRep) o.d++; mm.set(x.labRep, o); });
-    pagedTable('ri-mismatch-table', [...mm.entries()].sort((a, b) => b[1].d / b[1].n - a[1].d / a[1].n).map(([k, v]) => [esc(k), C(v.n, 'num'), C(v.d, 'num'), C(chip((100 * v.d / v.n).toFixed(0) + '%', v.d / v.n > .4 ? 'r' : v.d / v.n > .2 ? 'o' : 'g'), 'nw')]), 4, 'No paired reports.', 15);
+    pagedTable('ri-mismatch-table', [...mm.entries()].sort((a, b) => b[1].d / b[1].n - a[1].d / a[1].n).map(([k, v]) => R([esc(k), C(v.n, 'num'), C(v.d, 'num'), C(chip((100 * v.d / v.n).toFixed(0) + '%', v.d / v.n > .4 ? 'r' : v.d / v.n > .2 ? 'o' : 'g'), 'nw', v.d / v.n)],
+      () => D.open(evSpec('Reported as: ' + k, rows.filter(x => x.found && x.reported && x.labRep === k), {extraCols: mmCols, sort: {k: 'df', dir: -1}, note: 'Compares the fault the operator <b>reported</b> with what the artisan actually <b>found</b>. Frequent differences mean the first-line description is unreliable.'})))), 4, 'No paired reports.', 15);
+
+    /* ---------- tab badges ---------- */
+    const bd = (k, n, hot) => { const el = sec().querySelector('.ri-tab[data-tab="' + k + '"] .ri-badge'); if (el) { el.textContent = n; el.classList.toggle('hot', !!hot && n > 0); el.style.display = n == null ? 'none' : ''; } };
+    bd('open', open.length, old7 > 0); bd('repeats', repeats.length, repeats.some(r => r.g <= 72)); bd('quality', totalIssues, dqCore != null && dqCore < 70);
+    bd('shafts', st.length, false); bd('where', loc.size, false); bd('language', ph.size, false);
+    showTab(S.tab || 'overview', true);
   }
 
   window.rbeReliabilityRefresh = render;
   window.rbeReliabilityExport = function () {
-    const L = [['Equipment','Shaft','Reported','Shift','Reported fault','Fault found','Class','Fault group','Downtime h','Estimated','Open','Repair team']];
-    lastRows.forEach(x => L.push([x.id, x.shaft, x.dt ? x.dt.toISOString() : '', x.shift, x.reported, x.found, x.mode, x.lab, x.hours == null ? '' : x.hours.toFixed(2), x.est ? 'Yes' : 'No', x.closed ? 'No' : 'Yes', x.team]));
-    const safe = v => { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; };
-    const csv = '\ufeff' + L.map(r => r.map(v => '"' + safe(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
-    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8;'}));
-    a.href = url; a.download = 'RBE_Reliability_Review_' + lastWinDays + '_Day_' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); URL.revokeObjectURL(url);
+    const L = [['Equipment', 'Shaft', 'Reported', 'Shift', 'Workplace / section', 'Reported fault', 'Fault found', 'Class', 'Fault group', 'Downtime h', 'Estimated', 'Open', 'Repair team', 'Data issues']];
+    lastRows.forEach(x => L.push([x.id, x.shaft, x.dt ? x.dt.toISOString() : '', x.shift, x.place, x.reported, x.found, x.mode, x.lab, x.hours == null ? '' : x.hours.toFixed(2), x.est ? 'Yes' : 'No', x.closed ? 'No' : 'Yes', x.team, (x.issues || []).join('; ')]));
+    D.csv('RBE_Reliability_Review_' + lastWinDays + '_Day', L);
   };
-  const sec = () => $('reliability-improvement');
+
+  /* ---------- interaction ---------- */
   document.addEventListener('click', e => {
-    const b = e.target.closest('.ri-more-btn');
-    if (b && sec() && sec().contains(b)) { const id = b.dataset.id; expanded[id] = !expanded[id]; const p = pg[id]; if (p) pagedTable(id, p.rows, p.cols, p.empty, p.n); return; }
     if (e.target.closest('#sidebar-menu li[data-section="reliability-improvement"]')) setTimeout(render, 80);
+    const s = sec(); if (!s || !s.contains(e.target)) return;
+    const tab = e.target.closest('.ri-tab'); if (tab) return showTab(tab.dataset.tab);
+    const kc = e.target.closest('#ri-kpis .kpi-card[data-k]'); if (kc) { const f = kpiDrills[Number(kc.dataset.k)]; if (f) f(); return; }
+    const age = e.target.closest('[data-age]'); if (age) { const t = Number(age.dataset.age); const L = lastOpen(); D.open(L.spec('Open breakdowns over ' + (t === 168 ? '7 days' : t + ' h'), L.list.filter(x => x.rawAge >= t))); return; }
+    const mb = e.target.closest('.ri-more-btn'); if (mb) { const id = mb.dataset.id; expanded[id] = !expanded[id]; draw(id); return; }
+    if (e.target.closest('.ri-reset')) { ['ri-shaft', 'ri-type', 'ri-class'].forEach(i => { $(i).value = ''; }); $('ri-window').value = 'sys'; Object.values(pg).forEach(p => { p.q = ''; p.sort = null; }); s.querySelectorAll('.ri-search').forEach(i => { i.value = ''; }); render(); return; }
+    const th = e.target.closest('.ri-tbl th[data-i]');
+    if (th) { const id = th.closest('table').id, p = pg[id]; if (!p) return; const i = Number(th.dataset.i); p.sort = p.sort && p.sort.i === i ? {i, dir: -p.sort.dir} : {i, dir: 1}; draw(id); return; }
+    const tr = e.target.closest('tr.ri-click');
+    if (tr) { const p = pg[tr.dataset.ri]; const r = p && p.view && p.view[Number(tr.dataset.i)]; if (r && r.d) r.d(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const kc = e.target.closest && e.target.closest('#ri-kpis .kpi-card[data-k]'); if (kc) { e.preventDefault(); kc.click(); return; }
+    const tr = e.target.closest && e.target.closest('#reliability-improvement tr.ri-click'); if (tr) { e.preventDefault(); tr.click(); }
   });
   document.addEventListener('input', e => {
-    const id = e.target.id; if (!sec() || !sec().contains(e.target)) return;
+    const s = sec(); if (!s || !s.contains(e.target)) return;
+    const id = e.target.id;
+    if (e.target.classList.contains('ri-search')) { const t = e.target.dataset.t, p = pg[t]; if (p) { p.q = e.target.value; expanded[t] = false; draw(t); } return; }
     const k = $('ri-shaft').value || '*';
     if (id === 'ri-sched' || id === 'ri-target') { const m = id === 'ri-sched' ? S.sched : S.target, v = Number(e.target.value); const ok = id === 'ri-sched' ? (v >= 1 && v <= 24) : (v >= 1 && v <= 100); e.target.style.outline = ok ? '' : '2px solid #b91c1c'; if (ok) { m[k] = v; save(); render(); } }
     else if (/^ri-start-[MAN]$/.test(id)) { S.start[id.slice(-1)] = e.target.value; save(); render(); }
@@ -11408,5 +12088,6 @@ window.RBE = {
   window.closeAskRBE = closeChat;
 })();
 </script>
+<script>document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('kpi-card')&&e.target.classList.contains('clickable')){e.preventDefault();e.target.click();}});</script>
 </body>
 </html>
