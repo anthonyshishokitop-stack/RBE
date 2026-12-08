@@ -6,7 +6,7 @@
   <title>RBE Monitor Enterprise 2.8.2 | Reliability Improvement</title>
   <meta name="description" content="RBE operational reliability monitoring, equipment status, maintenance planning and reporting."/>
 
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com https://www.googletagmanager.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://tessdata.projectnaptha.com blob: data:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com https://www.googletagmanager.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.workers.dev https://*.cloudfunctions.net https://*.run.app https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://tessdata.projectnaptha.com blob: data:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="theme-color" content="#0c4a6e">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230c4a6e%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2726%27 font-family=%27Arial%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27white%27%3ERBE%3C/text%3E%3C/svg%3E">
@@ -891,6 +891,64 @@
     }
     .rbe-msg-actions button:hover { color: var(--primary); border-color: var(--primary); }
     #rbe-chat-messages { outline: none; }
+    /* ===== Ask RBE v4 — chips, actions, history drawer, a11y, typing effect ===== */
+    #rbe-chat-body { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+    #rbe-chat-messages:focus-visible { outline: 2px solid var(--primary-light, #0ea5e9); outline-offset: -2px; }
+    #rbe-chat-header button:focus-visible, #rbe-chat-send:focus-visible, #rbe-chat-fab:focus-visible, .rbe-sug:focus-visible, .rbe-msg-actions button:focus-visible, .rbe-idlink:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .rbe-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .rbe-hint { font-size: 0.66rem; color: var(--text-3); text-align: center; padding: 0 1rem 0.55rem; background: var(--surface); letter-spacing: 0; }
+    .rbe-hint kbd { font-family: inherit; font-size: 0.64rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 0.3rem; background: var(--surface-2); }
+    .rbe-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    .rbe-suggestions { align-items: center; }
+    .rbe-sug { max-width: 100%; text-align: left; }
+    .rbe-idlink { color: var(--primary); font-weight: 700; text-decoration: none; border-bottom: 1px dashed var(--primary-light, #0ea5e9); }
+    .rbe-idlink:hover { background: var(--primary-soft); }
+    .rbe-follow { font-size: 0.72rem; color: var(--text-3); margin: -0.15rem 0 0.45rem; padding: 0.2rem 0.5rem; background: var(--primary-soft); border-radius: 6px; display: inline-block; }
+    .rbe-part { border-top: 1px solid var(--border-light); padding-top: 0.6rem; margin-top: 0.6rem; }
+    .rbe-part:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    .rbe-part-h { font-size: 0.74rem; font-weight: 700; color: var(--text-2); margin-bottom: 0.35rem; display: flex; gap: 0.45rem; align-items: center; }
+    .rbe-part-h span { background: var(--primary); color: #fff; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.66rem; flex-shrink: 0; }
+    .rbe-ai-badge { display: inline-flex; gap: 0.35rem; align-items: center; font-size: 0.68rem; font-weight: 700; color: #6d28d9; background: rgba(109, 40, 217, 0.1); border-radius: 99px; padding: 0.15rem 0.6rem; margin-bottom: 0.45rem; }
+    .rbe-msg.bot[aria-busy="true"]::after { content: "▍"; color: var(--primary); animation: rbeBlink 0.9s steps(2) infinite; margin-left: 1px; }
+    @keyframes rbeBlink { 50% { opacity: 0; } }
+    .rbe-fadein { animation: rbeFade 0.25s ease-out; }
+    @keyframes rbeFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .rbe-fadein, #rbe-chat-panel.open { animation: none; } #rbe-chat-messages { scroll-behavior: auto; } .rbe-typing span { animation: none; opacity: 0.6; } }
+    .rbe-msg-actions button { display: inline-flex; align-items: center; gap: 0.3rem; }
+    .rbe-msg-actions button i { font-size: 0.68rem; }
+    .rbe-msg-actions button.done { color: var(--success, #15803d); border-color: var(--success, #15803d); }
+    .rbe-sys { align-self: center; font-size: 0.7rem; color: var(--text-3); background: var(--surface); border: 1px solid var(--border-light); border-radius: 99px; padding: 0.25rem 0.8rem; text-align: center; }
+    .rbe-link { background: none; border: 0; color: var(--primary); font-weight: 700; cursor: pointer; font-size: inherit; font-family: inherit; text-decoration: underline; padding: 0; }
+    .rbe-welcome { border-left: 3px solid var(--primary-light, #0ea5e9); }
+    #rbe-chat-drawer { position: absolute; inset: 0; z-index: 5; background: var(--surface); display: flex; flex-direction: column; animation: rbeFade 0.18s ease-out; }
+    #rbe-chat-drawer[hidden] { display: none; }
+    .rbe-dr-head { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    .rbe-dr-x { background: transparent; border: 1px solid var(--border); border-radius: 8px; width: 32px; height: 32px; cursor: pointer; color: var(--text-2); }
+    .rbe-dr-body { flex: 1; overflow-y: auto; padding: 0.9rem 1rem 1.2rem; display: flex; flex-direction: column; gap: 1.1rem; }
+    .rbe-dr-h { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); margin-bottom: 0.5rem; }
+    .rbe-dr-new, .rbe-dr-btn, .rbe-dr-del { display: inline-flex; gap: 0.4rem; align-items: center; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 9px; padding: 0.45rem 0.8rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .rbe-dr-new { background: var(--primary); border-color: var(--primary); color: #fff; margin-bottom: 0.6rem; }
+    .rbe-dr-del { color: var(--danger, #b91c1c); border-color: rgba(185, 28, 28, 0.35); }
+    .rbe-dr-btn:hover, .rbe-dr-del:hover { border-color: var(--primary); }
+    .rbe-dr-list { display: flex; flex-direction: column; gap: 0.35rem; }
+    .rbe-dr-item { display: flex; gap: 0.3rem; align-items: stretch; }
+    .rbe-dr-open { flex: 1; text-align: left; border: 1px solid var(--border-light); background: var(--surface-2); border-radius: 9px; padding: 0.5rem 0.7rem; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+    .rbe-dr-item.cur .rbe-dr-open { border-color: var(--primary-light, #0ea5e9); background: var(--primary-soft); }
+    .rbe-dr-open .t { font-size: 0.82rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rbe-dr-open .m { font-size: 0.68rem; color: var(--text-3); }
+    .rbe-dr-trash { border: 1px solid var(--border-light); background: transparent; color: var(--text-3); border-radius: 9px; width: 34px; cursor: pointer; }
+    .rbe-dr-trash:hover { color: var(--danger, #b91c1c); border-color: var(--danger, #b91c1c); }
+    .rbe-dr-empty { font-size: 0.8rem; color: var(--text-3); padding: 0.4rem 0; }
+    .rbe-sw { display: flex; gap: 0.65rem; align-items: flex-start; padding: 0.5rem 0; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .rbe-sw input { margin-top: 0.2rem; width: 16px; height: 16px; flex-shrink: 0; }
+    .rbe-sw small { display: block; font-weight: 400; color: var(--text-3); font-size: 0.72rem; margin-top: 0.1rem; line-height: 1.35; }
+    #rbe-ai-box { margin: 0.2rem 0 0 1.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    #rbe-ai-box[hidden] { display: none; }
+    #rbe-set-proxy { padding: 0.5rem 0.7rem; border: 1.5px solid var(--border); border-radius: 9px; background: var(--surface-2); color: var(--text); font-size: 0.82rem; font-family: inherit; width: 100%; box-sizing: border-box; }
+    .rbe-dr-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-2); }
+    .rbe-ai-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .rbe-ai-note { font-size: 0.7rem; color: var(--text-3); line-height: 1.4; }
+    .rbe-ai-note code { font-size: 0.68rem; background: var(--surface-2); padding: 0 0.25rem; border-radius: 4px; }
     /* ── Reliability Improvement layout ── */
     #reliability-improvement .ri-wrap{max-width:1600px;margin:0 auto;padding:0 1.5rem 2rem;display:grid;gap:1.1rem;width:100%;box-sizing:border-box}
     #reliability-improvement .card{margin:0;min-width:0}
@@ -9643,6 +9701,8 @@ window.RBE = {
   get currentShaftFilter() { return (typeof currentShaftFilter !== 'undefined' && currentShaftFilter) || ''; },
   get currentTypeFilter() { return (typeof currentTypeFilter !== 'undefined' && currentTypeFilter) || ''; },
   get currentUserRole() { return (typeof currentUserRole !== 'undefined' && currentUserRole) || ''; },
+  get userId() { try { return (typeof getActor === 'function' && getActor().uid) || ''; } catch (e) { return ''; } },
+  getIdToken: function () { try { return (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser.getIdToken() : Promise.resolve(''); } catch (e) { return Promise.resolve(''); } },
   logAudit: function (a, d, e) { try { if (typeof logAudit === 'function') logAudit(a, d, e); } catch (err) {} }
 };
 </script>
@@ -10566,25 +10626,76 @@ window.RBE = {
 </script>
 
 <!-- Ask RBE Chatbot -->
-<button type="button" id="rbe-chat-fab" title="Ask RBE — platform help & live data" aria-label="Open Ask RBE">
+<button type="button" id="rbe-chat-fab" title="Ask RBE — platform help & live data (Alt+A)" aria-label="Open Ask RBE">
   <i class="fas fa-comments"></i>
 </button>
-<div id="rbe-chat-panel" role="dialog" aria-label="Ask RBE">
+<div id="rbe-chat-panel" role="dialog" aria-modal="false" aria-label="Ask RBE" aria-describedby="rbe-chat-live">
   <div id="rbe-chat-header">
     <div class="rbe-avatar" aria-hidden="true"><i class="fas fa-robot"></i></div>
     <div style="flex:1;min-width:0;">
       <div class="title">Ask RBE</div>
       <div class="sub">Platform guide · live shaft-scoped data</div>
     </div>
-    <button type="button" id="rbe-chat-clear" title="Clear chat"><i class="fas fa-eraser"></i></button>
-    <button type="button" id="rbe-chat-close" title="Close"><i class="fas fa-times"></i></button>
+    <button type="button" id="rbe-chat-history" title="Chats &amp; settings" aria-label="Chats and settings" aria-expanded="false" aria-controls="rbe-chat-drawer"><i class="fas fa-clock-rotate-left"></i></button>
+    <button type="button" id="rbe-chat-clear" title="New chat" aria-label="Start a new chat"><i class="fas fa-pen-to-square"></i></button>
+    <button type="button" id="rbe-chat-close" title="Close (Esc)" aria-label="Close Ask RBE"><i class="fas fa-times"></i></button>
   </div>
-  <div id="rbe-chat-messages" aria-live="polite" aria-relevant="additions"></div>
+  <div id="rbe-chat-body">
+    <div id="rbe-chat-messages" role="log" aria-live="off" aria-label="Conversation with Ask RBE" tabindex="0"></div>
+  </div>
+  <div id="rbe-chat-live" class="rbe-sr" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="rbe-chat-input-wrap">
-    <input type="text" id="rbe-chat-input" placeholder="e.g. where is MTBF? · brake faults on 11 shaft" autocomplete="off">
+    <input type="text" id="rbe-chat-input" aria-label="Ask RBE a question" placeholder="e.g. highest downtime and overdue PM on 14 shaft" autocomplete="off" maxlength="400" enterkeyhint="send">
     <button type="button" id="rbe-chat-send" title="Send" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
   </div>
+  <div class="rbe-hint"><kbd>Enter</kbd> send · <kbd>↑</kbd> recall · <kbd>Esc</kbd> close · <kbd>Alt</kbd>+<kbd>A</kbd> toggle</div>
 </div>
+<script type="text/plain" id="rbe-proxy-example">
+// Ask RBE — thin LLM proxy (Cloudflare Worker). Deploy with:  wrangler deploy
+// Secrets: ANTHROPIC_API_KEY, FIREBASE_API_KEY      Vars: ALLOWED_ORIGIN (e.g. https://rbe.example.com), MODEL (optional)
+// Then paste the Worker URL into Ask RBE > Chats & settings > AI assist, and add its host to the page CSP connect-src.
+export default {
+  async fetch(req, env) {
+    const origin = req.headers.get('Origin') || '';
+    const cors = {
+      'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN,
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Vary': 'Origin'
+    };
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (req.method !== 'POST' || origin !== env.ALLOWED_ORIGIN) return new Response('Forbidden', { status: 403, headers: cors });
+
+    // 1) Only signed-in RBE users: verify the Firebase ID token the app sends.
+    const token = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
+    if (!token) return new Response('Unauthorized', { status: 401, headers: cors });
+    const who = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + env.FIREBASE_API_KEY, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: token })
+    });
+    if (!who.ok) return new Response('Unauthorized', { status: 401, headers: cors });
+
+    // 2) Build one compact prompt from the app's payload (question, short history, built-in draft answer).
+    const { question = '', draft = '', scope = '', period = '', history = [] } = await req.json();
+    const system = 'You are Ask RBE, the assistant inside RBE Monitor (mine equipment reliability). ' +
+      'Answer briefly in plain language. Use ONLY facts in DRAFT and CONTEXT. If they are not enough, say what to check in the app. ' +
+      'Never invent numbers, equipment IDs or dates. Use short bullet points where helpful.';
+    const recent = history.slice(-6).map(h => (h.role === 'user' ? 'User: ' : 'Assistant: ') + String(h.text).slice(0, 400)).join('\n');
+    const user = 'CONTEXT: scope=' + String(scope).slice(0, 120) + '; period=' + String(period).slice(0, 60) +
+      '\nRECENT:\n' + recent + '\nQUESTION: ' + String(question).slice(0, 500) + '\nDRAFT (built-in answer, may be empty):\n' + String(draft).slice(0, 1800);
+
+    // 3) Call the model and return { answer }.
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: env.MODEL || 'claude-sonnet-5-5', max_tokens: 500, system, messages: [{ role: 'user', content: user }] })
+    });
+    if (!r.ok) return new Response('Upstream error', { status: 502, headers: cors });
+    const data = await r.json();
+    const answer = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+    return new Response(JSON.stringify({ answer }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+  }
+};
+</script>
 <script>
 /* Ask RBE v3.2 — platform guide + live data Q&A (Enterprise 2.6) */
 (function () {
@@ -10597,261 +10708,522 @@ window.RBE = {
   var clearBtn = document.getElementById('rbe-chat-clear');
   if (!fab || !panel || !msgs || !input) return;
 
-  /* multi-turn context + history (Option A) */
-  var lastCtx = { equipId: null, shaft: null, type: null, topic: null, periodKey: null };
-  var welcomePoll = null;
-  var chatHistory = [];
-  var MAX_HISTORY = 12;
-  var lastUserQuery = '';
+  /* ===== Ask RBE v4 — memory · chips · actions · a11y · multi-intent · typing effect · history · optional AI ===== */
+  var SKEY = 'rbe_ask_v2', SETKEY = 'rbe_ask_settings';
+  function newCtx() { return { equipId: null, shaft: null, type: null, topic: null, periodKey: null, rangeLabel: null, section: null, items: [], baseQuery: '', interp: '', sugs: [], lastReplyText: '' }; }
+  function newSession() { return { id: 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), ts: Date.now(), msgs: [] }; }
+  var lastCtx = newCtx();
+  var welcomePoll = null, lastUserQuery = '';
+  var session = newSession(), sessions = [], qHist = [], qPos = -1, qDraft = '';
+  var settings = loadSettings();
+  var revealJob = null, busy = false, lastBotDiv = null, loadedUid = null, drawer = null;
+  var liveEl = document.getElementById('rbe-chat-live');
+  var histBtn = document.getElementById('rbe-chat-history');
 
-  function pushHistory(role, text) {
-    chatHistory.push({ role: role, text: String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400), ts: Date.now() });
-    if (chatHistory.length > MAX_HISTORY) chatHistory = chatHistory.slice(-MAX_HISTORY);
-    saveChatLocal();
+  function loadSettings() {
+    var d = { typing: true, remember: true, ai: false, proxy: '' };
+    try { var r = JSON.parse(localStorage.getItem(SETKEY) || '{}'); for (var k in r) if (k in d) d[k] = r[k]; } catch (e) {}
+    return d;
   }
-  function recentContextSummary() {
-    if (!chatHistory.length) return '';
-    return chatHistory.slice(-6).map(function (t) {
-      return (t.role === 'user' ? 'User: ' : 'Bot: ') + t.text.slice(0, 140);
-    }).join('\n');
-  }
-  function saveChatLocal() {
-    try {
-      localStorage.setItem('rbe_ask_v1', JSON.stringify({ history: chatHistory.slice(-20), lastCtx: lastCtx }));
-    } catch (e) {}
-  }
-  function loadChatLocal() {
-    try {
-      var raw = localStorage.getItem('rbe_ask_v1');
-      if (!raw) return null;
-      return JSON.parse(raw);
-    } catch (e) { return null; }
-  }
-  function buildSuggestions() {
-    var s = [];
-    if (lastCtx.equipId) {
-      s.push('Status of ' + lastCtx.equipId);
-      s.push('MTBF of ' + lastCtx.equipId);
-      s.push('Is ' + lastCtx.equipId + ' safe?');
-      s.push('Faults on ' + lastCtx.equipId);
-    }
-    if (lastCtx.shaft) {
-      s.push('Highest downtime on ' + lastCtx.shaft);
-      s.push('Overdue PM on ' + lastCtx.shaft);
-      s.push('Down equipment on ' + lastCtx.shaft);
-    }
-    if (lastCtx.topic === 'downtime' || lastCtx.topic === 'worst') s.push('Most reliable equipment');
-    if (lastCtx.topic === 'faults') s.push('Who reported these faults?');
-    if (lastCtx.topic === 'maintenance') s.push('Maintenance due in next 14 days');
-    if (lastCtx.topic === 'equipment' || lastCtx.topic === 'safety') s.push('Highest downtime');
-    s.push('Where is Reliability Center?');
-    s.push('What is MTBF?');
-    s.push('How do I import a PDF?');
-    var seen = {}, out = [];
-    s.forEach(function (t) {
-      var k = String(t).toLowerCase();
-      if (!seen[k]) { seen[k] = 1; out.push(t); }
-    });
-    return out.slice(0, 4);
-  }
-  function attachSuggestions(div) {
-    if (!div) return;
-    var sug = buildSuggestions();
-    if (!sug.length) return;
-    var wrap = document.createElement('div');
-    wrap.className = 'rbe-suggestions';
-    sug.forEach(function (label) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'rbe-sug';
-      b.textContent = label;
-      b.onclick = function () {
-        input.value = label;
-        send();
-      };
-      wrap.appendChild(b);
-    });
-    div.appendChild(wrap);
-  }
-  function attachActions(div, originalQuery) {
-    if (!div) return;
-    div.dataset.query = originalQuery || '';
-    var actions = document.createElement('div');
-    actions.className = 'rbe-msg-actions';
+  function saveSettings() { try { localStorage.setItem(SETKEY, JSON.stringify(settings)); } catch (e) {} }
+  function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function revealOn() { return settings.typing && !reducedMotion(); }
+  function aiReady() { return !!(settings.ai && /^(https:\/\/|http:\/\/localhost)/i.test(settings.proxy || '')); }
 
-    var copyBtn = document.createElement('button');
-    copyBtn.type = 'button';
-    copyBtn.textContent = 'Copy';
-    copyBtn.title = 'Copy reply';
-    copyBtn.onclick = function () {
-      var text = div.innerText || '';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(function () {});
-      }
-    };
-    actions.appendChild(copyBtn);
-
-    var regenBtn = document.createElement('button');
-    regenBtn.type = 'button';
-    regenBtn.textContent = 'Regenerate';
-    regenBtn.title = 'Ask again';
-    regenBtn.onclick = function () {
-      var q = div.dataset.query || lastUserQuery;
-      if (q) { input.value = q; send(); }
-    };
-    actions.appendChild(regenBtn);
-
-    if (lastCtx.equipId) {
-      var openBtn = document.createElement('button');
-      openBtn.type = 'button';
-      openBtn.textContent = 'Open equipment';
-      openBtn.onclick = function () {
-        try {
-          if (typeof show === 'function') show('search-status');
-          var el = document.getElementById('s-loco');
-          if (el) { el.value = lastCtx.equipId; }
-          var form = document.getElementById('search-form');
-          if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
-        } catch (e) {}
-      };
-      actions.appendChild(openBtn);
-    }
-    if (lastCtx.topic === 'maintenance') {
-      var mBtn = document.createElement('button');
-      mBtn.type = 'button';
-      mBtn.textContent = 'Open Maintenance Plan';
-      mBtn.onclick = function () { try { if (typeof show === 'function') show('maintenance-schedule'); } catch (e) {} };
-      actions.appendChild(mBtn);
-    }
-    if (lastCtx.topic === 'reliable' || lastCtx.topic === 'worst' || lastCtx.topic === 'downtime' || lastCtx.topic === 'equipment') {
-      var rBtn = document.createElement('button');
-      rBtn.type = 'button';
-      rBtn.textContent = 'Open Reliability Center';
-      rBtn.onclick = function () { try { if (typeof show === 'function') show('reliability-center'); } catch (e) {} };
-      actions.appendChild(rBtn);
-    }
-    if (lastCtx.topic === 'faults' || lastCtx.topic === 'reporter') {
-      var tBtn = document.createElement('button');
-      tBtn.type = 'button';
-      tBtn.textContent = 'Open Text Mining';
-      tBtn.onclick = function () { try { if (typeof show === 'function') show('text-mining'); } catch (e) {} };
-      actions.appendChild(tBtn);
-    }
-    div.appendChild(actions);
-  }
-  function addBotReply(html, originalQuery) {
-    var div = addMsg(html, 'bot');
-    attachActions(div, originalQuery);
-    attachSuggestions(div);
-    pushHistory('bot', html);
-    msgs.scrollTop = msgs.scrollHeight;
-    return div;
-  }
-
+  /* ---------- small utils ---------- */
   function api() { return window.RBE || null; }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });
   }
-  function addMsg(html, role) {
+  function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function plain(html) { var d = document.createElement('div'); d.innerHTML = String(html || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function uid() { try { return (api() && api().userId) || 'anon'; } catch (e) { return 'anon'; } }
+  function storeKey() { return SKEY + ':' + uid(); }
+  function announce(t) { if (!liveEl) return; liveEl.textContent = ''; setTimeout(function () { liveEl.textContent = t; }, 40); }
+  function scrollDown() { try { msgs.scrollTop = msgs.scrollHeight; } catch (e) {} }
+  function setBusy(b) { busy = b; if (sendBtn) sendBtn.disabled = b; input.setAttribute('aria-busy', b ? 'true' : 'false'); }
+  function copyCtx(c) { return JSON.parse(JSON.stringify(c || newCtx())); }
+
+  /* ---------- persistence (localStorage, per signed-in user) ---------- */
+  function persist() {
+    if (!settings.remember) return;
+    var data = { v: 2, session: session, sessions: sessions, ctx: (function () { var c = copyCtx(lastCtx); c.lastReplyText = ''; return c; })(), qHist: qHist.slice(-30) };
+    function put() { localStorage.setItem(storeKey(), JSON.stringify(data)); }
+    try { session.msgs = session.msgs.slice(-60); put(); return; } catch (e) {}
+    try { sessions.forEach(function (s) { s.msgs = s.msgs.slice(-8); }); put(); return; } catch (e) {}
+    try { sessions = sessions.slice(0, 3); data.sessions = sessions; session.msgs = session.msgs.slice(-20); put(); } catch (e) {}
+  }
+  function restore() {
+    loadedUid = uid(); session = newSession(); sessions = []; qHist = []; lastCtx = newCtx();
+    try { localStorage.removeItem('rbe_ask_v1'); } catch (e) {}
+    if (!settings.remember) return false;
+    try {
+      var r = JSON.parse(localStorage.getItem(storeKey()) || 'null');
+      if (!r || r.v !== 2) return false;
+      session = r.session || session; sessions = r.sessions || []; qHist = r.qHist || [];
+      if (r.ctx) lastCtx = Object.assign(newCtx(), r.ctx);
+      return session.msgs.length > 0;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- message rendering ---------- */
+  function mk(role, html) {
     var div = document.createElement('div');
     div.className = 'rbe-msg ' + role;
+    div.setAttribute('role', 'article');
+    div.setAttribute('aria-label', role === 'user' ? 'You said' : 'Ask RBE replied');
     div.innerHTML = html;
     msgs.appendChild(div);
-    msgs.scrollTop = msgs.scrollHeight;
     return div;
   }
+  function addMsg(html, role) { var d = mk(role, html); scrollDown(); return d; }
   function showTyping() {
-    var d = addMsg('<div class="rbe-typing"><span></span><span></span><span></span></div>', 'bot');
-    d.setAttribute('data-typing', '1');
+    var d = mk('bot', '<div class="rbe-typing" role="status" aria-label="Ask RBE is thinking"><span></span><span></span><span></span></div>');
+    d.setAttribute('data-typing', '1'); d.removeAttribute('role'); d.removeAttribute('aria-label');
+    scrollDown(); announce('Ask RBE is thinking');
   }
-  function removeTyping() {
-    msgs.querySelectorAll('[data-typing]').forEach(function (el) { el.remove(); });
-  }
-
-  function dataReady() {
-    var r = api();
-    if (!r) return false;
-    return (r.equipment && r.equipment.length) || (r.updates && r.updates.length);
-  }
-
-  function welcome() {
-    msgs.innerHTML = '';
-    var r = api();
-    var nEq = r && r.equipment ? r.equipment.length : 0;
-    var nUp = r && r.updates ? r.updates.length : 0;
-    var nMt = r && r.maintenance ? r.maintenance.length : 0;
-    var ready = dataReady();
-    var chip = filterChip();
-    addMsg(
-      '<strong>Ask RBE</strong> — assistant for <em>RBE Monitor Enterprise 2.8.2</em> (Option A).<br>' +
-      'Ask about the platform <strong>or</strong> live shaft-scoped equipment data. Follow-ups work — e.g. after an equipment answer try <em>and its MTBF?</em> or <em>is it safe?</em><br><br>' +
-      '<strong>Platform:</strong> <em>where is MTBF?</em> · <em>how do I import a PDF?</em> · <em>what is Reliability Center?</em><br>' +
-      '<strong>Data:</strong> <em>brake faults on 11 shaft this week</em> · <em>highest downtime</em> · <em>is 511 safe?</em> · <em>overdue PM</em><br>' +
-      '<strong>Tips:</strong> use the suggestion chips under replies · Copy / Regenerate on every answer · Esc closes the panel' +
-      '<div class="meta" style="margin-top:0.5rem">' +
-      (ready
-        ? ('Live data linked: ' + nEq + ' equipment · ' + nUp + ' status events · ' + nMt + ' maintenance · scope ' + esc(chip))
-        : 'Waiting for data… Sign in and stay on the site until equipment loads, then ask again.') +
-      '</div>',
-      'bot'
-    );
+  function removeTyping() { msgs.querySelectorAll('[data-typing]').forEach(function (el) { el.remove(); }); }
+  function chipsHtml(list) {
+    return '<div class="rbe-chips" role="group" aria-label="Suggested questions">' + list.map(function (c) {
+      var o = typeof c === 'string' ? { label: c, ask: c } : c;
+      return '<button type="button" class="rbe-sug" data-ask="' + esc(o.ask) + '">' + esc(o.label) + '</button>';
+    }).join('') + '</div>';
   }
 
+  /* clickable equipment IDs in tables + item memory for "the second one" */
+  function knownIds() { var k = {}; filteredEq().forEach(function (e) { k[normId(e.id)] = e.id; }); return k; }
+  function idCells(root) {
+    var out = [], known = null;
+    root.querySelectorAll('table').forEach(function (t) {
+      var ths = t.querySelectorAll('tr:first-child th'), col = -1;
+      for (var i = 0; i < ths.length; i++) { if (/^(id|equipment|equip|loco|asset|unit)\b/i.test(ths[i].textContent.trim())) { col = i; break; } }
+      if (col < 0) return;
+      if (!known) known = knownIds();
+      t.querySelectorAll('tr').forEach(function (tr, r) {
+        if (!r) return; var td = tr.children[col]; if (!td || td.tagName !== 'TD') return;
+        var id = td.textContent.trim(); if (known[normId(id)]) out.push({ td: td, id: known[normId(id)] });
+      });
+    });
+    return out;
+  }
+  function linkifyIds(div) {
+    idCells(div).forEach(function (c) {
+      if (c.td.querySelector('a,button')) return;
+      c.td.innerHTML = '<a href="#" class="rbe-idlink" data-ask="Status of ' + esc(c.id) + '" title="Ask about ' + esc(c.id) + '">' + esc(c.id) + '</a>';
+    });
+  }
+  function extractItems(html) {
+    var d = document.createElement('div'); d.innerHTML = html; var seen = {}, out = [];
+    idCells(d).forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; out.push(c.id); } });
+    return out.slice(0, 20);
+  }
+
+  /* ---------- typing effect (progressive reveal) ---------- */
+  function skipReveal() { if (revealJob) completeJob(revealJob); }
+  function completeJob(job) {
+    if (!job || job.done) return; job.done = true;
+    job.steps.forEach(function (s) {
+      if (s.block) { s.block.style.display = ''; } else { s.texts.forEach(function (x) { x.node.nodeValue = x.full; }); }
+    });
+    job.div.removeAttribute('aria-busy');
+    if (revealJob === job) revealJob = null;
+    try { job.finish(); } catch (e) {}
+  }
+  function reveal(div, finish) {
+    skipReveal();
+    var BLOCK = '.rbe-table-scroll, table, ul, ol, .meta, .rbe-part, details, .rbe-chips, .rbe-ai-badge';
+    var steps = [], run = null, chars = 0;
+    function flush() { if (run && run.texts.length) steps.push(run); run = null; }
+    Array.prototype.slice.call(div.childNodes).forEach(function (n) {
+      if (n.nodeType === 1 && n.matches(BLOCK)) { flush(); n.style.display = 'none'; steps.push({ block: n }); return; }
+      var tn = [];
+      if (n.nodeType === 3) { if (n.nodeValue.length) tn.push(n); }
+      else { var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) if (t.nodeValue.length) tn.push(t); }
+      if (!run) run = { texts: [], ti: 0, ci: 0 };
+      tn.forEach(function (node) { run.texts.push({ node: node, full: node.nodeValue }); chars += node.nodeValue.length; node.nodeValue = ''; });
+    });
+    flush();
+    if (!steps.length) { finish(); return; }
+    var spc = Math.max(2, Math.min(11, 1300 / Math.max(chars, 1)));
+    var job = { div: div, steps: steps, finish: finish, done: false, i: 0, owed: 0, last: 0 };
+    revealJob = job; div.setAttribute('aria-busy', 'true');
+    function frame(ts) {
+      if (revealJob !== job || job.done) return;
+      if (!job.last) job.last = ts; job.owed += Math.min(80, ts - job.last); job.last = ts;
+      while (job.i < steps.length) {
+        var s = steps[job.i];
+        if (s.block) {
+          if (job.owed < 110) break;
+          s.block.style.display = ''; s.block.classList.add('rbe-fadein'); job.owed -= 110; job.i++; continue;
+        }
+        var n = Math.floor(job.owed / spc); if (n <= 0) break;
+        while (n > 0 && s.ti < s.texts.length) {
+          var x = s.texts[s.ti], take = Math.min(x.full.length - s.ci, n);
+          s.ci += take; x.node.nodeValue = x.full.slice(0, s.ci); n -= take; job.owed -= take * spc;
+          if (s.ci >= x.full.length) { s.ti++; s.ci = 0; }
+        }
+        if (s.ti >= s.texts.length) job.i++; else break;
+      }
+      scrollDown();
+      if (job.i >= steps.length) completeJob(job); else requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- suggestion chips ---------- */
+  var RANK_TOPICS = { downtime: 1, worst: 1, reliable: 1, faults: 1, count: 1, list: 1, shaft: 1, reporter: 1 };
+  function buildSuggestions() {
+    var s = [], c = lastCtx, items = c.items || [];
+    if (c.topic === 'platform') {
+      s.push('What is MTBF?'); s.push('How do I import a PDF?'); s.push('Highest downtime this week'); s.push('Fleet snapshot');
+    } else {
+      if (items.length >= 2 && c.topic !== 'compare') s.push('Compare ' + items[0] + ' and ' + items[1]);
+      if (c.equipId) { s.push('MTBF of ' + c.equipId); s.push('Is ' + c.equipId + ' safe?'); s.push('Faults on ' + c.equipId); }
+      else if (items.length) s.push('Status of ' + items[0]);
+      if (RANK_TOPICS[c.topic]) {
+        var pl = c.rangeLabel;
+        s.push(pl === 'last month' ? 'Same for this week' : 'Same for last month');
+        if (c.topic !== 'reporter') s.push('Why?');
+        if (/\btop \d+/i.test(c.baseQuery || '') === false && (c.topic === 'downtime' || c.topic === 'faults' || c.topic === 'worst' || c.topic === 'reliable')) s.push('Show top 20');
+      }
+      if (c.shaft && !c.equipId) { s.push('Overdue PM on ' + c.shaft); s.push('Down equipment on ' + c.shaft); }
+      if (c.topic === 'downtime' || c.topic === 'worst') s.push('Most reliable equipment');
+      if (c.topic === 'faults') s.push('Who reported these faults?');
+      if (c.topic === 'maintenance') s.push('Maintenance due in next 14 days');
+      if (c.topic === 'equipment' || c.topic === 'safety') s.push('Highest downtime');
+      s.push('Where is Reliability Center?');
+    }
+    var seen = {}, out = [];
+    s.forEach(function (t) { var k = String(t).toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(t); } });
+    return out.slice(0, 5);
+  }
+  function attachSuggestions(div) {
+    msgs.querySelectorAll('.rbe-suggestions').forEach(function (n) { n.remove(); });
+    var sug = buildSuggestions(); lastCtx.sugs = sug;
+    if (!sug.length || !div || div.querySelector('.rbe-chips')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'rbe-suggestions'; wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', 'Suggested follow-up questions');
+    sug.forEach(function (label) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rbe-sug'; b.textContent = label; b.setAttribute('data-ask', label);
+      wrap.appendChild(b);
+    });
+    div.appendChild(wrap);
+  }
+
+  /* ---------- reply actions: copy · regenerate · export · open section · ask AI ---------- */
+  var SECTIONS = { 'dashboard': 'Dashboard', 'reliability-center': 'Reliability Center', 'reliability-improvement': 'Reliability Improvement', 'text-mining': 'Text Mining', 'maintenance-schedule': 'Maintenance Plan', 'calendar': 'Calendar', 'search-status': 'Search History', 'add-status': 'Log Status Update', 'import-spreadsheet': 'Import Reports', 'manage-equipment': 'Equipment Register', 'add-equipment': 'New Equipment', 'operations-report': 'Operations Report', 'audit-log': 'Audit Trail', 'user-admin': 'User Management', 'data-cleanup': 'Data Cleanup', 'enterprise-support': 'Support & Platform' };
+  var TOPIC_OPEN = {
+    equipment: [['equip'], ['reliability-center']], safety: [['equip'], ['reliability-center']], compare: [['equip'], ['reliability-center']],
+    downtime: [['reliability-improvement'], ['reliability-center']], worst: [['reliability-center'], ['reliability-improvement']], reliable: [['reliability-center']],
+    shaft: [['reliability-improvement'], ['dashboard']], count: [['reliability-improvement']], list: [['manage-equipment']], faults: [['text-mining'], ['reliability-improvement']],
+    reporter: [['text-mining']], maintenance: [['maintenance-schedule'], ['calendar']], 'no-breakdowns': [['reliability-center']], replacement: [['reliability-center']]
+  };
+  var SECTION_KEYS = [
+    [/import|pdf|spreadsheet|excel|upload/, 'import-spreadsheet'], [/calendar/, 'calendar'], [/maintenance|\bpm\b|service plan/, 'maintenance-schedule'],
+    [/text mining|anomal/, 'text-mining'], [/reliability improvement|repeat|pareto|shift.?start|data quality/, 'reliability-improvement'],
+    [/reliability center|mtbf|mttr|health|risk score/, 'reliability-center'], [/search history|search status/, 'search-status'], [/log status|add status|status update/, 'add-status'],
+    [/register|add equipment|new equipment/, 'manage-equipment'], [/audit/, 'audit-log'], [/report/, 'operations-report'], [/user|admin|role/, 'user-admin'],
+    [/clean ?up/, 'data-cleanup'], [/support/, 'enterprise-support'], [/dashboard|kpi/, 'dashboard']
+  ];
+  function guessSection(q) { var t = String(q || '').toLowerCase(); for (var i = 0; i < SECTION_KEYS.length; i++) if (SECTION_KEYS[i][0].test(t)) return SECTION_KEYS[i][1]; return null; }
+  function openSection(id) { try { if (typeof window.show === 'function') window.show(id); } catch (e) {} if (window.innerWidth <= 640) closeChat(); }
+  function openEquipment(id) {
+    try {
+      if (typeof window.show === 'function') window.show('search-status');
+      var el = document.getElementById('s-loco'); if (el) el.value = id;
+      var form = document.getElementById('search-form'); if (form && form.requestSubmit) form.requestSubmit();
+    } catch (e) {}
+    if (window.innerWidth <= 640) closeChat();
+  }
+  function replyText(div) {
+    var c = div.cloneNode(true);
+    c.querySelectorAll('.rbe-msg-actions,.rbe-suggestions,.rbe-chips').forEach(function (n) { n.remove(); });
+    c.querySelectorAll('br').forEach(function (b) { b.replaceWith('\n'); });
+    c.querySelectorAll('table').forEach(function (t) {
+      var lines = []; t.querySelectorAll('tr').forEach(function (tr) { var cells = []; tr.querySelectorAll('th,td').forEach(function (x) { cells.push(x.textContent.trim()); }); lines.push(cells.join('\t')); });
+      t.replaceWith('\n' + lines.join('\n') + '\n');
+    });
+    c.querySelectorAll('.meta,.rbe-part-h,.rbe-follow,ul,li').forEach(function (m) { m.insertAdjacentText('beforebegin', '\n'); });
+    return (c.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function copyText(text, btn) {
+    function ok() { if (!btn) return; var o = btn.innerHTML; btn.classList.add('done'); btn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Copied'; announce('Reply copied to clipboard'); setTimeout(function () { btn.classList.remove('done'); btn.innerHTML = o; }, 1500); }
+    function fallback() { try { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); } catch (e) { announce('Copy failed'); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+  }
+  function exportTable(div) {
+    var t = div && div.querySelector('table'); if (!t) { return false; }
+    var rows = []; t.querySelectorAll('tr').forEach(function (tr) { var r = []; tr.querySelectorAll('th,td').forEach(function (x) { r.push(x.textContent.trim()); }); rows.push(r); });
+    var safeCell = function (v) { v = String(v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; };
+    var body = '\ufeff' + rows.map(function (r) { return r.map(function (v) { return '"' + safeCell(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([body], { type: 'text/csv;charset=utf-8;' }));
+    a.href = url; a.download = 'Ask_RBE_' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+    announce('Table exported as CSV'); return true;
+  }
+  function attachActions(div) {
+    if (!div) return;
+    var rec = div._rec || {}, ctx = rec.ctx || {}, old = div.querySelector('.rbe-msg-actions'); if (old) old.remove();
+    var bar = document.createElement('div'); bar.className = 'rbe-msg-actions'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Reply actions');
+    function add(label, icon, act, fn, title) {
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.act = act;
+      b.innerHTML = '<i class="fas fa-' + icon + '" aria-hidden="true"></i> ' + esc(label); if (title) b.title = title;
+      b.onclick = function () { fn(b); }; bar.appendChild(b); return b;
+    }
+    add('Copy', 'copy', 'copy', function (b) { copyText(replyText(div), b); }, 'Copy this reply (tables as tab-separated text)');
+    if (div === lastBotDiv && !rec.noRegen) add('Regenerate', 'rotate', 'regen', function () { regenerate(div); }, 'Answer again with the latest data');
+    if (div.querySelector('table')) add('Export CSV', 'file-csv', 'csv', function () { exportTable(div); }, 'Download the table as CSV');
+    var seen = {}, list = TOPIC_OPEN[ctx.topic] || [];
+    if (ctx.topic === 'platform' && ctx.section) list = [[ctx.section]];
+    list.forEach(function (o) {
+      if (o[0] === 'equip') { if (ctx.equipId) add('Open ' + ctx.equipId, 'id-card', 'equip', function () { openEquipment(ctx.equipId); }, 'Open this equipment in Search History'); }
+      else if (!seen[o[0]] && SECTIONS[o[0]]) { seen[o[0]] = 1; add('Open ' + SECTIONS[o[0]], 'arrow-up-right-from-square', 'open', function () { openSection(o[0]); }); }
+    });
+    if (aiReady() && !rec.ai) add('Ask AI', 'wand-magic-sparkles', 'ai', function () { askAI(div); }, 'Get a plain-language explanation from your AI proxy');
+    div.appendChild(bar);
+  }
+
+  function addUser(text) {
+    addMsg(esc(text), 'user');
+    session.msgs.push({ role: 'user', text: text, ts: Date.now() });
+    if (qHist[qHist.length - 1] !== text) qHist.push(text);
+    persist();
+  }
+  function addBotReply(html, q, o) {
+    o = o || {};
+    var div = mk('bot', html), rec = o.rec;
+    if (!rec) {
+      rec = { role: 'bot', html: html, q: q || '', ts: Date.now(), ai: !!o.ai, before: o.before || null, ctx: { topic: lastCtx.topic, equipId: lastCtx.equipId, shaft: lastCtx.shaft, section: lastCtx.section } };
+      session.msgs.push(rec);
+    }
+    div._rec = rec; div.dataset.query = rec.q || ''; div.title = new Date(rec.ts).toLocaleString();
+    linkifyIds(div);
+    msgs.querySelectorAll('.rbe-msg-actions [data-act="regen"]').forEach(function (b) { b.remove(); });
+    lastBotDiv = div;
+    function finish() { attachActions(div); attachSuggestions(div); scrollDown(); announce('Ask RBE replied. ' + plain(html).slice(0, 220)); }
+    if (o.noReveal || !revealOn()) finish(); else { scrollDown(); reveal(div, finish); }
+    persist();
+    return div;
+  }
+
+  /* ---------- welcome + restore ---------- */
+  function dataReady() { var r = api(); if (!r) return false; return (r.equipment && r.equipment.length) || (r.updates && r.updates.length); }
+  function greeting() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
+  function renderWelcome() {
+    var old = document.getElementById('rbe-welcome'); if (old) old.remove();
+    var r = api(), nEq = r && r.equipment ? r.equipment.length : 0, nUp = r && r.updates ? r.updates.length : 0, nMt = r && r.maintenance ? r.maintenance.length : 0, ready = dataReady();
+    var div = document.createElement('div'); div.id = 'rbe-welcome'; div.className = 'rbe-msg bot rbe-welcome';
+    div.innerHTML = '<strong>' + greeting() + '! I’m Ask RBE.</strong><br>Ask about the platform <em>or</em> your live, shaft-scoped equipment data. I remember what we’ve discussed, so you can follow up naturally — <em>“and last month?”</em>, <em>“the second one”</em>, <em>“why?”</em> — or ask several things at once.' +
+      chipsHtml(['Fleet snapshot', 'Highest downtime this week', 'Worst performing equipment', 'Overdue PM', { label: 'Where is Reliability Center?', ask: 'Where is Reliability Center?' }, 'What is MTBF?']) +
+      '<div class="meta">' + (ready ? 'Live data linked: ' + nEq + ' equipment · ' + nUp + ' status events · ' + nMt + ' maintenance · scope ' + esc(filterChip()) : 'Waiting for data… Sign in and stay on the site until equipment loads, then ask again.') + '<br>Enter send · ↑ recall · Esc close · Alt+A open/close</div>';
+    msgs.insertBefore(div, msgs.firstChild);
+  }
+  function renderSession(isRestore) {
+    msgs.innerHTML = ''; lastBotDiv = null; renderWelcome();
+    if (!session.msgs.length) return;
+    if (isRestore) {
+      var sys = document.createElement('div'); sys.className = 'rbe-sys';
+      sys.innerHTML = 'Conversation restored from ' + esc(new Date(session.msgs[0].ts).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })) + ' · <button type="button" class="rbe-link" data-newchat="1">Start a new chat</button>';
+      msgs.appendChild(sys);
+    }
+    var lastBot = null;
+    session.msgs.forEach(function (m) {
+      if (m.role === 'user') { mk('user', esc(m.text)); return; }
+      var d = mk('bot', m.html); d._rec = m; d.dataset.query = m.q || ''; d.title = new Date(m.ts).toLocaleString(); linkifyIds(d); lastBot = d;
+    });
+    lastBotDiv = lastBot;
+    msgs.querySelectorAll('.rbe-msg.bot').forEach(function (d) { if (d._rec) attachActions(d); });
+    if (lastBot) attachSuggestions(lastBot);
+    scrollDown();
+  }
   function refreshWelcomeIfNeeded() {
-    if (!panel.classList.contains('open')) return;
-    if (!dataReady()) return;
-    var first = msgs.querySelector('.rbe-msg.bot');
-    if (first && /Waiting for data/i.test(first.textContent || '')) welcome();
+    if (!panel.classList.contains('open') || !dataReady()) return;
+    var w = document.getElementById('rbe-welcome');
+    if (w && /Waiting for data/i.test(w.textContent || '')) renderWelcome();
   }
-
   function startWelcomePoll() {
     if (welcomePoll) return;
-    welcomePoll = setInterval(function () {
-      refreshWelcomeIfNeeded();
-      if (dataReady() && welcomePoll) {
-        clearInterval(welcomePoll);
-        welcomePoll = null;
-      }
-    }, 1200);
+    welcomePoll = setInterval(function () { refreshWelcomeIfNeeded(); if (dataReady() && welcomePoll) { clearInterval(welcomePoll); welcomePoll = null; } }, 1200);
   }
 
+  /* ---------- open / close / keyboard ---------- */
   function openChat() {
-    panel.classList.add('open');
-    fab.classList.add('open');
+    panel.classList.add('open'); fab.classList.add('open'); fab.setAttribute('aria-expanded', 'true'); fab.setAttribute('aria-label', 'Close Ask RBE');
     fab.innerHTML = '<i class="fas fa-times"></i>';
-    if (!msgs.children.length) welcome();
-    else refreshWelcomeIfNeeded();
+    if (loadedUid !== uid() || !msgs.children.length) { var had = restore(); renderSession(had); } else refreshWelcomeIfNeeded();
     startWelcomePoll();
     setTimeout(function () { input.focus(); }, 80);
   }
   function closeChat() {
-    panel.classList.remove('open');
-    fab.classList.remove('open');
+    var had = panel.contains(document.activeElement);
+    skipReveal(); closeDrawer();
+    panel.classList.remove('open'); fab.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-label', 'Open Ask RBE');
     fab.innerHTML = '<i class="fas fa-comments"></i>';
+    if (had) { try { fab.focus(); } catch (e) {} }
   }
   fab.onclick = function () { panel.classList.contains('open') ? closeChat() : openChat(); };
+  fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-haspopup', 'dialog');
   if (closeBtn) closeBtn.onclick = closeChat;
-  if (clearBtn) clearBtn.onclick = function () {
-    lastCtx = { equipId: null, shaft: null, type: null, topic: null, periodKey: null };
-    chatHistory = [];
-    lastUserQuery = '';
-    try { localStorage.removeItem('rbe_ask_v1'); } catch (e) {}
-    welcome();
-  };
+  if (clearBtn) clearBtn.onclick = function () { newChat(); };
+  if (sendBtn) sendBtn.onclick = send;
 
-  /* Esc closes chat */
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && panel.classList.contains('open')) {
+    var drill = document.getElementById('rbe-drill');
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyA') { e.preventDefault(); panel.classList.contains('open') ? closeChat() : openChat(); return; }
+    if (!panel.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      if (drill && !drill.hidden) return;
+      if (drawer && !drawer.hidden) { e.preventDefault(); closeDrawer(); try { histBtn.focus(); } catch (x) {} return; }
+      if (revealJob) { skipReveal(); return; }
       closeChat();
+    } else if (e.key === 'Tab' && panel.contains(document.activeElement)) {
+      var f = Array.prototype.filter.call(panel.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href],[tabindex="0"]'), function (n) { return n.offsetParent !== null && !n.closest('[hidden]'); });
+      if (!f.length) return; var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  if (sendBtn) sendBtn.onclick = send;
   input.onkeydown = function (e) {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); return; }
+    if (e.key === 'ArrowUp' && (!input.value || qPos >= 0) && qHist.length) {
+      e.preventDefault(); if (qPos < 0) { qDraft = input.value; qPos = qHist.length; }
+      qPos = Math.max(0, qPos - 1); input.value = qHist[qPos]; setTimeout(function () { input.setSelectionRange(input.value.length, input.value.length); }, 0);
+    } else if (e.key === 'ArrowDown' && qPos >= 0) {
+      e.preventDefault(); qPos++; if (qPos >= qHist.length) { qPos = -1; input.value = qDraft; } else input.value = qHist[qPos];
+    }
   };
+  input.addEventListener('input', function () { qPos = -1; });
 
+  msgs.addEventListener('click', function (e) {
+    var nc = e.target.closest('[data-newchat]'); if (nc) { newChat(); return; }
+    var a = e.target.closest('[data-ask]'); if (a) { e.preventDefault(); ask(a.getAttribute('data-ask')); return; }
+    var m = e.target.closest('.rbe-msg'); if (m && revealJob && revealJob.div === m) skipReveal();
+  });
+  function ask(text) { if (busy) { return; } input.value = text; send(); }
+
+  /* ---------- history drawer + settings ---------- */
+  function buildDrawer() {
+    var body = document.getElementById('rbe-chat-body'); if (!body || drawer) return;
+    drawer = document.createElement('div'); drawer.id = 'rbe-chat-drawer'; drawer.hidden = true; drawer.setAttribute('role', 'region'); drawer.setAttribute('aria-label', 'Chat history and settings');
+    drawer.innerHTML =
+      '<div class="rbe-dr-head"><strong>Chats &amp; settings</strong><button type="button" class="rbe-dr-x" aria-label="Close chats and settings"><i class="fas fa-times"></i></button></div>' +
+      '<div class="rbe-dr-body">' +
+      '<div class="rbe-dr-sec"><div class="rbe-dr-h">Conversations</div><button type="button" class="rbe-dr-new"><i class="fas fa-plus"></i> New chat</button><div id="rbe-dr-list" class="rbe-dr-list"></div></div>' +
+      '<div class="rbe-dr-sec"><div class="rbe-dr-h">Settings</div>' +
+      '<label class="rbe-sw"><input type="checkbox" id="rbe-set-typing"><span>Typing effect<small>Reveal answers progressively. Click a reply to skip. Off automatically if your device prefers reduced motion.</small></span></label>' +
+      '<label class="rbe-sw"><input type="checkbox" id="rbe-set-remember"><span>Remember chats on this device<small>Saved in this browser for your sign-in only. Turn off to stop saving.</small></span></label>' +
+      '<label class="rbe-sw"><input type="checkbox" id="rbe-set-ai"><span>AI assist (optional)<small>Used when the built-in engine is unsure, or when you press “Ask AI”. Needs your own proxy.</small></span></label>' +
+      '<div id="rbe-ai-box" hidden><label class="rbe-dr-lbl" for="rbe-set-proxy">Proxy URL (https)</label><input type="url" id="rbe-set-proxy" placeholder="https://your-proxy.workers.dev/ask" autocomplete="off">' +
+      '<div class="rbe-ai-row"><button type="button" id="rbe-ai-test" class="rbe-dr-btn">Test connection</button><button type="button" id="rbe-ai-example" class="rbe-dr-btn">Copy example proxy</button></div>' +
+      '<div id="rbe-ai-status" class="rbe-ai-note" role="status"></div>' +
+      '<div class="rbe-ai-note">Privacy: only your question, the last few turns and a short text summary of the built-in answer are sent to <em>your</em> proxy — never raw records. Your proxy host must be allowed by the page’s Content-Security-Policy <code>connect-src</code>.</div></div></div>' +
+      '<div class="rbe-dr-sec"><button type="button" class="rbe-dr-del"><i class="fas fa-trash"></i> Delete all chat history</button></div></div>';
+    body.appendChild(drawer);
+    drawer.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.closest('.rbe-dr-x')) { closeDrawer(); try { histBtn.focus(); } catch (x) {} return; }
+      if (t.closest('.rbe-dr-new')) { newChat(); return; }
+      var del = t.closest('[data-del]'); if (del) { deleteSession(del.getAttribute('data-del')); return; }
+      var op = t.closest('[data-open]'); if (op) { switchSession(op.getAttribute('data-open')); return; }
+      if (t.closest('.rbe-dr-del')) { deleteAll(); return; }
+      if (t.closest('#rbe-ai-example')) { var ex = document.getElementById('rbe-proxy-example'); if (ex) copyText(ex.textContent.trim(), t.closest('button')); return; }
+      if (t.closest('#rbe-ai-test')) testAI();
+    });
+    drawer.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'rbe-set-typing') settings.typing = t.checked;
+      else if (t.id === 'rbe-set-remember') { settings.remember = t.checked; if (!t.checked) { try { localStorage.removeItem(storeKey()); } catch (x) {} } else persist(); }
+      else if (t.id === 'rbe-set-ai') { settings.ai = t.checked; document.getElementById('rbe-ai-box').hidden = !t.checked; }
+      else if (t.id === 'rbe-set-proxy') { settings.proxy = t.value.trim(); }
+      saveSettings(); if (lastBotDiv) attachActions(lastBotDiv);
+    });
+  }
+  function openDrawer() {
+    buildDrawer(); renderDrawer(); drawer.hidden = false; histBtn.setAttribute('aria-expanded', 'true');
+    setTimeout(function () { var x = drawer.querySelector('.rbe-dr-new'); if (x) x.focus(); }, 30);
+  }
+  function closeDrawer() { if (drawer && !drawer.hidden) { drawer.hidden = true; histBtn.setAttribute('aria-expanded', 'false'); } }
+  function sessTitle(s) { var u = (s.msgs || []).filter(function (m) { return m.role === 'user'; })[0]; return u ? u.text.slice(0, 48) : 'Empty chat'; }
+  function renderDrawer() {
+    if (!drawer) return;
+    document.getElementById('rbe-set-typing').checked = !!settings.typing;
+    document.getElementById('rbe-set-remember').checked = !!settings.remember;
+    document.getElementById('rbe-set-ai').checked = !!settings.ai;
+    document.getElementById('rbe-ai-box').hidden = !settings.ai;
+    document.getElementById('rbe-set-proxy').value = settings.proxy || '';
+    var rows = [];
+    if (session.msgs.length) rows.push({ s: session, cur: true });
+    sessions.forEach(function (s) { rows.push({ s: s, cur: false }); });
+    document.getElementById('rbe-dr-list').innerHTML = rows.length ? rows.map(function (r) {
+      var n = r.s.msgs.filter(function (m) { return m.role === 'user'; }).length;
+      return '<div class="rbe-dr-item' + (r.cur ? ' cur' : '') + '"><button type="button" class="rbe-dr-open" data-open="' + esc(r.s.id) + '"><span class="t">' + esc(sessTitle(r.s)) + '</span><span class="m">' + (r.cur ? 'Current · ' : '') + n + ' question' + (n === 1 ? '' : 's') + ' · ' + esc(new Date(r.s.ts).toLocaleDateString([], { month: 'short', day: 'numeric' })) + '</span></button><button type="button" class="rbe-dr-trash" data-del="' + esc(r.s.id) + '" aria-label="Delete chat: ' + esc(sessTitle(r.s)) + '"><i class="fas fa-trash"></i></button></div>';
+    }).join('') : '<div class="rbe-dr-empty">No saved chats yet.</div>';
+  }
+  function newChat() {
+    skipReveal();
+    if (session.msgs.length) { sessions.unshift(session); sessions = sessions.slice(0, 12); }
+    session = newSession(); lastCtx = newCtx(); lastBotDiv = null; qPos = -1;
+    renderSession(false); persist(); renderDrawer(); closeDrawer(); announce('New chat started'); setTimeout(function () { input.focus(); }, 30);
+  }
+  function switchSession(id) {
+    if (session.id === id) { closeDrawer(); input.focus(); return; }
+    var i = sessions.findIndex(function (s) { return s.id === id; }); if (i < 0) return;
+    skipReveal(); var pick = sessions.splice(i, 1)[0];
+    if (session.msgs.length) { sessions.unshift(session); sessions = sessions.slice(0, 12); }
+    session = pick; lastCtx = newCtx(); renderSession(true); persist(); closeDrawer(); announce('Chat opened'); input.focus();
+  }
+  function deleteSession(id) {
+    if (session.id === id) { session = newSession(); lastCtx = newCtx(); renderSession(false); }
+    else sessions = sessions.filter(function (s) { return s.id !== id; });
+    persist(); renderDrawer();
+  }
+  function deleteAll() {
+    if (!window.confirm('Delete all Ask RBE chat history saved on this device for your account?')) return;
+    session = newSession(); sessions = []; qHist = []; lastCtx = newCtx();
+    try { localStorage.removeItem(storeKey()); } catch (e) {}
+    renderSession(false); renderDrawer(); announce('All chat history deleted');
+  }
+  if (histBtn) histBtn.onclick = function () { (drawer && !drawer.hidden) ? closeDrawer() : openDrawer(); };
+
+  /* ---------- optional AI proxy ---------- */
+  function recentTurns(n) {
+    return session.msgs.slice(-n).map(function (m) { return { role: m.role === 'user' ? 'user' : 'bot', text: (m.role === 'user' ? m.text : plain(m.html)).slice(0, 400) }; });
+  }
+  function callAI(q, draftHtml) {
+    var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 25000);
+    return Promise.resolve().then(function () { var r = api(); return r && r.getIdToken ? r.getIdToken() : ''; }).catch(function () { return ''; }).then(function (tok) {
+      var headers = { 'Content-Type': 'application/json' }; if (tok) headers.Authorization = 'Bearer ' + tok;
+      return fetch(settings.proxy, { method: 'POST', headers: headers, credentials: 'omit', signal: ctl.signal,
+        body: JSON.stringify({ question: q, draft: plain(draftHtml).slice(0, 1800), scope: filterChip(), period: periodLabel(), history: recentTurns(6) }) });
+    }).then(function (res) { clearTimeout(to); if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (j) { var t = j && (j.answer || j.reply || j.text || j.message); return t ? String(t).slice(0, 4000) : null; })
+      .catch(function (e) { clearTimeout(to); console.warn('[Ask RBE AI]', e); return null; });
+  }
+  function fmtAI(t) {
+    var lines = esc(t).split(/\r?\n/), out = '', inList = false;
+    lines.forEach(function (l) {
+      l = l.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      if (/^\s*[-•*]\s+/.test(l)) { if (!inList) { out += '<ul>'; inList = true; } out += '<li>' + l.replace(/^\s*[-•*]\s+/, '') + '</li>'; }
+      else { if (inList) { out += '</ul>'; inList = false; } if (l.trim()) out += '<div>' + l + '</div>'; }
+    });
+    return out + (inList ? '</ul>' : '');
+  }
+  function aiWrap(t) { return '<div class="rbe-ai-badge"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> AI assist</div>' + fmtAI(t) + '<div class="meta">AI-generated from your question and a short summary of the built-in answer. Verify against the live data.</div>'; }
+  function askAI(div) {
+    if (busy || !div || !div._rec) return; var q = div._rec.q; setBusy(true); showTyping();
+    callAI(q, div._rec.html).then(function (t) {
+      removeTyping();
+      addBotReply(t ? aiWrap(t) : 'The AI proxy did not respond, so there is nothing to add to the answer above.<div class="meta">Check Chats &amp; settings → AI assist → Test connection.</div>', q, { ai: !!t, before: copyCtx(lastCtx) });
+      setBusy(false); input.focus();
+    });
+  }
+  function testAI() {
+    var st = document.getElementById('rbe-ai-status'); settings.proxy = (document.getElementById('rbe-set-proxy').value || '').trim(); saveSettings();
+    if (!aiReady()) { st.textContent = 'Enter an https:// proxy URL and tick “AI assist” first.'; return; }
+    st.textContent = 'Testing…';
+    callAI('Reply with the single word OK.', '').then(function (t) { st.textContent = t ? 'Connected ✓ — reply: ' + t.slice(0, 80) : 'No valid reply. Check the URL, CORS (ALLOWED_ORIGIN), sign-in, and CSP connect-src.'; });
+  }
   function safe(fn, fb) {
     try { return fn(); } catch (e) { return fb; }
   }
@@ -11883,7 +12255,7 @@ window.RBE = {
     var range = parseDateRange(raw);
     var isFollowUp = /^(and|also|what about|how about|same|that|it|its|the same)\b/i.test(raw)
       || (/\b(its|it|that|this|same)\b/i.test(t) && raw.split(/\s+/).length <= 8)
-      || (raw.split(/\s+/).length <= 4 && !!lastCtx.equipId);
+      || (raw.split(/\s+/).length <= 4 && !!lastCtx.equipId && /\b(mtbf|mttr|faults?|failures?|breakdowns?|downtime|status|safe|safety|maint\w*|pm|availab\w*|reliab\w*|who|reporter|history|events?)\b/i.test(t));
     var shaft = extractShaft(raw) || (/\b(same|that)\s+shaft\b/.test(t) ? lastCtx.shaft : null) || null;
     var type = extractType(raw);
     var equipToken = extractEquipToken(raw);
@@ -12031,18 +12403,205 @@ window.RBE = {
             return [esc(e.id), esc(e.shaft || '—'), esc(inferType(e)), esc(e.level || '—')];
           }), 20);
       }
-      return interp(understood, range) + 'No matches for those terms in scoped equipment or status history.';
+      return interp(understood, range) + '<span data-unsure="1"></span>No matches for those terms in scoped equipment or status history.' + chipsHtml(['Highest downtime this week', 'Fleet snapshot']);
     }
 
+    if (!understood.length && !/\b(summary|snapshot|overview|fleet|overall|everything|dashboard|kpi|all)\b/i.test(t)) return notSure(raw);
     return answerAvailSummary(filteredEq(), range, understood.length ? understood : ['fleet snapshot']);
   }
 
-  function route(q) {
-    /* 1) Platform / how-to questions first (no live data required) */
-    var plat = answerPlatform(q);
-    if (plat) return plat;
+  /* ===================== v4 conversation engine ===================== */
+  var PERIOD_RE = /\b(today|yesterday|this\s+week|last\s+week|this\s+month|last\s+month|this\s+year|last\s+\d+\s+days?)\b/ig;
+  var SHAFT_STRIP = /(?:\b(?:on|at|in|for|from)\s+)?(?:\bthe\s+)?(?:\b\d{1,2}c?\s*shaft\b|\bshaft\s*#?:?\s*\d{1,2}c?\b|\b(?:north|south|ef)\s*shaft\b)/ig;
+  var TYPE_STRIP = /\b(?:locomotives?|locos?|cabooses?|hoppers?|winders?|winches|winch|compressors?|loaders?|substations?|ventilation|fans?|pumps?|conveyors?|transformers?)\b/ig;
+  var FILLER = /\b(and|also|what about|how about|now|then|same|but|for|in|on|at|during|the|please|do|it|again|instead|only|just|try|show me|what if|within|from|over|that|those|shaft|equipment)\b/g;
+  var STRONG = [
+    ['plat', /\b(where is|where do|where can|how do i|how can i|how to|what is|what's|what does)\b/i], ['down', /\b(downtime|down time)\b/i], ['maint', /\b(overdue|maint\w*|pm\b)\b/i],
+    ['mtbf', /\b(mtbf|mttr|mean time)\b/i], ['status', /\bstatus\b/i], ['safe', /\b(safe|safety|roadworthy)\b/i], ['count', /\b(how many|count|number of)\b/i],
+    ['rank', /\b(reliab\w*|worst|best|highest|lowest|rank\w*|top \d+|risk)\b/i], ['avail', /\bavailab\w*\b/i], ['list', /\blist\b/i], ['who', /\bwho reported\b/i],
+    ['repl', /\breplac\w*\b/i], ['cmp', /\b(compare|versus|vs\.?)\b/i], ['snap', /\b(summary|snapshot|overview)\b/i], ['perf', /\bperformance\b/i]
+  ];
+  function intentSet(c) { var o = {}; STRONG.forEach(function (s) { if (s[1].test(c)) o[s[0]] = 1; }); return o; }
+  function sameSet(a, b) { var ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(function (k) { return b[k]; }); }
 
-    /* 2) Live data path */
+  function normalisePeriods(q) {
+    return String(q || '')
+      .replace(/\b(?:last|past)\s+(\d+)\s+weeks?\b/ig, function (m, n) { return 'last ' + (n * 7) + ' days'; })
+      .replace(/\b(?:last|past)\s+(\d+)\s+months?\b/ig, function (m, n) { return 'last ' + (n * 30) + ' days'; })
+      .replace(/\bpast\s+(\d+)\s+days?\b/ig, 'last $1 days').replace(/\bthis\s+(morning|afternoon|evening)\b/ig, 'today')
+      .replace(/\b(?:last|past)\s+(?:24\s*h(?:ours?)?|day)\b/ig, 'yesterday').replace(/\bthis\s+quarter\b/ig, 'last 90 days').replace(/\bpast\s+week\b/ig, 'last 7 days');
+  }
+  function periodOf(q) { var r = parseDateRange(q); return r ? r.label : null; }
+  function allEquipTokens(q) {
+    var t = String(q || '').replace(SHAFT_STRIP, ' ').replace(PERIOD_RE, ' ').replace(/\btop\s+\d+\b/ig, ' ');
+    var found = [], seen = {};
+    function push(tok) {
+      var k = normId(tok); if (!tok || seen[k] || NOT_ID[String(tok).toLowerCase()] || STOP[String(tok).toLowerCase()]) return;
+      if (!findEquipMatches(tok).length) return; seen[k] = 1; found.push(tok);
+    }
+    var re1 = /\b(?:loco|caboose|hopper|winch|winder|unit|equipment|asset|machine|eq\.?|equip)\b\s*[#:]?\s*([A-Za-z0-9][A-Za-z0-9\-_\/]{1,})\b/ig, m;
+    while ((m = re1.exec(t))) push(m[1]);
+    var re2 = /\b(\d{1,3}[A-Za-z]{1,8}\d{2,8}|\d{2,3}[A-Za-z]{1,6}\d{2,8}|[A-Za-z]{2,8}\d{3,10}|\d{3,10})\b/g;
+    while ((m = re2.exec(t))) push(m[1]);
+    return found;
+  }
+
+  /* ----- small talk ----- */
+  function smallTalk(q) {
+    var t = q.toLowerCase().replace(/[!.?,]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^(hi|hello|hey|howzit|yo|sawubona|dumela|molo|good (morning|afternoon|evening))( there| rbe| ask rbe)?$/.test(t))
+      return { html: greeting() + '! What would you like to look at?' + chipsHtml(['Fleet snapshot', 'Highest downtime this week', 'Open breakdowns', 'Overdue PM']) };
+    if (/^(thanks|thank you|thanks a lot|thx|ta|cheers|great|perfect|nice|awesome|brilliant|good job|well done)( rbe| so much| a lot| mate)?$/.test(t))
+      return { html: 'You’re welcome! Ask a follow-up any time.' };
+    if (/^(bye|goodbye|see you|cheers bye|that'?s all|that is all|done)$/.test(t)) return { html: 'Okay — I’ll keep this chat saved if “Remember chats” is on. Press Esc to close the panel.' };
+    if (/^(no|nope|nah|no thanks|not now)$/.test(t)) return { html: 'No problem. Ask me anything when you’re ready.' };
+    if (/^(who are you|what are you|what can you do|help|what can i ask|menu|commands|\?)$/.test(t))
+      return { html: '<strong>Here’s what I can do</strong><ul><li><strong>Live data:</strong> status, downtime, faults, MTBF/MTTR, safety, overdue PM, replacements, reporters, shaft rankings</li><li><strong>Platform help:</strong> where things are and how to use them</li><li><strong>Conversation:</strong> follow-ups (“and last month?”, “the second one”, “why?”), several questions at once, comparisons</li></ul>' + chipsHtml(['Compare the top two', 'Highest downtime and overdue PM on 14 shaft', 'Where is Reliability Improvement?', 'Worst performing shaft']) };
+    if (/^(yes|yeah|yep|yup|ok|okay|sure|go ahead|do it|please do|yes please)$/.test(t)) {
+      if (lastCtx.sugs && lastCtx.sugs.length) { var r = answer(lastCtx.sugs[0], true); r.html = '<div class="rbe-follow">↳ Going with <em>' + esc(lastCtx.sugs[0]) + '</em></div>' + r.html; return r; }
+      return { html: 'Sure — what would you like to look at?' + chipsHtml(['Fleet snapshot', 'Highest downtime', 'Overdue PM']) };
+    }
+    return null;
+  }
+
+  /* ----- meta follow-ups: why / more / export / open / summarise ----- */
+  var EXPLAIN = {
+    downtime: 'Ranked from the downtime hours recorded on status events within the scope and period shown, highest first. Events with no recorded hours add nothing.',
+    worst: 'Equipment is ranked on a combined risk score: failures × 12, plus downtime (capped), plus the availability gap, plus the reliability-health gap, plus 25 if it is currently down.',
+    reliable: 'Uses the same combined risk score as “worst performing”, ranked from the lowest score up.',
+    faults: 'Failure events in scope are grouped by the fault wording in their reason / notes / action text and ranked by how often each appears.',
+    maintenance: 'Each plan’s last-done date plus its interval gives the next due date, compared with today.',
+    safety: 'A guide based on current status, recent failures and reliability health — not a sign-off. Always follow your site’s statutory checks.',
+    equipment: 'The profile combines the equipment register, latest status, period availability, failures and downtime, plus MTBF/MTTR from the reliability engine.',
+    count: 'Counts tally the matching status events inside the interpreted period and shaft/type scope.',
+    shaft: 'Shafts are compared on their availability and failure load across the equipment in scope.',
+    list: 'Equipment in scope filtered by the status, shaft and type you asked for.',
+    reporter: 'Names come from the reported-by / operator field on the matching events.',
+    compare: 'Side-by-side of live status, period availability, failures, downtime, MTBF/MTTR and the same risk score used for rankings.',
+    'no-breakdowns': 'Equipment in scope with no failure events inside the period.', replacement: 'Equipment flagged for review using failure and downtime load in the period.'
+  };
+  function metaFollowUp(q) {
+    var t = q.toLowerCase().replace(/[!.?,]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^(why|why is that|how come|explain( that| this| it)?|how did you (get|work out|calculate)( that| this| it)?|how is (that|this|it) (calculated|worked out)|what'?s? (the )?(basis|method)|where does (that|this) come from)$/.test(t)) {
+      if (!lastCtx.topic || lastCtx.topic === 'platform') return { html: 'Ask me a data question first (for example <em>highest downtime this week</em>) and I’ll explain how I worked it out.' + chipsHtml(['Highest downtime this week', 'Worst performing equipment']) };
+      return { html: '<strong>How I worked that out</strong><br>' + esc(EXPLAIN[lastCtx.topic] || 'Based on the live data in your current scope.') +
+        '<div class="meta"><strong>Scope:</strong> ' + esc(filterChip()) + ' · <strong>Period:</strong> ' + esc(lastCtx.rangeLabel || periodLabel()) + (lastCtx.interp ? '<br>' + esc(lastCtx.interp) : '') + (lastCtx.baseQuery ? '<br><strong>Question used:</strong> “' + esc(lastCtx.baseQuery) + '”' : '') + '</div>' };
+    }
+    if (/^(more|show more|see more|more results|show all|expand|next|top \d+|show top \d+|top \d+ please|give me more)$/.test(t)) {
+      if (!RANK_TOPICS[lastCtx.topic] || !lastCtx.baseQuery) return { html: 'That was everything I found for that question. You can widen it with a period or shaft — e.g. <em>and last month?</em>' + chipsHtml(['Same for last month', 'Fleet snapshot']) };
+      var n = (t.match(/\d+/) || [20])[0], b = lastCtx.baseQuery.replace(/\btop\s+\d+\b/ig, ' ').replace(/\s+/g, ' ').trim();
+      var r = routeSingle(b + ' top ' + Math.min(20, +n), true); r.html = '<div class="rbe-follow">↳ Showing top ' + Math.min(20, +n) + '</div>' + r.html; return r;
+    }
+    if (/^(export|download|csv|export (that|this|it|the table)|download (that|this|it|the table)|save (that|this) as csv)$/.test(t)) {
+      var ok = lastBotDiv && lastBotDiv.querySelector('table') && exportTable(lastBotDiv);
+      return { html: ok ? 'Exported the table from my last answer as CSV.' : 'My last answer had no table to export. Ask for a ranking or list first.' };
+    }
+    if (/^(open|take me to|go to|show me|open up)( (it|that|this|the page|the section|the screen|the equipment))?$/.test(t)) {
+      var ctx = lastCtx, topic = ctx.topic, list = topic === 'platform' && ctx.section ? [[ctx.section]] : (TOPIC_OPEN[topic] || []);
+      if (!list.length) return { html: 'There’s nothing specific to open yet — ask about equipment, downtime or maintenance first.' };
+      var first = list[0];
+      if (first[0] === 'equip' && ctx.equipId) { setTimeout(function () { openEquipment(ctx.equipId); }, 250); return { html: 'Opening <strong>' + esc(ctx.equipId) + '</strong> in Search History…' }; }
+      var sec = first[0] === 'equip' ? (list[1] || [])[0] : first[0];
+      if (sec && SECTIONS[sec]) { setTimeout(function () { openSection(sec); }, 250); return { html: 'Opening <strong>' + esc(SECTIONS[sec]) + '</strong>…' }; }
+    }
+    if (/^(summar(y|ise|ize)( that| this| it)?|tl;?dr|in short|shorter|short version|sum it up)$/.test(t)) {
+      if (!lastCtx.lastReplyText) return { html: 'Nothing to summarise yet — ask me something first.' };
+      var txt = lastCtx.lastReplyText.replace(/^Interpreted as:[^·]*(·[^A-Z]*)*/i, '').trim(), sent = (txt.match(/[^.!?]+[.!?]*/g) || [txt]).slice(0, 2).join(' ').trim();
+      return { html: '<strong>In short:</strong> ' + esc((sent || txt).slice(0, 280)) + (lastCtx.items && lastCtx.items.length ? '<div class="meta">Equipment mentioned: ' + esc(lastCtx.items.slice(0, 5).join(', ')) + '</div>' : '') };
+    }
+    return null;
+  }
+
+  /* ----- follow-up resolution ----- */
+  var ORD = { first: 0, '1st': 0, top: 0, second: 1, '2nd': 1, third: 2, '3rd': 2, fourth: 3, '4th': 3, fifth: 4, '5th': 4 };
+  function resolveOrdinal(q) {
+    var items = lastCtx.items || []; if (!items.length) return null;
+    var re = /\b(?:the\s+)?(first|1st|top|second|2nd|third|3rd|fourth|4th|fifth|5th|last|bottom|(?:number|no\.?|#)\s*(\d{1,2}))(?:\s+(one|result|item|loco|locomotive|unit|equipment|asset|machine))?\b/i;
+    var m = q.match(re); if (!m) return null;
+    var w = m[1].toLowerCase(), after = q.slice(m.index + m[0].length), before = q.slice(0, m.index);
+    if (/^\s*\d/.test(after) || /^\s*(week|month|year|\d|day|hour|shift|time)/i.test(after)) return null;
+    var explicit = /^the\s/i.test(m[0]) || m[3] || m[2] || /^(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)$/.test(w);
+    if (!explicit) return null;
+    if (/\bcompare\b/i.test(q) && /\b(first|top)\b/i.test(w) && /\b(two|2|three|3)\b/i.test(after)) return null;
+    var idx = m[2] ? (+m[2] - 1) : (w === 'last' || w === 'bottom') ? items.length - 1 : ORD[w];
+    if (idx == null || idx < 0 || idx >= items.length) return null;
+    var id = items[idx], rest = (before + ' ' + after).replace(/\s+/g, ' ').trim(), hasIntent = Object.keys(intentSet(rest)).length || /\b(fault|failure|breakdown|mtbf|mttr|downtime|safe|status|maint)/i.test(rest);
+    var query = hasIntent ? rest + ' ' + id : 'Status of ' + id;
+    return { query: query, note: '“' + m[0].trim() + '” = ' + id };
+  }
+  function resolveFollow(raw) {
+    var q = raw.trim(), out = { query: q, note: '' };
+    var o = resolveOrdinal(q); if (o) { out.query = o.query; out.note = o.note; return out; }
+    var base = lastCtx.baseQuery, t = q.toLowerCase();
+    var words = t.split(/\s+/).filter(Boolean).length, lead = /^(and|also|what about|how about|then|now|same|but|what if)\b/.test(t);
+    var core = t.replace(/[?!.,]/g, ' ').replace(FILLER, ' ').replace(/\s+/g, ' ').trim();
+    var mods = { period: periodOf(q), shaft: extractShaft(q), type: extractType(q) };
+    var stripped = core.replace(PERIOD_RE, ' ').replace(/\b(?:\d{1,2}c?\s*shaft|(?:north|south|ef)\s*shaft)\b/g, ' ').replace(TYPE_STRIP, ' ').replace(/\s+/g, ' ').trim();
+    var eqTok = allEquipTokens(q), solelyId = eqTok.length === 1 && core.replace(new RegExp(escRe(eqTok[0]), 'i'), '').trim() === '';
+    if (base) {
+      if (solelyId && extractEquipToken(base)) {
+        out.query = base.replace(new RegExp('\\b' + escRe(extractEquipToken(base)) + '\\b', 'i'), eqTok[0]); out.note = 'same question for ' + eqTok[0]; return out;
+      }
+      var modOnly = (mods.period || mods.shaft || mods.type) && (stripped === '' || /^(shaft|locos?|locomotives?)$/.test(stripped));
+      if (modOnly && !extractEquipToken(base)) {
+        var b = base;
+        if (mods.period) b = b.replace(PERIOD_RE, ' ');
+        if (mods.shaft) b = b.replace(SHAFT_STRIP, ' ');
+        if (mods.type) b = b.replace(TYPE_STRIP, ' ');
+        b = b.replace(/\s+/g, ' ').trim();
+        out.query = b + (mods.type ? ' ' + mods.type : '') + (mods.shaft ? ' on ' + mods.shaft : '') + (mods.period ? ' ' + mods.period : '');
+        out.note = 'same question, ' + [mods.period, mods.shaft, mods.type].filter(Boolean).join(', '); return out;
+      }
+      if (modOnly && mods.period && extractEquipToken(base)) { out.query = base.replace(PERIOD_RE, ' ').replace(/\s+/g, ' ').trim() + ' ' + mods.period; out.note = 'same question, ' + mods.period; return out; }
+      if (lead && words <= 6 && !mods.period && lastCtx.rangeLabel && Object.keys(intentSet(q)).length + (/\b(fault|failure|breakdown|downtime|maint)/.test(t) ? 1 : 0) > 0) {
+        out.query = q + ' ' + lastCtx.rangeLabel; out.note = 'keeping ' + lastCtx.rangeLabel; return out;
+      }
+    }
+    return out;
+  }
+
+  /* ----- compare two items ----- */
+  function detectCompare(q) {
+    var t = q.toLowerCase();
+    if (!/\b(compare|versus|vs\.?|difference between|against|which is (better|worse))\b/.test(t)) return null;
+    var ids = allEquipTokens(q);
+    if (ids.length >= 2) return ids.slice(0, 2);
+    var items = lastCtx.items || [];
+    if (items.length >= 2 && /\b(them|those|these|both|the (first|top) (two|2)|top (two|2)|first (two|2))\b/.test(t)) return items.slice(0, 2);
+    if (items.length >= 2 && /\bcompare\b/.test(t) && ids.length === 0) return items.slice(0, 2);
+    if (ids.length === 1 && lastCtx.equipId && ids[0] !== lastCtx.equipId) return [lastCtx.equipId, ids[0]];
+    return null;
+  }
+  function answerCompare(pair, range) {
+    var ra = resolveEquip(pair[0]), rb = resolveEquip(pair[1]);
+    if (ra.status !== 'ok' || rb.status !== 'ok') return interp(['compare'], range) + 'I need two exact Equipment IDs to compare. ' + (ra.status === 'ambiguous' ? 'Which <strong>' + esc(pair[0]) + '</strong>? ' : '') + (rb.status === 'ambiguous' ? 'Which <strong>' + esc(pair[1]) + '</strong>?' : '') + chipsHtml((ra.options || []).concat(rb.options || []).slice(0, 6).map(function (e) { return { label: e.id, ask: 'Status of ' + e.id }; }));
+    var A = ra.equip, B = rb.equip, sa = riskScore(A), sb = riskScore(B);
+    function f(v, d) { return v == null || isNaN(v) ? '—' : Number(v).toFixed(d); }
+    var rows = [
+      ['Shaft', esc(A.shaft || '—'), esc(B.shaft || '—')], ['Type', esc(inferType(A)), esc(inferType(B))], ['Status', esc(sa.status), esc(sb.status)],
+      ['Availability', sa.avail != null ? f(sa.avail, 1) + '%' : '—', sb.avail != null ? f(sb.avail, 1) + '%' : '—'],
+      ['Failures', sa.fails, sb.fails], ['Downtime (h)', f(sa.downtime, 1), f(sb.downtime, 1)],
+      ['MTBF', esc(sa.mtbfLabel || '—'), esc(sb.mtbfLabel || '—')], ['MTTR', esc(sa.mttrLabel || '—'), esc(sb.mttrLabel || '—')],
+      ['Risk score', f(sa.score, 0), f(sb.score, 0)]
+    ];
+    var worse = sa.score === sb.score ? null : (sa.score > sb.score ? A : B), better = worse === A ? B : A;
+    lastCtx.topic = 'compare'; lastCtx.equipId = worse ? worse.id : A.id; lastCtx.shaft = (worse || A).shaft || lastCtx.shaft; lastCtx.type = null;
+    return interp(['compare ' + A.id + ' vs ' + B.id], range) + table(['Metric', A.id, B.id], rows, 12) +
+      (worse ? '<div class="meta"><strong>' + esc(worse.id) + '</strong> carries more risk (score ' + f(riskScore(worse).score, 0) + ' vs ' + f(riskScore(better).score, 0) + '). Higher score = more failures, downtime and availability loss.</div>' : '<div class="meta">Both score the same on the risk model.</div>');
+  }
+
+  /* ----- not sure fallback ----- */
+  function notSure(raw) {
+    return '<span data-unsure="1"></span>I’m not sure what you meant by <strong>“' + esc(raw.slice(0, 80)) + '”</strong>. Try an equipment ID, a shaft, a time period or a topic — for example:' +
+      chipsHtml(['Highest downtime this week', 'Worst performing equipment', 'Overdue PM', 'Where is Reliability Center?']) +
+      '<div class="meta">Follow-ups work too — “and last month?”, “the second one”, “why?”. You can also ask two things at once.</div>';
+  }
+
+  /* ----- core routing (platform → compare → data) ----- */
+  function route(q) {
+    var plat = answerPlatform(q);
+    if (plat) { lastCtx.topic = 'platform'; lastCtx.section = guessSection(q); return plat; }
+    lastCtx.section = null;
     if (!api()) return 'Live data API is not linked yet. Sign in, wait for the app to load, then open Ask RBE again. You can still ask platform questions (e.g. “where is the calendar?”).';
     if (!dataReady()) {
       startWelcomePoll();
@@ -12050,38 +12609,114 @@ window.RBE = {
         '<div class="meta">Tip: open Dashboard once so KPIs populate. Platform questions (features, navigation) still work without data.</div>';
     }
     try {
+      var pair = detectCompare(q); if (pair) return answerCompare(pair, parseDateRange(q));
+      if (/\bcompare\b/i.test(q)) return 'Tell me which two to compare — for example <em>compare 511 and 512</em> — or ask for a ranking first and then say <em>compare the top two</em>.' + chipsHtml(['Highest downtime', 'Worst performing equipment']);
       return searchEverything(q);
     } catch (err) {
       console.error(err);
       return 'Could not answer that. Try an Equipment ID, shaft name, fault keyword, or a platform question such as “what is Reliability Center?”.';
     }
   }
+  function routeSingle(q, quiet) {
+    var eff = resolveFollow(q), html = route(eff.query), isPlat = lastCtx.topic === 'platform';
+    if (!isPlat && !/data-unsure/.test(html)) {
+      lastCtx.baseQuery = eff.query; lastCtx.rangeLabel = periodOf(eff.query) || null;
+      var im = html.match(/<div class="meta"><strong>Interpreted as:<\/strong>([^<]*)<\/div>/); lastCtx.interp = im ? 'Interpreted as:' + im[1] : '';
+    }
+    var items = extractItems(html);
+    if (items.length) lastCtx.items = items; else if ((lastCtx.topic === 'equipment' || lastCtx.topic === 'safety') && lastCtx.equipId) lastCtx.items = [lastCtx.equipId];
+    lastCtx.lastReplyText = plain(html).slice(0, 1200);
+    if (eff.note && !quiet) html = '<div class="rbe-follow">↳ Following up — ' + esc(eff.note) + '</div>' + html;
+    else if (eff.note && quiet) html = '<div class="rbe-follow">↳ ' + esc(eff.note) + '</div>' + html;
+    return { html: html, unsure: /data-unsure/.test(html), effective: eff.query };
+  }
 
+  /* ----- multi-intent ----- */
+  function splitIntents(q) {
+    var parts = q.split(/\s*(?:\?|;|\bthen\b|\balso\b|\bplus\b|\bas well as\b|\band also\b)\s*/i).map(function (p) { return p.trim(); }).filter(function (p) { return p.length > 2; });
+    var out = [];
+    parts.forEach(function (p) {
+      var seg = p.split(/\s+and\s+/i);
+      if (seg.length === 1) { out.push(p); return; }
+      var cur = seg[0];
+      for (var i = 1; i < seg.length; i++) {
+        var a = intentSet(cur), b = intentSet(seg[i]);
+        if (Object.keys(a).length && Object.keys(b).length && !sameSet(a, b)) { out.push(cur); cur = seg[i]; } else cur += ' and ' + seg[i];
+      }
+      out.push(cur);
+    });
+    /* several equipment IDs in one clause → one question per ID (compare handled elsewhere) */
+    var expanded = [];
+    out.forEach(function (c) {
+      var ids = allEquipTokens(c);
+      if (ids.length >= 2 && !/\b(compare|versus|vs\.?|difference between|against)\b/i.test(c)) {
+        var s = c; ids.forEach(function (id) { s = s.replace(new RegExp('\\b' + escRe(id) + '\\b', 'i'), ' '); });
+        s = s.replace(/\b(and|&)\b/ig, ' ').replace(/[,]+/g, ' ').replace(/\s+/g, ' ').trim() || 'status of';
+        ids.slice(0, 4).forEach(function (id) { expanded.push(s + ' ' + id); });
+      } else expanded.push(c);
+    });
+    return expanded;
+  }
+  function answer(raw, noSmall) {
+    var q = normalisePeriods(String(raw || '').trim());
+    if (!noSmall) { var st = smallTalk(q); if (st) return st; var mt = metaFollowUp(q); if (mt) return mt; }
+    var parts = splitIntents(q);
+    if (parts.length <= 1) return routeSingle(parts[0] || q);
+    var shared = { shaft: extractShaft(q), period: periodOf(q), type: extractType(q) }, capped = parts.length > 4; parts = parts.slice(0, 4);
+    parts = parts.map(function (c) {
+      var eq = allEquipTokens(c).length > 0, s = c;
+      if (!eq && shared.shaft && !extractShaft(c)) s += ' on ' + shared.shaft;
+      if (shared.period && !periodOf(c)) s += ' ' + shared.period;
+      if (!eq && shared.type && !extractType(c)) s += ' ' + shared.type;
+      return s;
+    });
+    var itemsAll = [], html = '', unsure = false, last = null;
+    parts.forEach(function (c, i) {
+      var r = routeSingle(c, true); last = r; if (r.unsure) unsure = true;
+      (lastCtx.items || []).forEach(function (x) { if (itemsAll.indexOf(x) < 0) itemsAll.push(x); });
+      html += '<div class="rbe-part"><div class="rbe-part-h"><span>' + (i + 1) + '</span> ' + esc(c.replace(/\s+/g, ' ')) + '</div>' + r.html + '</div>';
+    });
+    lastCtx.items = itemsAll.slice(0, 20);
+    if (capped) html += '<div class="meta">I answered the first 4 questions — ask the rest separately.</div>';
+    return { html: html, unsure: unsure, effective: last && last.effective, multi: true };
+  }
+
+  /* ----- send / regenerate ----- */
+  function audit(q) { try { var r = api(); if (r && r.logAudit) r.logAudit('chat_query', q.slice(0, 200), extractEquipToken(q) || lastCtx.equipId || ''); } catch (e) {} }
   function send() {
     var q = (input.value || '').trim();
-    if (!q) return;
-    input.value = '';
-    lastUserQuery = q;
-    addMsg(esc(q), 'user');
-    pushHistory('user', q);
-    if (sendBtn) sendBtn.disabled = true;
-    showTyping();
+    if (!q || busy) return;
+    skipReveal(); input.value = ''; qPos = -1; lastUserQuery = q;
+    addUser(q); setBusy(true); showTyping();
+    var before = copyCtx(lastCtx);
     setTimeout(function () {
-      removeTyping();
-      var reply;
-      try { reply = route(q); }
-      catch (err) {
-        console.error(err);
-        reply = 'Something went wrong. Wait for data to load, then try again.';
+      var out;
+      try { out = answer(q); } catch (err) { console.error(err); out = { html: 'Something went wrong. Wait for data to load, then try again.' }; }
+      function deliver(html, ai) { removeTyping(); addBotReply(html, q, { ai: ai, before: before }); setBusy(false); input.focus(); audit(q); }
+      if (out.unsure && aiReady()) {
+        callAI(q, out.html).then(function (t) { deliver(t ? aiWrap(t) : out.html + '<div class="meta">AI assist was unavailable — showing the built-in answer.</div>', !!t); });
+      } else deliver(out.html, false);
+    }, 110 + Math.floor(Math.random() * 120));
+  }
+  function regenerate(div) {
+    if (busy || !div || !div._rec) return;
+    var rec = div._rec, q = rec.q; if (!q) return;
+    skipReveal(); setBusy(true);
+    if (rec.before) lastCtx = Object.assign(newCtx(), copyCtx(rec.before));
+    div.innerHTML = '<div class="rbe-typing" role="status" aria-label="Regenerating"><span></span><span></span><span></span></div>';
+    announce('Regenerating answer');
+    setTimeout(function () {
+      var out; try { out = answer(q); } catch (e) { out = { html: 'Something went wrong. Try again.' }; }
+      function put(html, ai) {
+        rec.html = html; rec.ai = ai; rec.ts = Date.now(); rec.ctx = { topic: lastCtx.topic, equipId: lastCtx.equipId, shaft: lastCtx.shaft, section: lastCtx.section };
+        div.innerHTML = html; div.title = new Date(rec.ts).toLocaleString(); linkifyIds(div); persist();
+        function finish() { attachActions(div); attachSuggestions(div); scrollDown(); announce('Answer regenerated. ' + plain(html).slice(0, 200)); }
+        if (revealOn()) reveal(div, finish); else finish();
+        setBusy(false); input.focus();
       }
-      addBotReply(reply, q);
-      if (sendBtn) sendBtn.disabled = false;
-      input.focus();
-      try {
-        var r = api();
-        if (r && r.logAudit) r.logAudit('chat_query', q.slice(0, 200), extractEquipToken(q) || lastCtx.equipId || '');
-      } catch (e) {}
-    }, 140);
+      if ((rec.ai || out.unsure) && aiReady()) callAI(q, out.html).then(function (t) { put(t ? aiWrap(t) : out.html, !!t); });
+      else put(out.html, false);
+    }, 160);
   }
 
   window.openAskRBE = openChat;
