@@ -949,6 +949,73 @@
     .rbe-ai-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .rbe-ai-note { font-size: 0.7rem; color: var(--text-3); line-height: 1.4; }
     .rbe-ai-note code { font-size: 0.68rem; background: var(--surface-2); padding: 0 0.25rem; border-radius: 4px; }
+    /* ===== Weekly maintenance calendar dashboard ===== */
+    .mw-toolbar{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:.7rem 0 .4rem}
+    .mw-nav{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+    .mw-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:.45rem .8rem;font-weight:600;font-size:.82rem;cursor:pointer;font-family:inherit}
+    .mw-btn:hover{border-color:var(--primary-600);color:var(--primary-600)}
+    .mw-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+    #mw-label{font-size:.95rem;color:var(--text);display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+    #mw-label span{font-size:.75rem;color:var(--text-3);background:var(--surface-2);padding:.1rem .5rem;border-radius:99px}
+    #mw-label em{font-style:normal;font-size:.72rem;font-weight:700;color:#fff;background:var(--primary-light,#0ea5e9);padding:.1rem .55rem;border-radius:99px}
+    .mw-seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+    .mw-seg .mw-btn{border:0;border-radius:0}
+    .mw-kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:.6rem!important;margin:.5rem 0 .9rem!important}
+    .mw-k{padding:.7rem .8rem!important;text-align:center}
+    .mw-k h2{font-size:1.45rem!important}
+    .mw-k.sm h2{font-size:.95rem!important;line-height:1.3}
+    .mw-k.g h2{color:var(--success)}.mw-k.r h2{color:var(--danger)}.mw-k.o h2{color:var(--warning)}
+    .mw-board{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:.55rem;overflow-x:auto;padding-bottom:.4rem}
+    .mw-day{background:var(--surface-2);border:1px solid var(--border-light);border-radius:12px;padding:.5rem;display:flex;flex-direction:column;gap:.45rem;min-height:170px}
+    .mw-day.today{border-color:var(--primary-light,#0ea5e9);box-shadow:0 0 0 2px rgba(14,165,233,.25)}
+    .mw-day-h{display:flex;align-items:baseline;gap:.35rem;border-bottom:1px solid var(--border-light);padding-bottom:.35rem}
+    .mw-day-h span{font-weight:800;font-size:.78rem;text-transform:uppercase;color:var(--text-2)}
+    .mw-day-h b{font-size:1.25rem;color:var(--primary)}
+    .mw-day-h small{color:var(--text-3);font-size:.72rem}
+    .mw-day-h em{margin-left:auto;font-style:normal;background:var(--primary-soft);color:var(--primary);font-weight:800;font-size:.7rem;border-radius:99px;padding:.05rem .5rem}
+    .mw-empty{font-size:.76rem;color:var(--text-3);text-align:center;padding:1rem .2rem}
+    .mw-card{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--surface);border:1px solid var(--border-light);border-left:4px solid #0369a1;border-radius:9px;padding:.45rem .55rem;font-size:.78rem;line-height:1.3;position:relative}
+    .mw-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+    .mw-card:focus-visible,.mw-ev:focus-visible,.mw-pill:focus-visible{outline:2px solid var(--primary-light,#0ea5e9);outline-offset:1px}
+    .mw-time{font-weight:800;color:var(--primary);font-size:.78rem}
+    .mw-eq{font-weight:700;color:var(--text)}.mw-eq small{color:var(--text-3);font-weight:500}
+    .mw-task{color:var(--text-2);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    .mw-meta{color:var(--text-3);font-size:.7rem;margin-top:.15rem}
+    .mw-chip{display:inline-block;font-size:.66rem;font-weight:800;padding:.08rem .5rem;border-radius:99px;background:rgba(3,105,161,.12);color:#0369a1;margin-top:.25rem}
+    .st-completed{border-left-color:#16a34a!important}.st-completed .mw-chip,.mw-chip.st-completed{background:rgba(22,163,74,.14);color:#15803d}
+    .st-overdue{border-left-color:#dc2626!important}.st-overdue .mw-chip,.mw-chip.st-overdue{background:rgba(220,38,38,.14);color:#b91c1c}
+    .st-duenow,.st-inprogress{border-left-color:#ea580c!important}.st-duenow .mw-chip,.mw-chip.st-duenow,.mw-chip.st-inprogress{background:rgba(234,88,12,.15);color:#c2410c}
+    .st-deferred,.st-cancelled{border-left-color:#94a3b8!important;opacity:.8}.st-deferred .mw-chip,.st-cancelled .mw-chip,.mw-chip.st-deferred,.mw-chip.st-cancelled{background:rgba(100,116,139,.15);color:#475569}
+    .st-cancelled .mw-task{text-decoration:line-through}
+    .mw-none{display:flex;gap:.9rem;align-items:center;padding:1.4rem;background:var(--surface-2);border:1px dashed var(--border);border-radius:12px;color:var(--text-2);font-size:.9rem}
+    .mw-none i{font-size:1.8rem;color:var(--primary-light,#0ea5e9)}
+    .mw-gridwrap{overflow:auto;border:1px solid var(--border-light);border-radius:12px;max-height:72vh;background:var(--surface)}
+    .mw-grid{display:grid;grid-template-columns:56px repeat(7,minmax(130px,1fr));min-width:980px}
+    .mw-corner,.mw-gh{position:sticky;top:0;z-index:4;background:#0f172a;color:#fff;padding:.5rem .4rem;font-size:.78rem;text-align:center}
+    .mw-gh.today{background:var(--primary)}
+    .mw-gh span{font-weight:800;text-transform:uppercase}
+    .mw-adl{font-size:.62rem;color:var(--text-3);padding:.3rem;text-align:right;background:var(--surface-2);border-bottom:1px solid var(--border-light)}
+    .mw-ad{background:var(--surface-2);border-bottom:1px solid var(--border-light);border-left:1px solid var(--border-light);padding:.2rem;display:flex;flex-direction:column;gap:.15rem;min-height:26px}
+    .mw-pill{all:unset;cursor:pointer;box-sizing:border-box;font-size:.68rem;padding:.12rem .4rem;border-radius:6px;background:rgba(3,105,161,.14);color:#0c4a6e;border-left:3px solid #0369a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mw-labels{background:var(--surface-2)}
+    .mw-hr{font-size:.66rem;color:var(--text-3);text-align:right;padding:.1rem .35rem 0 0;box-sizing:border-box;border-top:1px solid var(--border-light)}
+    .mw-gc{position:relative;border-left:1px solid var(--border-light);background-image:linear-gradient(var(--border-light) 1px,transparent 1px)}
+    .mw-gc.today{background-color:rgba(14,165,233,.05)}
+    .mw-ev{all:unset;box-sizing:border-box;position:absolute;cursor:pointer;overflow:hidden;background:rgba(3,105,161,.14);border-left:4px solid #0369a1;border-radius:6px;padding:.2rem .35rem;font-size:.68rem;line-height:1.25;color:var(--text)}
+    .mw-ev b{color:var(--primary)}.mw-ev small{display:block;color:var(--text-2)}
+    .mw-ev.st-completed{background:rgba(22,163,74,.15)}.mw-ev.st-overdue{background:rgba(220,38,38,.14)}.mw-ev.st-duenow{background:rgba(234,88,12,.17)}
+    .mw-now{position:absolute;left:0;right:0;height:2px;background:#dc2626;z-index:3}
+    .mw-now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#dc2626}
+    .mw-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin-bottom:.7rem}
+    .mw-d{background:var(--surface-2);border:1px solid var(--border-light);border-radius:9px;padding:.4rem .6rem}
+    .mw-d span,.mw-scope span{display:block;font-size:.64rem;font-weight:700;text-transform:uppercase;color:var(--text-3);letter-spacing:.03em}
+    .mw-d b{font-size:.86rem}
+    .mw-scope{background:var(--primary-soft);border-radius:9px;padding:.5rem .7rem;font-size:.84rem;margin-bottom:.7rem;line-height:1.45}
+    .mw-hint{font-size:.76rem;color:var(--primary-600);margin-top:.3rem;min-height:1em}
+    .mw-form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
+    #cleanup-preview{display:none;margin-top:.8rem;padding:.7rem .9rem;background:var(--surface);border:1px solid var(--border-light);border-radius:8px;font-size:.82rem}
+    #cleanup-preview table{width:100%;font-size:.78rem}
+    @media(max-width:900px){.mw-board{grid-template-columns:repeat(7,minmax(165px,1fr))}}
     /* ── Reliability Improvement layout ── */
     #reliability-improvement .ri-wrap{max-width:1600px;margin:0 auto;padding:0 1.5rem 2rem;display:grid;gap:1.1rem;width:100%;box-sizing:border-box}
     #reliability-improvement .card{margin:0;min-width:0}
@@ -1515,19 +1582,29 @@
           <div class="header-bar">
             <h1>Maintenance Schedule</h1>
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
-              <button class="btn btn-primary" onclick="openModal('add-maint-modal')">+ Add Task</button>
+              <button class="btn btn-primary" onclick="openModal('add-maint-modal');setTimeout(function(){var e=document.getElementById('m-repeat');if(e)e.dispatchEvent(new Event('change'));},0)">+ Add Task</button>
               <button class="btn btn-primary" onclick="exportMaintExcel()"><i class="fas fa-file-excel"></i> Excel</button>
               <button class="btn btn-primary" onclick="exportMaintPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
             </div>
           </div>
           <div class="card" id="weekly-planned-maintenance" style="margin-bottom:1rem;">
-            <div class="ri-head"><div><h2><i class="fas fa-calendar-week"></i> Weekly planned service maintenance</h2>
-              <p style="color:var(--text-3);font-size:.84rem;margin-top:.2rem;">Scheduled work for the selected shaft and current week. Records show the equipment, planned service, work scope and assigned details where captured.</p></div>
-              <div class="ri-actions"><button class="btn btn-primary" type="button" onclick="exportWeeklyMaintenancePDF()"><i class="fas fa-file-pdf"></i> Weekly plan PDF</button>
-              <button class="btn btn-primary" type="button" onclick="exportWeeklyMaintenanceExcel()"><i class="fas fa-file-excel"></i> Weekly plan Excel</button></div></div>
-            <div id="weekly-maintenance-summary" class="kpi-grid" style="margin:.5rem 0;"></div>
-            <div class="ri-tbl"><table style="min-width:900px;"><thead><tr><th>Planned date</th><th>Equipment</th><th>Shaft</th><th>Service / work scope</th><th>Interval</th><th>Last completed</th><th>Responsible person</th><th>Work status</th></tr></thead><tbody id="weekly-maintenance-tbody"></tbody></table></div>
-            <p id="weekly-maintenance-note" style="font-size:.78rem;color:var(--text-3);margin-top:.55rem;">Only scheduled records with a valid due date in the current Monday–Sunday week are listed. Missing details are shown as “Not recorded”.</p>
+            <div class="ri-head"><div><h2><i class="fas fa-calendar-week"></i> Weekly maintenance calendar</h2>
+              <p style="color:var(--text-3);font-size:.84rem;margin-top:.2rem;">Planned services by day and time for the selected shaft. <strong>Fixed weekly services</strong> repeat on the same day and time every week. Click a service to mark it done, edit it or open the equipment.</p></div>
+              <div class="ri-actions"><button class="btn btn-primary" type="button" onclick="openModal('add-maint-modal')"><i class="fas fa-plus"></i> Add task</button>
+              <button class="btn btn-primary" type="button" onclick="exportWeeklyMaintenancePDF()"><i class="fas fa-file-pdf"></i> Week PDF</button>
+              <button class="btn btn-primary" type="button" onclick="exportWeeklyMaintenanceExcel()"><i class="fas fa-file-excel"></i> Week Excel</button></div></div>
+            <div class="mw-toolbar">
+              <div class="mw-nav"><button type="button" class="mw-btn" onclick="maintWeekNav(-1)" aria-label="Previous week"><i class="fas fa-chevron-left"></i></button>
+                <button type="button" class="mw-btn" onclick="maintWeekToday()">This week</button>
+                <button type="button" class="mw-btn" onclick="maintWeekNav(1)" aria-label="Next week"><i class="fas fa-chevron-right"></i></button>
+                <div id="mw-label" aria-live="polite"></div></div>
+              <div class="mw-seg" role="group" aria-label="Calendar view"><button type="button" class="mw-btn" data-mwview="board" onclick="maintWeekView('board')"><i class="fas fa-table-columns"></i> Week board</button>
+                <button type="button" class="mw-btn" data-mwview="grid" onclick="maintWeekView('grid')"><i class="fas fa-clock"></i> Time grid</button>
+                <button type="button" class="mw-btn" data-mwview="list" onclick="maintWeekView('list')"><i class="fas fa-list"></i> List</button></div>
+            </div>
+            <div id="weekly-maintenance-summary" class="kpi-grid mw-kpis"></div>
+            <div id="weekly-maintenance-view"></div>
+            <p id="weekly-maintenance-note" style="font-size:.78rem;color:var(--text-3);margin-top:.55rem;">Monday–Sunday weeks. Services without a start time appear as “Time not set”. Completed, due-now and overdue states are worked out from the planned date, time and duration.</p>
           </div>
           <div id="maint-summary-bar" class="summary-alert-bar hidden"></div>
           <div class="quick-find-bar">
@@ -1537,8 +1614,8 @@
             <button type="button" class="btn" style="padding:0.4rem 0.85rem;background:var(--surface);border:1px solid var(--border);" onclick="clearQuickFind('maint-table','qf-maint')">Clear</button>
           </div>
           <div style="overflow-x:auto;">
-            <table id="maint-table" style="min-width:980px;">
-              <thead><tr><th>Equipment</th><th>Shaft</th><th>Service / work scope</th><th>Interval</th><th>Last Done</th><th>Due</th><th>Days Left</th><th>Source</th><th>Actions</th></tr></thead>
+            <table id="maint-table" style="min-width:1100px;">
+              <thead><tr><th>Equipment</th><th>Shaft</th><th>Service / work scope</th><th>Repeat / interval</th><th>Last Done</th><th>Next due</th><th>Time</th><th>Days Left</th><th>Source</th><th>Actions</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -1649,9 +1726,14 @@
             </div>
             <div id="cleanup-duplicates-panel" data-roles="admin" style="margin-top:1.25rem;padding:1.1rem 1.25rem;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.25);border-radius:var(--radius-md);">
               <h3 style="margin:0 0 0.4rem;color:var(--danger);font-size:1rem;"><i class="fas fa-broom"></i> Clean up duplicate status records</h3>
-              <p style="margin:0 0 0.85rem;font-size:0.88rem;color:var(--text-2);">Database cleanup</p>
-              <button type="button" class="btn btn-danger" id="btn-cleanup-duplicates" onclick="cleanupDuplicateStatusUpdates()"><i class="fas fa-trash-alt"></i> Remove duplicates from database</button>
+              <p style="margin:0 0 0.85rem;font-size:0.88rem;color:var(--text-2);">Scan first to see what would be removed, then delete. One record is always kept per duplicated event (the most complete one).</p>
+              <div class="form-group" style="max-width:520px;margin-bottom:.8rem;"><label for="cleanup-mode">Match level</label>
+                <select id="cleanup-mode"><option value="event" selected>Same equipment, shaft, date, time, status and reason (recommended)</option><option value="exact">Exact copies only (also same downtime hours)</option><option value="day">Same equipment, date, status and reason — ignore time (aggressive)</option></select></div>
+              <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="btn-scan-duplicates" onclick="scanDuplicateStatusUpdates()"><i class="fas fa-search"></i> Scan only (no deleting)</button>
+                <button type="button" class="btn btn-danger" id="btn-cleanup-duplicates" onclick="cleanupDuplicateStatusUpdates()"><i class="fas fa-trash-alt"></i> Remove duplicates from database</button></div>
               <div id="cleanup-status" style="display:none;margin-top:0.85rem;padding:0.75rem 1rem;border-radius:8px;font-weight:500;"></div>
+              <div id="cleanup-preview"></div>
             </div>
           </div>
         </section>
@@ -2043,15 +2125,21 @@
       </div>
       <form id="edit-maint-form">
         <input type="hidden" id="edit-index">
-        <div class="form-group"><label>Equipment ID</label><input id="edit-equipment" list="loco-list" required></div>
+        <div class="form-group"><label>Equipment ID</label><input id="edit-equipment" list="loco-list" required autocomplete="off"></div>
+        <div class="form-group" id="edit-shaft-wrap" style="display:none"><label>Shaft <span style="color:var(--danger)">*</span></label><select id="edit-shaft"></select><div class="mw-hint">This ID is not in the equipment register, so choose its shaft.</div></div>
         <div class="form-group"><label>Task</label><input id="edit-task" type="text" required></div>
-        <div class="form-group"><label>Interval</label><select id="edit-interval"><option>weekly</option><option>monthly</option><option>quarterly</option></select></div>
+        <div class="form-group"><label>Repeat</label><select id="edit-repeat"><option value="none">Interval-based / one-off</option><option value="weekly">Fixed weekly service (same day &amp; time every week)</option></select><div id="edit-weekday-hint" class="mw-hint"></div></div>
+        <div class="form-group" id="edit-interval-wrap"><label>Interval</label><select id="edit-interval"><option>weekly</option><option>monthly</option><option>quarterly</option></select></div>
         <div class="form-group"><label>Last Done</label><input id="edit-last" type="date" required></div>
-        <div class="form-group"><label>Planned service date</label><input id="edit-due" type="date"></div>
-        <div class="form-group"><label>Detailed service scope</label><textarea id="edit-service-description" rows="3" placeholder="Describe inspections, components, measurements and work to be completed"></textarea></div>
-        <div class="form-group"><label>Responsible artisan / team</label><input id="edit-responsible" type="text"></div>
+        <div class="mw-form-row">
+          <div class="form-group"><label>Planned service date <span style="color:var(--danger)">*</span></label><input id="edit-due" type="date" required></div>
+          <div class="form-group"><label>Start time <span style="color:var(--danger)">*</span></label><input id="edit-time" type="time" step="300" required></div>
+          <div class="form-group"><label>Duration</label><select id="edit-duration"><option value="0.5">30 min</option><option value="1" selected>1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours</option></select></div>
+        </div>
+        <div class="form-group"><label>Detailed service scope <span style="color:var(--danger)">*</span></label><textarea id="edit-service-description" rows="3" required placeholder="Describe the actual planned work: inspection points, components, checks, lubrication, adjustments and acceptance checks"></textarea></div>
+        <div class="form-group"><label>Responsible artisan / team</label><input id="edit-responsible" type="text" placeholder="Name, artisan number or maintenance team"></div>
         <div class="form-group"><label>Work status</label><select id="edit-work-status"><option>Scheduled</option><option>In Progress</option><option>Completed</option><option>Deferred</option><option>Cancelled</option></select></div>
-        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="submit" class="btn btn-primary">Save changes</button>
       </form>
     </div>
   </div>
@@ -2063,11 +2151,18 @@
         <button onclick="closeModal('add-maint-modal')" style="background:none;border:none;font-size:1.6rem;cursor:pointer;">×</button>
       </div>
       <form id="add-maint-form">
-        <div class="form-group"><label>Equipment ID</label><input list="loco-list" required></div>
-        <div class="form-group"><label>Task</label><input type="text" required></div>
-        <div class="form-group"><label>Interval</label><select><option>weekly</option><option>monthly</option><option>quarterly</option></select></div>
+        
+        <div class="form-group"><label>Equipment ID</label><input id="m-equipment" list="loco-list" required autocomplete="off"></div>
+        <div class="form-group" id="m-shaft-wrap" style="display:none"><label>Shaft <span style="color:var(--danger)">*</span></label><select id="m-shaft"></select><div class="mw-hint">This ID is not in the equipment register, so choose its shaft.</div></div>
+        <div class="form-group"><label>Task</label><input id="m-task" type="text" required></div>
+        <div class="form-group"><label>Repeat</label><select id="m-repeat"><option value="none">Interval-based / one-off</option><option value="weekly">Fixed weekly service (same day &amp; time every week)</option></select><div id="m-weekday-hint" class="mw-hint"></div></div>
+        <div class="form-group" id="m-interval-wrap"><label>Interval</label><select id="m-interval"><option>weekly</option><option>monthly</option><option>quarterly</option></select></div>
         <div class="form-group"><label>Last Done</label><input id="m-last" type="date" required></div>
-        <div class="form-group"><label>Planned service date</label><input id="m-due" type="date" required></div>
+        <div class="mw-form-row">
+          <div class="form-group"><label>Planned service date <span style="color:var(--danger)">*</span></label><input id="m-due" type="date" required></div>
+          <div class="form-group"><label>Start time <span style="color:var(--danger)">*</span></label><input id="m-time" type="time" step="300" required></div>
+          <div class="form-group"><label>Duration</label><select id="m-duration"><option value="0.5">30 min</option><option value="1" selected>1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours</option></select></div>
+        </div>
         <div class="form-group"><label>Detailed service scope <span style="color:var(--danger)">*</span></label><textarea id="m-service-description" rows="3" required placeholder="Describe the actual planned work: inspection points, components, checks, lubrication, adjustments and acceptance checks"></textarea></div>
         <div class="form-group"><label>Responsible artisan / team</label><input id="m-responsible" type="text" placeholder="Name, artisan number or maintenance team"></div>
         <div class="form-group"><label>Work status</label><select id="m-work-status"><option>Scheduled</option><option>In Progress</option><option>Completed</option><option>Deferred</option></select></div>
@@ -6008,94 +6103,238 @@
   }
   window.openEquipmentRowActions = openEquipmentRowActions;
 
-  function weeklyMaintenanceRows() {
-    const now = new Date();
-    const monday = new Date(now); monday.setHours(0,0,0,0);
-    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-    const sunday = new Date(monday); sunday.setDate(sunday.getDate() + 7);
-    const rows = getFilteredMaintenance().map(m => {
-      const due = resolveMaintDue(m);
-      if (!due || !/^\\d{4}-\\d{2}-\\d{2}$/.test(due)) return null;
-      const dt = new Date(due + 'T12:00:00');
-      if (isNaN(dt.getTime()) || dt < monday || dt >= sunday) return null;
+  /* ===== Maintenance v2 — time-aware tasks · fixed weekly services · weekly calendar dashboard ===== */
+  const MW = { offset: 0, view: (function () { try { return localStorage.getItem('rbe_maint_view') || 'board'; } catch (e) { return 'board'; } })() };
+  const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const p2 = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  const parseYmd = s => new Date(String(s).slice(0, 10) + 'T12:00:00');
+  const toMin = t => { const a = String(t).split(':'); return (+a[0]) * 60 + (+a[1]); };
+  function normTime(t) {
+    const m = String(t == null ? '' : t).trim().match(/^(\d{1,2}):(\d{2})/);
+    if (!m) return '';
+    const h = +m[1], mi = +m[2];
+    return (h > 23 || mi > 59) ? '' : p2(h) + ':' + m[2];
+  }
+  const isWeekly = m => !!m && m.recurrence === 'weekly';
+  const mTime = m => normTime(m && (m.dueTime || m.plannedTime || m.time));
+  const mDur = m => { const n = Number(m && m.durationHours); return n > 0 && n <= 24 ? n : 1; };
+  const mAnchor = m => String((m && (m.startDate || m.dueDate)) || '').slice(0, 10);
+  const compKey = date => 'd' + String(date).replace(/-/g, '');
+  const maintById = id => (maintenance || []).find(m => m.id === id);
+  function timeRange(t, dur) {
+    if (!t) return 'Time not set';
+    const a = t.split(':').map(Number), e = new Date(2000, 0, 1, a[0], a[1] + Math.round(dur * 60));
+    return t + '–' + p2(e.getHours()) + ':' + p2(e.getMinutes());
+  }
+  /** Next / planned due date (YYYY-MM-DD). Was previously only defined inside the chatbot, which broke the maintenance tables. */
+  function resolveMaintDue(m) {
+    if (!m) return '';
+    const due = m.dueDate || m.due || m.nextDue || m.plannedDate || '';
+    if (due && /^\d{4}-\d{2}-\d{2}/.test(String(due))) return String(due).slice(0, 10);
+    return calculateNextDue(m.lastDone || m.lastService || m.completedDate, m.interval || m.frequency || 'monthly') || '';
+  }
+  window.resolveMaintDue = resolveMaintDue;
+  function occDone(m, date) { const c = m && m.completions && m.completions[compKey(date)]; return !!(c && c.done !== false); }
+  function occStatus(m, date, now) {
+    if (occDone(m, date)) return 'Completed';
+    const ws = String(m.workStatus || m.status || '');
+    if (!isWeekly(m) && /^(completed|cancelled|deferred|in progress)$/i.test(ws)) return ws.charAt(0).toUpperCase() + ws.slice(1).toLowerCase();
+    const t = mTime(m), start = new Date(date + 'T' + (t || '00:00') + ':00'), end = new Date(start.getTime() + (t ? mDur(m) * 3600000 : 86400000));
+    if (now > end) return 'Overdue';
+    if (now >= start) return 'Due now';
+    return 'Scheduled';
+  }
+  const stCls = s => String(s).toLowerCase().replace(/[^a-z]+/g, '');
+  function nextOccurrence(m) {
+    const today = ymd(new Date()), base = resolveMaintDue(m), anchor = mAnchor(m) || base;
+    if (!isWeekly(m) || !anchor) return base;
+    const wd = parseYmd(anchor).getDay(), d = new Date(); d.setHours(12, 0, 0, 0);
+    for (let i = 0; i < 15; i++) {
+      const ds = ymd(d);
+      if (d.getDay() === wd && ds >= anchor && ds >= today && !occDone(m, ds)) return ds;
+      d.setDate(d.getDate() + 1);
+    }
+    return base;
+  }
+  function weekRange(offset) {
+    const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7) + offset * 7);
+    const days = []; for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(mon.getDate() + i); days.push(d); }
+    return { mon, days, sun: days[6] };
+  }
+  function isoWeek(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 86400000 + 1) / 7); }
+  function weekOffsetFor(dateStr) {
+    const mon = weekRange(0).mon, d = parseYmd(dateStr), dm = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    dm.setDate(dm.getDate() - ((dm.getDay() + 6) % 7));
+    return Math.round((dm - mon) / (7 * 86400000));
+  }
+  function occurrencesFor(days) {
+    const now = new Date(), out = [];
+    getFilteredMaintenance().forEach(m => {
+      if (m.source === 'failure-pattern') return;
+      if (isWeekly(m) && /^cancelled$/i.test(String(m.workStatus || ''))) return;
+      const anchor = mAnchor(m) || resolveMaintDue(m); if (!anchor) return;
       const eq = (equipment || []).find(e => normaliseEquipId(e.id) === normaliseEquipId(m.equipment || m.equipmentId));
-      return {
-        date: due, equipment: m.equipment || m.equipmentId || '—',
-        shaft: m.shaft || (eq && eq.shaft) || '—',
-        task: [m.task || m.description || 'Service', m.serviceDescription || 'Detailed scope not recorded'].join(' — '),
-        interval: m.interval || m.frequency || m.pmInterval || '—',
-        lastDone: m.lastDone || m.lastService || m.completedDate || '—',
+      const eqId = m.equipment || m.equipmentId || '—';
+      const common = {
+        m, id: m.id || '', equipment: eqId, label: (typeof displayEquipId === 'function' ? displayEquipId(eqId) : eqId) || eqId,
+        shaft: m.shaft || (eq && eq.shaft) || '—', task: m.task || m.description || 'Service', scope: m.serviceDescription || '',
         responsible: m.responsiblePerson || m.assignedTo || m.artisan || m.technician || 'Not recorded',
-        status: m.workStatus || m.status || (m.source === 'failure-pattern' ? 'Predictive — verify plan' : 'Scheduled')
+        interval: isWeekly(m) ? 'Fixed weekly' : (m.interval || m.frequency || '—'), lastDone: m.lastDone || '—',
+        time: mTime(m), dur: mDur(m), weekly: isWeekly(m)
       };
-    }).filter(Boolean).sort((a,b) => a.date.localeCompare(b.date) || a.equipment.localeCompare(b.equipment));
-    return {rows, monday, sunday};
+      days.forEach(d => {
+        const ds = ymd(d);
+        const hit = isWeekly(m) ? (d.getDay() === parseYmd(anchor).getDay() && ds >= anchor) : ds === resolveMaintDue(m);
+        if (!hit) return;
+        out.push(Object.assign({ date: ds, dow: d.getDay(), status: occStatus(m, ds, now), range: timeRange(common.time, common.dur) }, common));
+      });
+    });
+    out.sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99:99').localeCompare(b.time || '99:99') || String(a.equipment).localeCompare(String(b.equipment)));
+    return out;
+  }
+  function weeklyOccurrences(offset) { const wr = weekRange(offset); return { rows: occurrencesFor(wr.days), wr }; }
+  function weeklyMaintenanceRows() { const r = weeklyOccurrences(MW.offset); return { rows: r.rows, monday: r.wr.mon, sunday: r.wr.sun }; }
+
+  /* ---------- weekly calendar dashboard ---------- */
+  function occCard(r) {
+    return `<button type="button" class="mw-card st-${stCls(r.status)}" onclick="openMaintOccurrence('${escJs(r.id)}','${r.date}')" title="${escapeHtml(r.task)}">
+      <div class="mw-time">${escapeHtml(r.range)}${r.weekly ? ' <i class="fas fa-rotate" title="Fixed weekly service"></i>' : ''}</div>
+      <div class="mw-eq">${escapeHtml(r.label)} <small>${escapeHtml(r.shaft)}</small></div>
+      <div class="mw-task">${escapeHtml(r.task)}</div>
+      <div class="mw-meta"><i class="fas fa-user"></i> ${escapeHtml(r.responsible)}</div>
+      <span class="mw-chip">${escapeHtml(r.status)}</span></button>`;
+  }
+  function layoutDay(items) {
+    const ev = items.map(r => ({ r, s: toMin(r.time), e: toMin(r.time) + Math.round(r.dur * 60) })).sort((a, b) => a.s - b.s || a.e - b.e);
+    let cluster = [], lanes = [], res = [], cEnd = -1;
+    const flush = () => { const n = lanes.length || 1; cluster.forEach(c => { c.n = n; }); res = res.concat(cluster); cluster = []; lanes = []; cEnd = -1; };
+    ev.forEach(x => {
+      if (cluster.length && x.s >= cEnd) flush();
+      let lane = lanes.findIndex(end => end <= x.s);
+      if (lane < 0) { lane = lanes.length; lanes.push(0); }
+      lanes[lane] = x.e; x.lane = lane; cluster.push(x); cEnd = Math.max(cEnd, x.e);
+    });
+    flush(); return res;
+  }
+  function gridHtml(rows, wr, todayS) {
+    const HP = 48, timed = rows.filter(r => r.time), untimed = rows.filter(r => !r.time);
+    let minH = 5, maxH = 19;
+    timed.forEach(r => { const s = toMin(r.time) / 60; minH = Math.min(minH, Math.floor(s)); maxH = Math.max(maxH, Math.ceil(s + r.dur)); });
+    maxH = Math.min(24, maxH); const H = (maxH - minH) * HP, now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+    let labels = ''; for (let h = minH; h < maxH; h++) labels += `<div class="mw-hr" style="height:${HP}px">${p2(h)}:00</div>`;
+    const head = wr.days.map(d => `<div class="mw-gh${ymd(d) === todayS ? ' today' : ''}"><span>${DOW[d.getDay()].slice(0, 3)}</span> <b>${d.getDate()}</b> ${MON[d.getMonth()]}</div>`).join('');
+    const allday = wr.days.map(d => { const u = untimed.filter(r => r.date === ymd(d)); return `<div class="mw-ad">${u.map(r => `<button type="button" class="mw-pill st-${stCls(r.status)}" onclick="openMaintOccurrence('${escJs(r.id)}','${r.date}')">${escapeHtml(r.label)} · ${escapeHtml(r.task.slice(0, 22))}</button>`).join('')}</div>`; }).join('');
+    const cols = wr.days.map(d => {
+      const ds = ymd(d), items = layoutDay(timed.filter(r => r.date === ds));
+      const evs = items.map(x => {
+        const top = Math.max(0, (x.s - minH * 60) / 60 * HP), h = Math.max(30, Math.min((x.e - x.s) / 60 * HP, H - top));
+        return `<button type="button" class="mw-ev st-${stCls(x.r.status)}" style="top:${top}px;height:${h}px;left:calc(${x.lane} * 100% / ${x.n});width:calc(100% / ${x.n} - 3px)" onclick="openMaintOccurrence('${escJs(x.r.id)}','${x.r.date}')" title="${escapeHtml(x.r.task)}"><b>${escapeHtml(x.r.range)}</b> ${x.r.weekly ? '<i class="fas fa-rotate"></i>' : ''}<br>${escapeHtml(x.r.label)}<small>${escapeHtml(x.r.task.slice(0, 40))}</small></button>`;
+      }).join('');
+      const line = ds === todayS && nowMin >= minH * 60 && nowMin <= maxH * 60 ? `<div class="mw-now" style="top:${(nowMin - minH * 60) / 60 * HP}px"></div>` : '';
+      return `<div class="mw-gc${ds === todayS ? ' today' : ''}" style="height:${H}px;background-size:100% ${HP}px">${evs}${line}</div>`;
+    }).join('');
+    return `<div class="mw-gridwrap"><div class="mw-grid"><div class="mw-corner"></div>${head}<div class="mw-adl">All-day / no time</div>${allday}<div class="mw-labels">${labels}</div>${cols}</div></div>`;
   }
   function renderWeeklyMaintenance() {
-    const data = weeklyMaintenanceRows(), body = document.getElementById('weekly-maintenance-tbody');
-    const summary = document.getElementById('weekly-maintenance-summary');
-    if (!body) return;
-    const rows = data.rows;
-    if (summary) summary.innerHTML = [
-      ['Scheduled services', rows.length], ['Distinct equipment', new Set(rows.map(r => r.equipment)).size],
-      ['Selected shaft', currentShaftFilter || 'All permitted shafts']
-    ].map(x => `<div class="kpi-card"><p>${escapeHtml(x[0])}</p><h2 style="font-size:1.15rem;">${escapeHtml(x[1])}</h2></div>`).join('');
-    body.innerHTML = rows.length ? rows.map(r => `<tr>
-      <td>${escapeHtml(r.date)}</td><td><strong>${escapeHtml(r.equipment)}</strong></td><td>${escapeHtml(r.shaft)}</td>
-      <td style="white-space:normal;min-width:220px;">${escapeHtml(r.task)}</td><td>${escapeHtml(r.interval)}</td>
-      <td>${escapeHtml(r.lastDone)}</td><td>${escapeHtml(r.responsible)}</td><td>${escapeHtml(r.status)}</td></tr>`).join('')
-      : '<tr><td colspan="8" style="text-align:center;padding:1.2rem;color:var(--text-3);">No planned services are scheduled for this week in the selected shaft scope.</td></tr>';
+    const host = document.getElementById('weekly-maintenance-view'); if (!host) return;
+    const { rows, wr } = weeklyOccurrences(MW.offset), todayS = ymd(new Date());
+    const lab = document.getElementById('mw-label');
+    if (lab) {
+      const rel = MW.offset === 0 ? 'This week' : MW.offset === 1 ? 'Next week' : MW.offset === -1 ? 'Last week' : '';
+      lab.innerHTML = `<strong>${DOW[1].slice(0, 3)} ${wr.mon.getDate()} ${MON[wr.mon.getMonth()]} – ${DOW[0].slice(0, 3)} ${wr.sun.getDate()} ${MON[wr.sun.getMonth()]} ${wr.sun.getFullYear()}</strong> <span>Week ${isoWeek(wr.mon)}</span>${rel ? ' <em>' + rel + '</em>' : ''}`;
+    }
+    document.querySelectorAll('#weekly-planned-maintenance [data-mwview]').forEach(b => b.classList.toggle('active', b.dataset.mwview === MW.view));
+    const sum = document.getElementById('weekly-maintenance-summary');
+    const late = rows.filter(r => r.status === 'Overdue').length, now = rows.filter(r => r.status === 'Due now').length;
+    if (sum) sum.innerHTML = [
+      ['Scheduled services', rows.length, ''], ['Distinct equipment', new Set(rows.map(r => r.equipment)).size, ''], ['Fixed weekly services', rows.filter(r => r.weekly).length, ''],
+      ['Completed', rows.filter(r => r.status === 'Completed').length, 'g'], ['Overdue / missed', late, late ? 'r' : 'g'], ['Due now', now, now ? 'o' : ''], ['Shaft scope', currentShaftFilter || 'All permitted shafts', 'sm']
+    ].map(x => `<div class="kpi-card mw-k ${x[2]}"><p>${escapeHtml(x[0])}</p><h2>${escapeHtml(x[1])}</h2></div>`).join('');
+    if (!rows.length) {
+      host.innerHTML = `<div class="mw-none"><i class="fas fa-calendar-check"></i><div><strong>No planned services this week</strong><br>${currentShaftFilter ? 'Selected shaft: ' + escapeHtml(currentShaftFilter) + '. ' : ''}Use <em>+ Add Task</em> to plan a service. Choose <em>Fixed weekly service</em> for work that happens on the same day and time every week.</div></div>`;
+      return;
+    }
+    if (MW.view === 'grid') { host.innerHTML = gridHtml(rows, wr, todayS); return; }
+    if (MW.view === 'list') {
+      host.innerHTML = `<div class="ri-tbl"><table style="min-width:980px"><thead><tr><th>Day</th><th>Date</th><th>Time</th><th>Equipment</th><th>Shaft</th><th>Service / work scope</th><th>Repeat</th><th>Responsible</th><th>Status</th></tr></thead><tbody>` +
+        rows.map(r => `<tr class="row-clickable" onclick="openMaintOccurrence('${escJs(r.id)}','${r.date}')"><td>${DOW[r.dow].slice(0, 3)}</td><td>${r.date}</td><td style="white-space:nowrap">${escapeHtml(r.range)}</td><td><strong>${escapeHtml(r.label)}</strong></td><td>${escapeHtml(r.shaft)}</td><td style="white-space:normal;min-width:220px">${escapeHtml([r.task, r.scope || 'Detailed scope not recorded'].join(' — '))}</td><td>${escapeHtml(r.interval)}</td><td>${escapeHtml(r.responsible)}</td><td><span class="mw-chip st-${stCls(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('') + '</tbody></table></div>';
+      return;
+    }
+    host.innerHTML = '<div class="mw-board">' + wr.days.map(d => {
+      const ds = ymd(d), items = rows.filter(r => r.date === ds);
+      return `<div class="mw-day${ds === todayS ? ' today' : ''}"><div class="mw-day-h"><span>${DOW[d.getDay()].slice(0, 3)}</span><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small><em>${items.length}</em></div>${items.length ? items.map(occCard).join('') : '<div class="mw-empty">No services</div>'}</div>`;
+    }).join('') + '</div>';
   }
-  window.exportWeeklyMaintenanceExcel = function() {
-    const rows = weeklyMaintenanceRows().rows;
+  window.maintWeekNav = d => { MW.offset += d; renderWeeklyMaintenance(); };
+  window.maintWeekToday = () => { MW.offset = 0; renderWeeklyMaintenance(); };
+  window.maintWeekView = v => { MW.view = v; try { localStorage.setItem('rbe_maint_view', v); } catch (e) {} renderWeeklyMaintenance(); };
+
+  function weekRowsForExport() { return weeklyOccurrences(MW.offset); }
+  window.exportWeeklyMaintenanceExcel = function () {
+    const { rows } = weekRowsForExport();
     if (!window.XLSX) { showToast('Excel export library is unavailable', 'error'); return; }
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(rows.map(r => ({
-      'Planned date':r.date,'Equipment ID':r.equipment,'Shaft':r.shaft,'Service / work scope':r.task,
-      'Interval':r.interval,'Last completed':r.lastDone,'Responsible person':r.responsible,'Work status':r.status
+      'Day': DOW[r.dow], 'Planned date': r.date, 'Start time': r.time || 'Not set', 'Time slot': r.range, 'Equipment ID': r.equipment, 'Shaft': r.shaft,
+      'Service / work scope': [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), 'Repeat': r.interval, 'Last completed': r.lastDone, 'Responsible person': r.responsible, 'Work status': r.status
     })));
-    ws['!cols'] = [{wch:15},{wch:20},{wch:20},{wch:48},{wch:16},{wch:16},{wch:26},{wch:24}];
+    ws['!cols'] = [{ wch: 11 }, { wch: 12 }, { wch: 10 }, { wch: 13 }, { wch: 18 }, { wch: 16 }, { wch: 48 }, { wch: 14 }, { wch: 14 }, { wch: 24 }, { wch: 14 }];
     XLSX.utils.book_append_sheet(wb, ws, 'Weekly Service Plan');
-    XLSX.writeFile(wb, 'RBE_Weekly_Planned_Maintenance_' + new Date().toISOString().slice(0,10) + '.xlsx');
+    XLSX.writeFile(wb, 'RBE_Weekly_Planned_Maintenance_' + ymd(weekRange(MW.offset).mon) + '.xlsx');
   };
-  window.exportWeeklyMaintenancePDF = function() {
+  window.exportWeeklyMaintenancePDF = function () {
     if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF export library is unavailable', 'error'); return; }
-    const rows = weeklyMaintenanceRows().rows;
-    const doc = new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const { rows, wr } = weekRowsForExport();
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
     const w = doc.internal.pageSize.getWidth();
-    doc.setFillColor(12,74,110); doc.rect(0,0,w,22,'F');
-    doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text('RBE | WEEKLY PLANNED SERVICE MAINTENANCE',12,10);
-    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.text('Shaft scope: ' + (currentShaftFilter || 'All permitted shafts') + '  |  Generated: ' + new Date().toLocaleString('en-ZA'),12,17);
-    doc.setTextColor(15,23,42); doc.setFontSize(10);
+    doc.setFillColor(12, 74, 110); doc.rect(0, 0, w, 22, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('RBE | WEEKLY PLANNED SERVICE MAINTENANCE', 12, 10);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+    doc.text('Week ' + isoWeek(wr.mon) + ': ' + ymd(wr.mon) + ' to ' + ymd(wr.sun) + '  |  Shaft scope: ' + (currentShaftFilter || 'All permitted shafts') + '  |  Generated: ' + new Date().toLocaleString('en-ZA'), 12, 17);
+    doc.setTextColor(15, 23, 42);
     if (typeof doc.autoTable !== 'function') { showToast('PDF table component is unavailable', 'error'); return; }
-    doc.autoTable({startY:28,head:[['Planned date','Equipment','Shaft','Service / work scope','Interval','Last completed','Responsible person','Work status']],
-      body:rows.map(r=>[r.date,r.equipment,r.shaft,r.task,r.interval,r.lastDone,r.responsible,r.status]),
-      styles:{font:'helvetica',fontSize:7,cellPadding:2.5,overflow:'linebreak'},
-      headStyles:{fillColor:[12,74,110],textColor:255,fontStyle:'bold'},
-      alternateRowStyles:{fillColor:[241,245,249]},margin:{left:10,right:10,bottom:15},
-      didDrawPage:()=>{const h=doc.internal.pageSize.getHeight();doc.setFontSize(7);doc.setTextColor(100,116,139);doc.text('RBE operational planning report | Verify work execution against approved work orders.',10,h-7);}});
-    doc.save('RBE_Weekly_Planned_Maintenance_' + new Date().toISOString().slice(0,10) + '.pdf');
+    doc.autoTable({
+      startY: 28, head: [['Day', 'Date', 'Time', 'Equipment', 'Shaft', 'Service / work scope', 'Repeat', 'Responsible person', 'Status']],
+      body: rows.map(r => [DOW[r.dow].slice(0, 3), r.date, r.range, r.label, r.shaft, [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), r.interval, r.responsible, r.status]),
+      styles: { font: 'helvetica', fontSize: 7, cellPadding: 2.5, overflow: 'linebreak' }, headStyles: { fillColor: [12, 74, 110], textColor: 255, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [241, 245, 249] }, margin: { left: 10, right: 10, bottom: 15 },
+      didDrawPage: () => { const h = doc.internal.pageSize.getHeight(); doc.setFontSize(7); doc.setTextColor(100, 116, 139); doc.text('RBE operational planning report | Verify work execution against approved work orders.', 10, h - 7); }
+    });
+    doc.save('RBE_Weekly_Planned_Maintenance_' + ymd(wr.mon) + '.pdf');
   };
+
+  /* ---------- all-tasks table ---------- */
   function populateMaintTable() {
-    renderWeeklyMaintenance();
+    try { renderWeeklyMaintenance(); } catch (e) { console.error('weekly maintenance', e); }
+    const tb = document.querySelector('#maint-table tbody');
     const list = getFilteredMaintenance();
     let overdue = 0, dueSoon = 0, pattern = 0;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
     const rows = list.map(m => {
-      const days = m.dueDate ? Math.ceil((new Date(m.dueDate) - new Date()) / 86400000) : calculateDaysLeft(m.lastDone, m.interval);
+      const next = nextOccurrence(m);
+      let days = NaN;
+      if (next) { const d = parseYmd(next); d.setHours(0, 0, 0, 0); days = Math.round((d - today) / 86400000); }
+      else days = calculateDaysLeft(m.lastDone, m.interval);
       if (!isNaN(days)) { if (days < 0) overdue++; else if (days <= 7) dueSoon++; }
       if (m.source === 'failure-pattern') pattern++;
       const disp = isNaN(days) ? '-' : (days >= 0 ? days : Math.abs(days) + ' overdue');
-      const source = m.source === 'failure-pattern' ? 'Predictive' : 'Manual';
-      const escEq = escJs(m.equipment || '');
-      const escId = escJs(m.id || '');
+      const source = m.source === 'failure-pattern' ? 'Predictive' : (isWeekly(m) ? 'Fixed weekly' : 'Manual');
+      const t = mTime(m);
+      const eq = (equipment || []).find(e => normaliseEquipId(e.id) === normaliseEquipId(m.equipment || m.equipmentId));
+      const escEq = escJs(m.equipment || ''), escId = escJs(m.id || '');
+      const day = next && isWeekly(m) ? ' <small style="color:var(--text-3)">(' + DOW[parseYmd(next).getDay()].slice(0, 3) + ')</small>' : '';
       return `<tr class="row-clickable" onclick="openMaintRowActions('${escEq}','${escId}')" title="Click for actions">
-        <td>${escapeHtml(m.equipment || m.equipmentId || '—')}</td><td>${escapeHtml(m.shaft || (equipment.find(e => normaliseEquipId(e.id) === normaliseEquipId(m.equipment)) || {}).shaft || '—')}</td>
-        <td>${escapeHtml([m.task || m.description || 'Service', m.serviceDescription || 'Detailed scope not recorded'].join(' — '))}</td><td>${escapeHtml(m.interval || m.frequency || '-')}</td><td>${escapeHtml(m.lastDone || m.lastService || '-')}</td>
-        <td>${escapeHtml(resolveMaintDue(m) || '-')}</td><td>${disp}</td><td>${source}</td>
+        <td>${escapeHtml(m.equipment || m.equipmentId || '—')}</td><td>${escapeHtml(m.shaft || (eq && eq.shaft) || '—')}</td>
+        <td style="white-space:normal;min-width:220px">${escapeHtml([m.task || m.description || 'Service', m.serviceDescription || 'Detailed scope not recorded'].join(' — '))}</td>
+        <td>${escapeHtml(isWeekly(m) ? 'Fixed weekly' : (m.interval || m.frequency || '-'))}</td><td>${escapeHtml(m.lastDone || m.lastService || '-')}</td>
+        <td>${escapeHtml(next || '-')}${day}</td><td style="white-space:nowrap">${t ? escapeHtml(timeRange(t, mDur(m))) : '<span style="color:var(--text-3)">Not set</span>'}</td><td>${disp}</td><td>${source}</td>
         <td style="color:var(--text-3);font-size:0.85rem;"><i class="fas fa-ellipsis-h"></i> Actions</td></tr>`;
     });
     if (!rows.length) {
-      document.querySelector('#maint-table tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:16px;">No tasks</td></tr>';
+      if (tb) tb.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:16px;">No maintenance tasks yet. Use <strong>+ Add Task</strong> to plan one.</td></tr>';
       setSummaryBar('maint-summary-bar', '');
       return;
     }
@@ -6103,19 +6342,177 @@
     if (list.length > 10 || overdue || dueSoon || pattern) {
       setSummaryBar('maint-summary-bar', `<div><strong>Alerts:</strong> ${overdue} Overdue | ${dueSoon} Due Soon | ${pattern} Predictive · Click a row for actions</div>
         <div class="bar-actions"><button type="button" class="btn-view-more" onclick="toggleTableExpand('maint')">View more</button></div>`);
-    } else setSummaryBar('maint-summary-bar', `<div>Click a row for actions</div>`);
+    } else setSummaryBar('maint-summary-bar', `<div>${list.length} task(s) · Click a row for actions</div>`);
   }
 
+  /* ---------- row / occurrence actions ---------- */
+  function openMaintOccurrence(maintId, date) {
+    const m = maintById(maintId); if (!m) { showToast('That task is no longer available', 'error'); return; }
+    const ds = date || nextOccurrence(m), st = occStatus(m, ds, new Date()), t = mTime(m);
+    const eqId = m.equipment || m.equipmentId || '', escEq = escJs(eqId), escId = escJs(m.id);
+    const canEdit = can('maint') || (currentUserRole || '') === 'admin';
+    const row = (k, v) => `<div class="mw-d"><span>${k}</span><b>${v}</b></div>`;
+    const detail = `<div class="mw-detail">${row('Equipment', escapeHtml(typeof displayEquipId === 'function' ? displayEquipId(eqId) : eqId))}${row('Shaft', escapeHtml(m.shaft || '—'))}${row('Date', escapeHtml(DOW[parseYmd(ds).getDay()] + ' ' + ds))}${row('Time', escapeHtml(t ? timeRange(t, mDur(m)) : 'Not set'))}${row('Repeat', isWeekly(m) ? 'Fixed weekly — every ' + DOW[parseYmd(mAnchor(m) || ds).getDay()] + (t ? ' at ' + t : '') : escapeHtml(m.interval || '—'))}${row('Status', '<span class="mw-chip st-' + stCls(st) + '">' + escapeHtml(st) + '</span>')}${row('Responsible', escapeHtml(m.responsiblePerson || 'Not recorded'))}${row('Last completed', escapeHtml(m.lastDone || '—'))}</div>
+      <div class="mw-scope"><span>Service scope</span>${escapeHtml(m.serviceDescription || 'Detailed scope not recorded')}</div>`;
+    const btns = [];
+    if (canEdit && st !== 'Completed') btns.push(`<button type="button" class="btn btn-success" style="width:100%;" onclick="closeModal('row-actions-modal');maintMarkDone('${escId}','${ds}');"><i class="fas fa-check"></i> Mark this service done</button>`);
+    if (canEdit && st === 'Completed') btns.push(`<button type="button" class="btn" style="width:100%;border:1px solid var(--border);" onclick="closeModal('row-actions-modal');maintMarkDone('${escId}','${ds}',true);"><i class="fas fa-rotate-left"></i> Reopen this service</button>`);
+    if (canEdit) btns.push(`<button type="button" class="btn btn-primary" style="width:100%;" onclick="closeModal('row-actions-modal');openEditMaint('${escId}');"><i class="fas fa-pen"></i> Edit task</button>`);
+    btns.push(`<button type="button" class="btn btn-primary" style="width:100%;" onclick="closeModal('row-actions-modal');showEquipmentDetail('${escEq}');"><i class="fas fa-id-card"></i> Equipment profile</button>`);
+    if (can('delete_equipment')) btns.push(`<button type="button" class="btn btn-danger" style="width:100%;" onclick="closeModal('row-actions-modal');maintDelete('${escId}');"><i class="fas fa-trash"></i> Delete task</button>`);
+    showRowActions('Maintenance: ' + eqId, detail + btns.join(''));
+  }
+  window.openMaintOccurrence = openMaintOccurrence;
   function openMaintRowActions(equipId, maintId) {
+    if (maintId && maintById(maintId)) return openMaintOccurrence(maintId, nextOccurrence(maintById(maintId)));
     const escEq = escJs(equipId);
-    const escId = escJs(maintId || '');
     showRowActions('Maintenance: ' + equipId, `
-      <button type="button" class="btn btn-success" style="width:100%;" onclick="closeModal('row-actions-modal');markEquipmentFixed('${escEq}','${escId}');"><i class="fas fa-check"></i> Mark Fixed</button>
-      <button type="button" class="btn btn-primary" style="width:100%;" onclick="closeModal('row-actions-modal');showEquipmentDetail('${escEq}');"><i class="fas fa-id-card"></i> Equipment Profile</button>
-      ${escId ? `<button type="button" class="btn btn-primary" style="width:100%;" onclick="closeModal('row-actions-modal');dismissAlert('maint-${escId}');">Dismiss Alert</button>` : ''}
-    `);
+      <button type="button" class="btn btn-success" style="width:100%;" onclick="closeModal('row-actions-modal');markEquipmentFixed('${escEq}','');"><i class="fas fa-check"></i> Mark Fixed</button>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="closeModal('row-actions-modal');showEquipmentDetail('${escEq}');"><i class="fas fa-id-card"></i> Equipment Profile</button>`);
   }
   window.openMaintRowActions = openMaintRowActions;
+
+  async function maintMarkDone(id, date, reopen) {
+    const m = maintById(id); if (!m) return;
+    if (!can('maint') && (currentUserRole || '') !== 'admin') { showToast('You do not have permission to update maintenance', 'error'); return; }
+    const a = getActor(), key = 'completions.' + compKey(date), upd = {};
+    upd[key] = reopen ? { done: false, at: new Date().toISOString(), by: a.email } : { done: true, at: new Date().toISOString(), by: a.email };
+    if (!reopen) {
+      upd.lastDone = date;
+      if (isWeekly(m)) { const n = parseYmd(date); n.setDate(n.getDate() + 7); upd.dueDate = ymd(n); upd.startDate = mAnchor(m) || date; upd.workStatus = 'Scheduled'; }
+      else upd.workStatus = 'Completed';
+    } else if (!isWeekly(m)) upd.workStatus = 'Scheduled';
+    try {
+      await updateDoc(doc(db, 'maintenance', id), upd);
+      showToast(reopen ? 'Service reopened' : 'Service marked done', 'success');
+      try { if (typeof logAudit === 'function') logAudit('maintenance_' + (reopen ? 'reopen' : 'done'), (m.task || '') + ' ' + date, m.equipment || ''); } catch (e) {}
+    } catch (err) { showToast('Update failed: ' + (err.message || err), 'error'); }
+  }
+  window.maintMarkDone = maintMarkDone;
+  async function maintDelete(id) {
+    const m = maintById(id); if (!m) return;
+    if (!confirm('Delete this maintenance task' + (isWeekly(m) ? ' and all of its weekly occurrences' : '') + '?\n\n' + (m.equipment || '') + ' — ' + (m.task || ''))) return;
+    try { await deleteDoc(doc(db, 'maintenance', id)); showToast('Task deleted', 'success'); } catch (err) { showToast('Delete failed: ' + (err.message || err), 'error'); }
+  }
+  window.maintDelete = maintDelete;
+
+  /* ---------- add / edit forms ---------- */
+  function shaftListForForm() { return [...new Set((equipment || []).map(e => normaliseShaftName(e.shaft)).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); }
+  function syncMaintForm(p) {
+    const g = id => document.getElementById(p + id);
+    const weekly = g('repeat') && g('repeat').value === 'weekly', due = g('due') && g('due').value;
+    const hint = g('weekday-hint'), intervalWrap = g('interval-wrap'), lastEl = g('last');
+    if (intervalWrap) intervalWrap.style.display = weekly ? 'none' : '';
+    if (lastEl) lastEl.required = !weekly;
+    if (hint) {
+      if (weekly && due && g('time') && g('time').value) hint.innerHTML = '<i class="fas fa-rotate"></i> Repeats every <strong>' + DOW[parseYmd(due).getDay()] + '</strong> at <strong>' + escapeHtml(g('time').value) + '</strong> starting ' + escapeHtml(due);
+      else if (weekly) hint.innerHTML = '<i class="fas fa-rotate"></i> Pick the first service date and time — it will repeat on that weekday and time every week.';
+      else hint.textContent = '';
+    }
+    const eq = g('equipment') || document.getElementById('m-equipment');
+    const wrap = g('shaft-wrap'), sel = g('shaft');
+    if (wrap && sel && eq) {
+      const resolved = resolveShaftForEquipment(String(eq.value || '').trim(), '');
+      if (!sel.dataset.filled) { sel.innerHTML = '<option value="">Select shaft…</option>' + shaftListForForm().map(s => '<option>' + escapeHtml(s) + '</option>').join(''); sel.dataset.filled = '1'; }
+      wrap.style.display = (eq.value && !resolved) ? '' : 'none';
+    }
+  }
+  ['m-', 'edit-'].forEach(p => {
+    ['repeat', 'due', 'time', 'equipment'].forEach(f => {
+      const el = document.getElementById(p + f); if (!el) return;
+      el.addEventListener(f === 'repeat' ? 'change' : 'input', () => syncMaintForm(p));
+      el.addEventListener('change', () => syncMaintForm(p));
+    });
+  });
+  function readMaintForm(p) {
+    const g = id => document.getElementById(p + id);
+    const repeat = g('repeat').value, weekly = repeat === 'weekly';
+    const equip = String(g('equipment').value || '').trim();
+    const due = g('due').value, time = normTime(g('time').value);
+    const shaft = resolveShaftForEquipment(equip, '') || (g('shaft') ? g('shaft').value : '') || '';
+    const data = {
+      equipment: equip, task: String(g('task').value || '').trim(), recurrence: weekly ? 'weekly' : 'none',
+      interval: weekly ? 'weekly' : g('interval').value, lastDone: g('last').value || '', dueDate: due, dueTime: time,
+      durationHours: Number(g('duration').value) || 1,
+      serviceDescription: g('service-description').value.trim(), responsiblePerson: g('responsible').value.trim(),
+      workStatus: g('work-status').value, shaft: shaft
+    };
+    if (weekly) { data.startDate = due; data.weekday = due ? parseYmd(due).getDay() : null; } else { data.startDate = ''; data.weekday = null; }
+    return data;
+  }
+  function validateMaintData(data, isNew) {
+    if (!data.equipment) return 'Equipment ID is required.';
+    if (!data.task) return 'Task is required.';
+    if (!data.dueDate) return 'Planned service date is required.';
+    if (!data.dueTime) return 'Planned start time is required (e.g. 06:00).';
+    if (!data.serviceDescription) return 'Detailed service scope is required.';
+    if (data.recurrence !== 'weekly' && !data.lastDone) return 'Last completed date is required for interval-based tasks.';
+    if (!data.shaft && (currentUserRole || '') !== 'admin') return 'Cannot determine the shaft for this equipment. Pick it from the equipment list or choose a shaft.';
+    return '';
+  }
+  document.getElementById('add-maint-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const data = readMaintForm('m-'), err = validateMaintData(data, true);
+    if (err) { showToast(err, 'error'); return; }
+    data.source = 'manual'; data.createdAt = new Date().toISOString(); data.createdBy = getActor().email;
+    const tmp = Object.assign({ id: 'tmp-' + Date.now() }, data);
+    maintenance.push(tmp);                               // show immediately; the live listener replaces it with the saved record
+    MW.offset = weekOffsetFor(data.dueDate);
+    closeModal('add-maint-modal'); e.target.reset(); syncMaintForm('m-');
+    try { populateMaintTable(); } catch (x) { console.error(x); }
+    addDoc(collection(db, 'maintenance'), data).then(() => {
+      showToast('Maintenance task saved' + (data.recurrence === 'weekly' ? ' — repeats every ' + DOW[parseYmd(data.dueDate).getDay()] + ' at ' + data.dueTime : ' for ' + data.dueDate + ' ' + data.dueTime), 'success');
+      try { if (typeof logAudit === 'function') logAudit('maintenance_add', data.task + ' ' + data.dueDate + ' ' + data.dueTime, data.equipment); } catch (x) {}
+    }).catch(ex => {
+      maintenance = maintenance.filter(m => m.id !== tmp.id);
+      try { populateMaintTable(); } catch (x) {}
+      showToast('Save failed: ' + (ex.message || ex), 'error');
+    });
+  });
+  function openEditMaint(id) {
+    const m = maintById(id); if (!m) { showToast('Task not found', 'error'); return; }
+    const set = (k, v) => { const el = document.getElementById('edit-' + k); if (el) el.value = v == null ? '' : v; };
+    set('index', m.id); set('equipment', m.equipment || m.equipmentId || ''); set('task', m.task || ''); set('repeat', isWeekly(m) ? 'weekly' : 'none');
+    set('interval', m.interval && m.interval !== 'weekly' || !isWeekly(m) ? (m.interval || 'monthly') : 'weekly'); set('last', m.lastDone || '');
+    set('due', isWeekly(m) ? (mAnchor(m) || resolveMaintDue(m)) : resolveMaintDue(m)); set('time', mTime(m) || ''); set('duration', String(mDur(m)));
+    set('service-description', m.serviceDescription || ''); set('responsible', m.responsiblePerson || ''); set('work-status', m.workStatus || 'Scheduled');
+    const sel = document.getElementById('edit-shaft'); if (sel) { sel.dataset.filled = ''; }
+    syncMaintForm('edit-'); if (sel && m.shaft) sel.value = m.shaft;
+    openModal('edit-modal');
+  }
+  window.openEditMaint = openEditMaint;
+  document.getElementById('edit-maint-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('edit-index').value, data = readMaintForm('edit-'), err = validateMaintData(data, false);
+    if (err) { showToast(err, 'error'); return; }
+    try {
+      await updateDoc(doc(db, 'maintenance', id), data);
+      closeModal('edit-modal'); showToast('Maintenance task updated', 'success');
+      try { if (typeof logAudit === 'function') logAudit('maintenance_edit', data.task + ' ' + data.dueDate + ' ' + data.dueTime, data.equipment); } catch (x) {}
+    } catch (ex) { showToast('Update failed: ' + (ex.message || ex), 'error'); }
+  });
+  const localISO = d => ymd(d) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':00';
+  /** Calendar events for a fixed weekly service: 4 weeks back to 12 weeks ahead */
+  function weeklyCalendarEvents(task, label) {
+    const out = [], anchor = mAnchor(task) || resolveMaintDue(task);
+    if (!anchor || /^cancelled$/i.test(String(task.workStatus || ''))) return out;
+    const wd = parseYmd(anchor).getDay(), t = mTime(task), now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 28);
+    for (let i = 0; i < 16 * 7; i++) {
+      const d = new Date(from); d.setDate(from.getDate() + i);
+      if (d.getDay() !== wd) continue;
+      const ds = ymd(d); if (ds < anchor) continue;
+      const st = occStatus(task, ds, now), color = st === 'Completed' ? '#16a34a' : st === 'Overdue' ? '#dc2626' : st === 'Due now' ? '#ea580c' : '#0369a1';
+      let end;
+      if (t) { const s = new Date(ds + 'T' + t + ':00'); end = localISO(new Date(s.getTime() + mDur(task) * 3600000)); }
+      out.push({
+        title: (t ? t + ' ' : '') + label + ' - ' + String(task.task || 'Weekly service').slice(0, 40) + ' \u21BB',
+        start: ds + (t ? 'T' + t + ':00' : ''), end: end, allDay: !t, backgroundColor: color, borderColor: color,
+        extendedProps: { daysLeft: Math.ceil((parseYmd(ds) - now) / 86400000), source: 'manual', equipment: task.equipment, maintId: task.id || '', task: task.task || '', dueDate: ds, time: t, weekly: true, lastDone: task.lastDone || '' }
+      });
+    }
+    return out;
+  }
 
   function populateOperationsReport() {
     const filteredEq = getFilteredEquipment();
@@ -6225,6 +6622,11 @@
           if (!equipKey || calSeen.has('p|' + equipKey)) return;
           calSeen.add('p|' + equipKey);
         }
+        if (task.source !== 'failure-pattern' && isWeekly(task)) {
+          const wl = (typeof displayEquipId === 'function' ? displayEquipId(task.equipment) : task.equipment) || task.equipment || '—';
+          weeklyCalendarEvents(task, String(wl)).forEach(x => events.push(x));
+          return;
+        }
         let due = toEventDateStr(task.dueDate) || calculateNextDue(task.lastDone, task.interval);
         due = toEventDateStr(due);
         if (!due) return;
@@ -6240,8 +6642,8 @@
         const pInfo = patternMap[String(task.equipment)] || {};
         const equipLabel = (typeof displayEquipId === 'function' ? displayEquipId(task.equipment) : task.equipment) || task.equipment || '—';
         events.push({
-          title: String(equipLabel) + ' - ' + String(task.task || 'Maintenance').slice(0, 48),
-          start: due, allDay: true, backgroundColor: color, borderColor: color,
+          title: (mTime(task) ? mTime(task) + ' ' : '') + String(equipLabel) + ' - ' + String(task.task || 'Maintenance').slice(0, 48),
+          start: due + (mTime(task) ? 'T' + mTime(task) + ':00' : ''), allDay: !mTime(task), backgroundColor: color, borderColor: color,
           extendedProps: {
             daysLeft: days, source: task.source || 'manual', equipment: task.equipment, maintId: task.id || '',
             task: task.task || '', dueDate: due, focus: pInfo.focus || '', actions: pInfo.actions || '',
@@ -7002,9 +7404,9 @@
     const { doc, addFooter, startY } = createExecutivePDF('Maintenance Schedule', getActiveFilterLabel() || 'Full Fleet');
     const data = getFilteredMaintenance().map(m => {
       const days = m.dueDate ? Math.ceil((new Date(m.dueDate) - new Date()) / 86400000) : calculateDaysLeft(m.lastDone, m.interval);
-      return [m.equipment, m.task, m.interval, m.lastDone, m.dueDate || calculateNextDue(m.lastDone, m.interval) || '-', isNaN(days) ? '-' : days, m.source === 'failure-pattern' ? 'Predictive' : 'Manual'];
+      return [m.equipment, m.task, isWeekly(m) ? 'Fixed weekly' : m.interval, m.lastDone, nextOccurrence(m) || '-', mTime(m) ? timeRange(mTime(m), mDur(m)) : '-', isNaN(days) ? '-' : days, m.source === 'failure-pattern' ? 'Predictive' : 'Manual'];
     });
-    doc.autoTable({ startY, head: [['Equipment', 'Task', 'Interval', 'Last Done', 'Due', 'Days Left', 'Source']], body: data,
+    doc.autoTable({ startY, head: [['Equipment', 'Task', 'Repeat / interval', 'Last Done', 'Next due', 'Time', 'Days Left', 'Source']], body: data,
       styles: { font: 'helvetica', fontSize: 8, cellPadding: 2.5 },
       headStyles: { fillColor: [29, 78, 216], textColor: 255, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [241, 245, 249] }, margin: { left: 14, right: 14 } });
@@ -7078,9 +7480,9 @@
   }
 
   window.exportEquipmentExcel = () => downloadXLSX('RBE_Equipment_Register.xlsx', [{ name: 'Equipment', headers: ['Operation','Work Place','Type','Size','ID','SECTION','OEM'], rows: getFilteredEquipment().map(e => [e.shaft||'', e.level||'', inferEquipmentType(e), e.locoSize||'', e.id||'', e.section||'', e.oem||e.OEM||'']) }]);
-  window.exportMaintExcel = () => downloadXLSX('RBE_Maintenance_Schedule.xlsx', [{ name: 'Maintenance', headers: ['Equipment','Task','Interval','Last Done','Due','Days Left','Source'], rows: getFilteredMaintenance().map(m => {
+  window.exportMaintExcel = () => downloadXLSX('RBE_Maintenance_Schedule.xlsx', [{ name: 'Maintenance', headers: ['Equipment','Task','Repeat / interval','Last Done','Next due','Time','Responsible','Scope','Days Left','Source'], rows: getFilteredMaintenance().map(m => {
     const days = m.dueDate ? Math.ceil((new Date(m.dueDate) - new Date()) / 86400000) : calculateDaysLeft(m.lastDone, m.interval);
-    return [m.equipment, m.task, m.interval, m.lastDone, m.dueDate||'', days, m.source === 'failure-pattern' ? 'Predictive' : 'Manual'];
+    return [m.equipment, m.task, isWeekly(m) ? 'Fixed weekly' : m.interval, m.lastDone, nextOccurrence(m) || m.dueDate || '', mTime(m) ? timeRange(mTime(m), mDur(m)) : '', m.responsiblePerson || '', m.serviceDescription || '', days, m.source === 'failure-pattern' ? 'Predictive' : 'Manual'];
   }) }]);
   window.exportOperationsExcel = () => {
     const problem = [], high = [];
@@ -7845,50 +8247,6 @@ document.getElementById('add-eq-form').addEventListener('submit', async e => {
       if (typeof logAudit === 'function') logAudit('status_update', data.status + ': ' + (data.reason || '').slice(0, 80), data.equipmentId);
       e.target.reset();
     } catch (err) { showToast('Error: ' + err.message, 'error'); }
-  });
-
-  document.getElementById('edit-maint-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const id = document.getElementById('edit-index').value;
-    try {
-      await updateDoc(doc(db, "maintenance", id), {
-        equipment: document.getElementById('edit-equipment').value,
-        task: document.getElementById('edit-task').value,
-        interval: document.getElementById('edit-interval').value,
-        lastDone: document.getElementById('edit-last').value,
-        dueDate: document.getElementById('edit-due').value || '',
-        serviceDescription: document.getElementById('edit-service-description').value.trim(),
-        responsiblePerson: document.getElementById('edit-responsible').value.trim(),
-        workStatus: document.getElementById('edit-work-status').value,
-        shaft: resolveShaftForEquipment(document.getElementById('edit-equipment').value, '')
-      });
-      closeModal('edit-modal');
-      refreshCurrentView();
-    } catch (err) { alert('Error: ' + err.message); }
-  });
-
-  document.getElementById('add-maint-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const f = e.target;
-    const maintEquip = String(f.querySelector('input[list="loco-list"]').value || '').trim();
-    const data = {
-      equipment: maintEquip,
-      task: String(f.querySelector('input[type="text"]').value || '').trim(),
-      interval: f.querySelector('select').value,
-      lastDone: document.getElementById('m-last').value,
-      dueDate: document.getElementById('m-due').value,
-      serviceDescription: document.getElementById('m-service-description').value.trim(),
-      responsiblePerson: document.getElementById('m-responsible').value.trim(),
-      workStatus: document.getElementById('m-work-status').value,
-      shaft: resolveShaftForEquipment(maintEquip, ''),
-      source: 'manual',
-      createdAt: new Date().toISOString()
-    };
-    if (!data.equipment || !data.task || !data.lastDone || !data.dueDate || !data.serviceDescription) return alert('Equipment, task, last completed date, planned service date and detailed service scope are required.');
-    try {
-      addDoc(collection(db, "maintenance"), data).catch(err => showToast('Save failed: ' + err.message, 'error'));
-      showToast('Maintenance task added', 'success'); closeModal('add-maint-modal'); e.target.reset();
-    } catch (err) { alert('Error: ' + err.message); }
   });
 
   // ── Search ───────────────────────────────────────────────────
@@ -9127,123 +9485,100 @@ document.getElementById('add-eq-form').addEventListener('submit', async e => {
     processCurrentSheet();
     document.getElementById('manual-mapping-panel').style.display = 'none';
   };
-  window.cleanupDuplicateStatusUpdates = async function() {
-    if (!can('delete_equipment') && (currentUserRole || '') !== 'admin') {
-      // Strict: admin only (can('delete_equipment') is admin-only in this app)
-      showToast('Only admins can clean up duplicates', 'error');
-      return;
-    }
-    if (!confirm('This will permanently delete duplicate status updates from the database.\\n\\nOne record is kept per unique event (equipment + date + time + status + reason).\\n\\nContinue?')) return;
-
-    const statusEl = document.getElementById('cleanup-status');
-    const btn = document.getElementById('btn-cleanup-duplicates');
-    if (statusEl) {
-      statusEl.style.display = 'block';
-      statusEl.style.background = 'rgba(29,78,216,0.08)';
-      statusEl.style.color = 'var(--primary)';
-      statusEl.innerHTML = 'Scanning status_updates…';
-    }
-    if (btn) btn.disabled = true;
-
+  /* ===== Duplicate status-record cleanup (scan → preview → delete) ===== */
+  function dupKey(u, mode) {
+    const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const equip = ((typeof normaliseEquipId === 'function') ? normaliseEquipId(u.equipmentId || u.locoNumber || '') : String(u.equipmentId || u.locoNumber || '')).toLowerCase();
+    const shaft = (typeof normaliseShaftName === 'function' ? normaliseShaftName(u.shaft || '') : String(u.shaft || '')).toLowerCase();
+    const date = String(u.date || '').trim().slice(0, 10), time = String(u.time || '').trim().slice(0, 5);
+    const status = String(u.status || u.statusCode || '').trim().toLowerCase(), reason = norm(u.reason || u.fault || '');
+    if (mode === 'day') return [equip, shaft, date, status, reason].join('|');
+    if (mode === 'exact') return [equip, shaft, date, time, status, reason, String(u.downtimeHours ?? u.downtime ?? '').trim()].join('|');
+    return [equip, shaft, date, time, status, reason].join('|');
+  }
+  async function scanDuplicates(mode) {
+    const snap = await getDocs(scoped('status_updates'));
+    const groups = new Map();
+    snap.forEach(d => {
+      const data = d.data(), key = dupKey(data, mode), list = groups.get(key) || [];
+      let score = 0;                                     // higher = better record to KEEP
+      if (data.createdAt) score += 3;
+      if (data.updatedByEmail || data.updatedBy) score += 2;
+      if (data.downtimeHours != null && String(data.downtimeHours) !== '') score += 2;
+      if (data.actualFault || data.actionTaken) score += 1;
+      if (data.source && String(data.source).toLowerCase().indexOf('import') === -1) score += 1;
+      let ms = 0;
+      try { if (data.createdAt && typeof data.createdAt.toMillis === 'function') ms = data.createdAt.toMillis(); else if (data.changedAt) ms = new Date(data.changedAt).getTime() || 0; } catch (e) {}
+      list.push({ ref: d.ref, id: d.id, score, ms, data }); groups.set(key, list);
+    });
+    const toDelete = [], dupGroups = [];
+    groups.forEach((list, key) => {
+      if (list.length < 2) return;
+      list.sort((a, b) => b.score - a.score || a.ms - b.ms || String(a.id).localeCompare(String(b.id)));
+      dupGroups.push({ key, keep: list[0], copies: list.length });
+      for (let i = 1; i < list.length; i++) toDelete.push(list[i]);
+    });
+    return { total: snap.size, unique: groups.size, dupGroups, toDelete };
+  }
+  function cleanupUI() {
+    const st = document.getElementById('cleanup-status'), pv = document.getElementById('cleanup-preview');
+    const set = (bg, color, html) => { if (!st) return; st.style.display = 'block'; st.style.background = bg; st.style.color = color; st.innerHTML = html; };
+    return { set, preview: html => { if (pv) { pv.innerHTML = html; pv.style.display = html ? 'block' : 'none'; } }, mode: () => (document.getElementById('cleanup-mode') || {}).value || 'event' };
+  }
+  function previewHtml(res) {
+    const rows = res.dupGroups.sort((a, b) => b.copies - a.copies).slice(0, 12).map(g => {
+      const d = g.keep.data;
+      return '<tr><td>' + escapeHtml(d.equipmentId || d.locoNumber || '—') + '</td><td>' + escapeHtml(String(d.date || '').slice(0, 10)) + ' ' + escapeHtml(String(d.time || '').slice(0, 5)) + '</td><td>' + escapeHtml(d.status || '') + '</td><td style="white-space:normal">' + escapeHtml(String(d.reason || d.fault || '').slice(0, 70)) + '</td><td><strong>' + g.copies + '</strong></td></tr>';
+    }).join('');
+    return '<div style="font-weight:700;margin-bottom:.4rem">Preview — first ' + Math.min(12, res.dupGroups.length) + ' of ' + res.dupGroups.length + ' duplicated events (one record is kept in each)</div><div style="overflow:auto"><table style="min-width:520px"><thead><tr><th>Equipment</th><th>When</th><th>Status</th><th>Reason</th><th>Copies</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  window.scanDuplicateStatusUpdates = async function () {
+    const ui = cleanupUI();
+    if ((currentUserRole || '') !== 'admin') { showToast('Only admins can scan or clean duplicates', 'error'); return; }
+    ui.set('rgba(29,78,216,0.08)', 'var(--primary)', 'Scanning status_updates…'); ui.preview('');
     try {
-      const snap = await getDocs(scoped('status_updates'));
-      const groups = new Map(); // fingerprint -> [{ ref, data, score }]
-      snap.forEach(d => {
-        const data = d.data();
-        const fp = statusUpdateFingerprint(data);
-        const list = groups.get(fp) || [];
-        // Prefer: has createdAt, has updatedBy, not re-imported noise — score higher = keep
-        let score = 0;
-        if (data.createdAt) score += 3;
-        if (data.updatedByEmail || data.updatedBy) score += 2;
-        if (data.source && String(data.source).toLowerCase().indexOf('import') === -1) score += 1;
-        if (data.changedAt) score += 1;
-        // Prefer earlier createdAt when scores equal (stable audit)
-        let createdMs = 0;
-        try {
-          if (data.createdAt && typeof data.createdAt.toMillis === 'function') createdMs = data.createdAt.toMillis();
-          else if (data.changedAt) createdMs = new Date(data.changedAt).getTime() || 0;
-          else if (data.date) createdMs = new Date(String(data.date) + 'T' + String(data.time || '00:00')).getTime() || 0;
-        } catch (e) {}
-        list.push({ ref: d.ref, id: d.id, score, createdMs, data });
-        groups.set(fp, list);
-      });
-
-      let toDelete = [];
-      let uniqueGroups = 0;
-      let multiGroups = 0;
-      groups.forEach(list => {
-        uniqueGroups++;
-        if (list.length <= 1) return;
-        multiGroups++;
-        // Sort: highest score first, then earliest createdMs, then id
-        list.sort((a, b) => {
-          if (b.score !== a.score) return b.score - a.score;
-          if (a.createdMs !== b.createdMs) return a.createdMs - b.createdMs;
-          return String(a.id).localeCompare(String(b.id));
-        });
-        // Keep list[0], delete the rest
-        for (let i = 1; i < list.length; i++) toDelete.push(list[i]);
-      });
-
-      if (statusEl) {
-        statusEl.innerHTML = `Found <strong>${snap.size}</strong> records · <strong>${multiGroups}</strong> groups with duplicates · will delete <strong>${toDelete.length}</strong>…`;
+      const res = await scanDuplicates(ui.mode());
+      if (!res.toDelete.length) { ui.set('rgba(22,163,74,0.12)', 'var(--success)', '✅ Scanned <strong>' + res.total + '</strong> records — no duplicates found for this match level.'); return; }
+      ui.set('rgba(234,88,12,0.12)', 'var(--warning)', 'Scanned <strong>' + res.total + '</strong> records · <strong>' + res.dupGroups.length + '</strong> duplicated events · <strong>' + res.toDelete.length + '</strong> extra copies can be removed. Nothing has been deleted yet.');
+      ui.preview(previewHtml(res));
+    } catch (err) { console.error(err); ui.set('rgba(220,38,38,0.1)', 'var(--danger)', '❌ Scan failed: ' + escapeHtml(err.message || String(err))); }
+  };
+  window.cleanupDuplicateStatusUpdates = async function () {
+    if (!can('delete_equipment') && (currentUserRole || '') !== 'admin') { showToast('Only admins can clean up duplicates', 'error'); return; }
+    const ui = cleanupUI(), btn = document.getElementById('btn-cleanup-duplicates'), scanBtn = document.getElementById('btn-scan-duplicates');
+    if (btn) btn.disabled = true; if (scanBtn) scanBtn.disabled = true;
+    try {
+      ui.set('rgba(29,78,216,0.08)', 'var(--primary)', 'Scanning status_updates…'); ui.preview('');
+      const res = await scanDuplicates(ui.mode());
+      if (!res.toDelete.length) { ui.set('rgba(22,163,74,0.12)', 'var(--success)', '✅ No duplicates found for this match level. Database is clean.'); showToast('No duplicates found', 'success'); return; }
+      ui.preview(previewHtml(res));
+      if (!confirm('Delete ' + res.toDelete.length + ' duplicate status record(s)?\n\nOne record is kept for each of the ' + res.dupGroups.length + ' duplicated events. This cannot be undone.')) {
+        ui.set('rgba(100,116,139,0.12)', 'var(--text-2)', 'Cancelled — nothing was deleted.'); return;
       }
-
-      if (!toDelete.length) {
-        if (statusEl) {
-          statusEl.style.background = 'rgba(22,163,74,0.12)';
-          statusEl.style.color = 'var(--success)';
-          statusEl.innerHTML = '✅ No duplicates found. Database is clean.';
+      let deleted = 0, failed = 0, lastErr = '';
+      const BATCH = 400;
+      for (let i = 0; i < res.toDelete.length; i += BATCH) {
+        const chunk = res.toDelete.slice(i, i + BATCH);
+        try { const b = writeBatch(db); chunk.forEach(x => b.delete(x.ref)); await b.commit(); deleted += chunk.length; }
+        catch (e) {
+          lastErr = e.message || String(e);
+          for (const x of chunk) { try { await deleteDoc(x.ref); deleted++; } catch (err) { failed++; lastErr = err.message || String(err); console.warn('Failed to delete', x.id, err); } }
         }
-        showToast('No duplicates found', 'success');
-        if (btn) btn.disabled = false;
-        return;
+        ui.set('rgba(29,78,216,0.08)', 'var(--primary)', 'Deleting… <strong>' + deleted + '</strong> removed, <strong>' + failed + '</strong> failed (' + Math.min(i + BATCH, res.toDelete.length) + '/' + res.toDelete.length + ')');
       }
-
-      let deleted = 0, failed = 0;
-      const BATCH_SIZE = 400;
-      for (let i = 0; i < toDelete.length; i += BATCH_SIZE) {
-        const chunk = toDelete.slice(i, i + BATCH_SIZE);
-        try {
-          const batch = writeBatch(db);
-          chunk.forEach(item => batch.delete(item.ref));
-          await batch.commit();
-          deleted += chunk.length;
-        } catch (e) {
-          // Fallback sequential for this chunk
-          for (const item of chunk) {
-            try { await deleteDoc(item.ref); deleted++; }
-            catch (err) { failed++; console.warn('Failed to delete', item.id, err); }
-          }
-        }
-        if (statusEl) {
-          statusEl.innerHTML = `Deleting… <strong>${deleted}</strong> removed, <strong>${failed}</strong> failed (${Math.min(i + BATCH_SIZE, toDelete.length)}/${toDelete.length})`;
-        }
-      }
-
-      if (statusEl) {
-        statusEl.style.background = failed ? 'rgba(234,88,12,0.12)' : 'rgba(22,163,74,0.12)';
-        statusEl.style.color = failed ? 'var(--warning)' : 'var(--success)';
-        statusEl.innerHTML = `🎉 Cleanup complete. Deleted <strong>${deleted}</strong> duplicate record(s).` +
-          (failed ? ` <strong>${failed}</strong> failed.` : '') +
-          ` Unique events kept: <strong>${uniqueGroups}</strong>.`;
-      }
-      showToast(`Removed ${deleted} duplicate status updates`, 'success');
-      // Live listener will refresh updates automatically
-      if (typeof populateDashboard === 'function') populateDashboard();
-      if (typeof refreshTextMiningInsights === 'function') refreshTextMiningInsights();
+      ui.set(failed ? 'rgba(234,88,12,0.12)' : 'rgba(22,163,74,0.12)', failed ? 'var(--warning)' : 'var(--success)',
+        '🎉 Cleanup complete. Deleted <strong>' + deleted + '</strong> duplicate record(s); kept <strong>' + res.unique + '</strong> unique events.' +
+        (failed ? ' <strong>' + failed + '</strong> could not be deleted' + (/permission|insufficient/i.test(lastErr) ? ' — Firestore rules do not allow this account to delete (' + escapeHtml(lastErr) + ').' : ': ' + escapeHtml(lastErr)) : ''));
+      showToast('Removed ' + deleted + ' duplicate status update(s)' + (failed ? ', ' + failed + ' failed' : ''), failed ? 'error' : 'success');
+      try { if (typeof logAudit === 'function') logAudit('cleanup_duplicates', 'Deleted ' + deleted + ' (mode ' + ui.mode() + ')', ''); } catch (e) {}
+      // Refresh screens separately so a display error can never be reported as a failed cleanup
+      try { if (typeof refreshCurrentView === 'function') refreshCurrentView(); } catch (e) { console.warn('refresh after cleanup', e); }
+      try { if (typeof refreshTextMiningInsights === 'function') refreshTextMiningInsights(); } catch (e) { console.warn('text mining refresh', e); }
     } catch (err) {
       console.error(err);
-      if (statusEl) {
-        statusEl.style.background = 'rgba(220,38,38,0.1)';
-        statusEl.style.color = 'var(--danger)';
-        statusEl.innerHTML = '❌ Cleanup failed: ' + (err.message || String(err));
-      }
+      ui.set('rgba(220,38,38,0.1)', 'var(--danger)', '❌ Cleanup failed: ' + escapeHtml(err.message || String(err)));
       showToast('Cleanup failed: ' + (err.message || String(err)), 'error');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
+    } finally { if (btn) btn.disabled = false; if (scanBtn) scanBtn.disabled = false; }
   };
 
   window.importSelectedRows = async function() {
