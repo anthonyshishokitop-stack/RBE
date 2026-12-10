@@ -1010,6 +1010,8 @@
     .mw-d{background:var(--surface-2);border:1px solid var(--border-light);border-radius:9px;padding:.4rem .6rem}
     .mw-d span,.mw-scope span{display:block;font-size:.64rem;font-weight:700;text-transform:uppercase;color:var(--text-3);letter-spacing:.03em}
     .mw-d b{font-size:.86rem}
+    .mw-locked{background:var(--surface-2)!important;color:var(--text-2);cursor:not-allowed}
+    .mw-hint.mw-warn{color:var(--danger);font-weight:600}
     .mw-scope{background:var(--primary-soft);border-radius:9px;padding:.5rem .7rem;font-size:.84rem;margin-bottom:.7rem;line-height:1.45}
     .mw-hint{font-size:.76rem;color:var(--primary-600);margin-top:.3rem;min-height:1em}
     .mw-form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
@@ -1582,7 +1584,7 @@
           <div class="header-bar">
             <h1>Maintenance Schedule</h1>
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
-              <button class="btn btn-primary" onclick="openModal('add-maint-modal');setTimeout(function(){var e=document.getElementById('m-repeat');if(e)e.dispatchEvent(new Event('change'));},0)">+ Add Task</button>
+              <button class="btn btn-primary" onclick="maintOpenAdd()">+ Add Task</button>
               <button class="btn btn-primary" onclick="exportMaintExcel()"><i class="fas fa-file-excel"></i> Excel</button>
               <button class="btn btn-primary" onclick="exportMaintPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
             </div>
@@ -1590,7 +1592,7 @@
           <div class="card" id="weekly-planned-maintenance" style="margin-bottom:1rem;">
             <div class="ri-head"><div><h2><i class="fas fa-calendar-week"></i> Weekly maintenance calendar</h2>
               <p style="color:var(--text-3);font-size:.84rem;margin-top:.2rem;">Planned services by day and time for the selected shaft. <strong>Fixed weekly services</strong> repeat on the same day and time every week. Click a service to mark it done, edit it or open the equipment.</p></div>
-              <div class="ri-actions"><button class="btn btn-primary" type="button" onclick="openModal('add-maint-modal')"><i class="fas fa-plus"></i> Add task</button>
+              <div class="ri-actions"><button class="btn btn-primary" type="button" onclick="maintOpenAdd()"><i class="fas fa-plus"></i> Add task</button>
               <button class="btn btn-primary" type="button" onclick="exportWeeklyMaintenancePDF()"><i class="fas fa-file-pdf"></i> Week PDF</button>
               <button class="btn btn-primary" type="button" onclick="exportWeeklyMaintenanceExcel()"><i class="fas fa-file-excel"></i> Week Excel</button></div></div>
             <div class="mw-toolbar">
@@ -1614,8 +1616,8 @@
             <button type="button" class="btn" style="padding:0.4rem 0.85rem;background:var(--surface);border:1px solid var(--border);" onclick="clearQuickFind('maint-table','qf-maint')">Clear</button>
           </div>
           <div style="overflow-x:auto;">
-            <table id="maint-table" style="min-width:1100px;">
-              <thead><tr><th>Equipment</th><th>Shaft</th><th>Service / work scope</th><th>Repeat / interval</th><th>Last Done</th><th>Next due</th><th>Time</th><th>Days Left</th><th>Source</th><th>Actions</th></tr></thead>
+            <table id="maint-table" style="min-width:1250px;">
+              <thead><tr><th>Equipment</th><th>Shaft</th><th>Workplace</th><th>Service / work scope</th><th>Repeat / interval</th><th>Last Done</th><th>Next due</th><th>Time</th><th>Days Left</th><th>Source</th><th>Actions</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -2085,6 +2087,7 @@
  
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <datalist id="loco-list"></datalist>
+  <datalist id="maint-wp-list"></datalist>
 
   <!-- MODALS -->
   <div id="edit-equipment-modal" class="modal">
@@ -2126,7 +2129,8 @@
       <form id="edit-maint-form">
         <input type="hidden" id="edit-index">
         <div class="form-group"><label>Equipment ID</label><input id="edit-equipment" list="loco-list" required autocomplete="off"></div>
-        <div class="form-group" id="edit-shaft-wrap" style="display:none"><label>Shaft <span style="color:var(--danger)">*</span></label><select id="edit-shaft"></select><div class="mw-hint">This ID is not in the equipment register, so choose its shaft.</div></div>
+        <div class="form-group" id="edit-shaft-wrap"><label>Shaft <span style="color:var(--danger)">*</span></label><select id="edit-shaft" required></select><div class="mw-hint" id="edit-shaft-hint"></div></div>
+        <div class="form-group" id="edit-workplace-wrap"><label>Workplace <span style="color:var(--danger)">*</span></label><input id="edit-workplace" type="text" list="maint-wp-list" autocomplete="off" required placeholder="e.g. 21, 16L, Tip area"><div class="mw-hint" id="edit-workplace-hint"></div></div>
         <div class="form-group"><label>Task</label><input id="edit-task" type="text" required></div>
         <div class="form-group"><label>Repeat</label><select id="edit-repeat"><option value="none">Interval-based / one-off</option><option value="weekly">Fixed weekly service (same day &amp; time every week)</option></select><div id="edit-weekday-hint" class="mw-hint"></div></div>
         <div class="form-group" id="edit-interval-wrap"><label>Interval</label><select id="edit-interval"><option>weekly</option><option>monthly</option><option>quarterly</option></select></div>
@@ -2153,7 +2157,8 @@
       <form id="add-maint-form">
         
         <div class="form-group"><label>Equipment ID</label><input id="m-equipment" list="loco-list" required autocomplete="off"></div>
-        <div class="form-group" id="m-shaft-wrap" style="display:none"><label>Shaft <span style="color:var(--danger)">*</span></label><select id="m-shaft"></select><div class="mw-hint">This ID is not in the equipment register, so choose its shaft.</div></div>
+        <div class="form-group" id="m-shaft-wrap"><label>Shaft <span style="color:var(--danger)">*</span></label><select id="m-shaft" required></select><div class="mw-hint" id="m-shaft-hint"></div></div>
+        <div class="form-group" id="m-workplace-wrap"><label>Workplace <span style="color:var(--danger)">*</span></label><input id="m-workplace" type="text" list="maint-wp-list" autocomplete="off" required placeholder="e.g. 21, 16L, Tip area"><div class="mw-hint" id="m-workplace-hint"></div></div>
         <div class="form-group"><label>Task</label><input id="m-task" type="text" required></div>
         <div class="form-group"><label>Repeat</label><select id="m-repeat"><option value="none">Interval-based / one-off</option><option value="weekly">Fixed weekly service (same day &amp; time every week)</option></select><div id="m-weekday-hint" class="mw-hint"></div></div>
         <div class="form-group" id="m-interval-wrap"><label>Interval</label><select id="m-interval"><option>weekly</option><option>monthly</option><option>quarterly</option></select></div>
@@ -6123,6 +6128,15 @@
   const mAnchor = m => String((m && (m.startDate || m.dueDate)) || '').slice(0, 10);
   const compKey = date => 'd' + String(date).replace(/-/g, '');
   const maintById = id => (maintenance || []).find(m => m.id === id);
+  /** Workplace of a maintenance task: stored on the task, else taken from the equipment profile (Work Place / Level). */
+  function maintWorkplace(m) {
+    if (!m) return '';
+    if (m.workplace && String(m.workplace).trim()) return String(m.workplace).trim();
+    const n = normaliseEquipId(m.equipment || m.equipmentId), ms = normaliseShaftName(m.shaft);
+    const list = (equipment || []).filter(e => normaliseEquipId(e.id) === n);
+    const eq = list.find(e => ms && normaliseShaftName(e.shaft) === ms) || list[0];
+    return eq ? String(eq.level || eq.workPlace || '').trim() : '';
+  }
   function timeRange(t, dur) {
     if (!t) return 'Time not set';
     const a = t.split(':').map(Number), e = new Date(2000, 0, 1, a[0], a[1] + Math.round(dur * 60));
@@ -6180,7 +6194,7 @@
       const eqId = m.equipment || m.equipmentId || '—';
       const common = {
         m, id: m.id || '', equipment: eqId, label: (typeof displayEquipId === 'function' ? displayEquipId(eqId) : eqId) || eqId,
-        shaft: m.shaft || (eq && eq.shaft) || '—', task: m.task || m.description || 'Service', scope: m.serviceDescription || '',
+        shaft: m.shaft || (eq && eq.shaft) || '—', workplace: maintWorkplace(m) || '—', task: m.task || m.description || 'Service', scope: m.serviceDescription || '',
         responsible: m.responsiblePerson || m.assignedTo || m.artisan || m.technician || 'Not recorded',
         interval: isWeekly(m) ? 'Fixed weekly' : (m.interval || m.frequency || '—'), lastDone: m.lastDone || '—',
         time: mTime(m), dur: mDur(m), weekly: isWeekly(m)
@@ -6203,6 +6217,7 @@
     return `<button type="button" class="mw-card st-${stCls(r.status)}" onclick="openMaintOccurrence('${escJs(r.id)}','${r.date}')" title="${escapeHtml(r.task)}">
       <div class="mw-time">${escapeHtml(r.range)}${r.weekly ? ' <i class="fas fa-rotate" title="Fixed weekly service"></i>' : ''}</div>
       <div class="mw-eq">${escapeHtml(r.label)} <small>${escapeHtml(r.shaft)}</small></div>
+      <div class="mw-meta"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(r.workplace)}</div>
       <div class="mw-task">${escapeHtml(r.task)}</div>
       <div class="mw-meta"><i class="fas fa-user"></i> ${escapeHtml(r.responsible)}</div>
       <span class="mw-chip">${escapeHtml(r.status)}</span></button>`;
@@ -6231,7 +6246,7 @@
       const ds = ymd(d), items = layoutDay(timed.filter(r => r.date === ds));
       const evs = items.map(x => {
         const top = Math.max(0, (x.s - minH * 60) / 60 * HP), h = Math.max(30, Math.min((x.e - x.s) / 60 * HP, H - top));
-        return `<button type="button" class="mw-ev st-${stCls(x.r.status)}" style="top:${top}px;height:${h}px;left:calc(${x.lane} * 100% / ${x.n});width:calc(100% / ${x.n} - 3px)" onclick="openMaintOccurrence('${escJs(x.r.id)}','${x.r.date}')" title="${escapeHtml(x.r.task)}"><b>${escapeHtml(x.r.range)}</b> ${x.r.weekly ? '<i class="fas fa-rotate"></i>' : ''}<br>${escapeHtml(x.r.label)}<small>${escapeHtml(x.r.task.slice(0, 40))}</small></button>`;
+        return `<button type="button" class="mw-ev st-${stCls(x.r.status)}" style="top:${top}px;height:${h}px;left:calc(${x.lane} * 100% / ${x.n});width:calc(100% / ${x.n} - 3px)" onclick="openMaintOccurrence('${escJs(x.r.id)}','${x.r.date}')" title="${escapeHtml(x.r.task + ' · ' + x.r.shaft + ' · ' + x.r.workplace)}"><b>${escapeHtml(x.r.range)}</b> ${x.r.weekly ? '<i class="fas fa-rotate"></i>' : ''}<br>${escapeHtml(x.r.label)}<small>${escapeHtml((x.r.workplace !== '—' ? x.r.workplace + ' · ' : '') + x.r.task.slice(0, 40))}</small></button>`;
       }).join('');
       const line = ds === todayS && nowMin >= minH * 60 && nowMin <= maxH * 60 ? `<div class="mw-now" style="top:${(nowMin - minH * 60) / 60 * HP}px"></div>` : '';
       return `<div class="mw-gc${ds === todayS ? ' today' : ''}" style="height:${H}px;background-size:100% ${HP}px">${evs}${line}</div>`;
@@ -6259,8 +6274,8 @@
     }
     if (MW.view === 'grid') { host.innerHTML = gridHtml(rows, wr, todayS); return; }
     if (MW.view === 'list') {
-      host.innerHTML = `<div class="ri-tbl"><table style="min-width:980px"><thead><tr><th>Day</th><th>Date</th><th>Time</th><th>Equipment</th><th>Shaft</th><th>Service / work scope</th><th>Repeat</th><th>Responsible</th><th>Status</th></tr></thead><tbody>` +
-        rows.map(r => `<tr class="row-clickable" onclick="openMaintOccurrence('${escJs(r.id)}','${r.date}')"><td>${DOW[r.dow].slice(0, 3)}</td><td>${r.date}</td><td style="white-space:nowrap">${escapeHtml(r.range)}</td><td><strong>${escapeHtml(r.label)}</strong></td><td>${escapeHtml(r.shaft)}</td><td style="white-space:normal;min-width:220px">${escapeHtml([r.task, r.scope || 'Detailed scope not recorded'].join(' — '))}</td><td>${escapeHtml(r.interval)}</td><td>${escapeHtml(r.responsible)}</td><td><span class="mw-chip st-${stCls(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('') + '</tbody></table></div>';
+      host.innerHTML = `<div class="ri-tbl"><table style="min-width:1080px"><thead><tr><th>Day</th><th>Date</th><th>Time</th><th>Equipment</th><th>Shaft</th><th>Workplace</th><th>Service / work scope</th><th>Repeat</th><th>Responsible</th><th>Status</th></tr></thead><tbody>` +
+        rows.map(r => `<tr class="row-clickable" onclick="openMaintOccurrence('${escJs(r.id)}','${r.date}')"><td>${DOW[r.dow].slice(0, 3)}</td><td>${r.date}</td><td style="white-space:nowrap">${escapeHtml(r.range)}</td><td><strong>${escapeHtml(r.label)}</strong></td><td>${escapeHtml(r.shaft)}</td><td>${escapeHtml(r.workplace)}</td><td style="white-space:normal;min-width:220px">${escapeHtml([r.task, r.scope || 'Detailed scope not recorded'].join(' — '))}</td><td>${escapeHtml(r.interval)}</td><td>${escapeHtml(r.responsible)}</td><td><span class="mw-chip st-${stCls(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('') + '</tbody></table></div>';
       return;
     }
     host.innerHTML = '<div class="mw-board">' + wr.days.map(d => {
@@ -6278,10 +6293,10 @@
     if (!window.XLSX) { showToast('Excel export library is unavailable', 'error'); return; }
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(rows.map(r => ({
-      'Day': DOW[r.dow], 'Planned date': r.date, 'Start time': r.time || 'Not set', 'Time slot': r.range, 'Equipment ID': r.equipment, 'Shaft': r.shaft,
+      'Day': DOW[r.dow], 'Planned date': r.date, 'Start time': r.time || 'Not set', 'Time slot': r.range, 'Equipment ID': r.equipment, 'Shaft': r.shaft, 'Workplace': r.workplace,
       'Service / work scope': [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), 'Repeat': r.interval, 'Last completed': r.lastDone, 'Responsible person': r.responsible, 'Work status': r.status
     })));
-    ws['!cols'] = [{ wch: 11 }, { wch: 12 }, { wch: 10 }, { wch: 13 }, { wch: 18 }, { wch: 16 }, { wch: 48 }, { wch: 14 }, { wch: 14 }, { wch: 24 }, { wch: 14 }];
+    ws['!cols'] = [{ wch: 11 }, { wch: 12 }, { wch: 10 }, { wch: 13 }, { wch: 18 }, { wch: 16 }, { wch: 20 }, { wch: 48 }, { wch: 14 }, { wch: 14 }, { wch: 24 }, { wch: 14 }];
     XLSX.utils.book_append_sheet(wb, ws, 'Weekly Service Plan');
     XLSX.writeFile(wb, 'RBE_Weekly_Planned_Maintenance_' + ymd(weekRange(MW.offset).mon) + '.xlsx');
   };
@@ -6297,8 +6312,8 @@
     doc.setTextColor(15, 23, 42);
     if (typeof doc.autoTable !== 'function') { showToast('PDF table component is unavailable', 'error'); return; }
     doc.autoTable({
-      startY: 28, head: [['Day', 'Date', 'Time', 'Equipment', 'Shaft', 'Service / work scope', 'Repeat', 'Responsible person', 'Status']],
-      body: rows.map(r => [DOW[r.dow].slice(0, 3), r.date, r.range, r.label, r.shaft, [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), r.interval, r.responsible, r.status]),
+      startY: 28, head: [['Day', 'Date', 'Time', 'Equipment', 'Shaft', 'Workplace', 'Service / work scope', 'Repeat', 'Responsible person', 'Status']],
+      body: rows.map(r => [DOW[r.dow].slice(0, 3), r.date, r.range, r.label, r.shaft, r.workplace, [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), r.interval, r.responsible, r.status]),
       styles: { font: 'helvetica', fontSize: 7, cellPadding: 2.5, overflow: 'linebreak' }, headStyles: { fillColor: [12, 74, 110], textColor: 255, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [241, 245, 249] }, margin: { left: 10, right: 10, bottom: 15 },
       didDrawPage: () => { const h = doc.internal.pageSize.getHeight(); doc.setFontSize(7); doc.setTextColor(100, 116, 139); doc.text('RBE operational planning report | Verify work execution against approved work orders.', 10, h - 7); }
@@ -6327,14 +6342,14 @@
       const escEq = escJs(m.equipment || ''), escId = escJs(m.id || '');
       const day = next && isWeekly(m) ? ' <small style="color:var(--text-3)">(' + DOW[parseYmd(next).getDay()].slice(0, 3) + ')</small>' : '';
       return `<tr class="row-clickable" onclick="openMaintRowActions('${escEq}','${escId}')" title="Click for actions">
-        <td>${escapeHtml(m.equipment || m.equipmentId || '—')}</td><td>${escapeHtml(m.shaft || (eq && eq.shaft) || '—')}</td>
+        <td>${escapeHtml(m.equipment || m.equipmentId || '—')}</td><td>${escapeHtml(m.shaft || (eq && eq.shaft) || '—')}</td><td>${escapeHtml(maintWorkplace(m) || '—')}</td>
         <td style="white-space:normal;min-width:220px">${escapeHtml([m.task || m.description || 'Service', m.serviceDescription || 'Detailed scope not recorded'].join(' — '))}</td>
         <td>${escapeHtml(isWeekly(m) ? 'Fixed weekly' : (m.interval || m.frequency || '-'))}</td><td>${escapeHtml(m.lastDone || m.lastService || '-')}</td>
         <td>${escapeHtml(next || '-')}${day}</td><td style="white-space:nowrap">${t ? escapeHtml(timeRange(t, mDur(m))) : '<span style="color:var(--text-3)">Not set</span>'}</td><td>${disp}</td><td>${source}</td>
         <td style="color:var(--text-3);font-size:0.85rem;"><i class="fas fa-ellipsis-h"></i> Actions</td></tr>`;
     });
     if (!rows.length) {
-      if (tb) tb.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:16px;">No maintenance tasks yet. Use <strong>+ Add Task</strong> to plan one.</td></tr>';
+      if (tb) tb.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:16px;">No maintenance tasks yet. Use <strong>+ Add Task</strong> to plan one.</td></tr>';
       setSummaryBar('maint-summary-bar', '');
       return;
     }
@@ -6352,7 +6367,7 @@
     const eqId = m.equipment || m.equipmentId || '', escEq = escJs(eqId), escId = escJs(m.id);
     const canEdit = can('maint') || (currentUserRole || '') === 'admin';
     const row = (k, v) => `<div class="mw-d"><span>${k}</span><b>${v}</b></div>`;
-    const detail = `<div class="mw-detail">${row('Equipment', escapeHtml(typeof displayEquipId === 'function' ? displayEquipId(eqId) : eqId))}${row('Shaft', escapeHtml(m.shaft || '—'))}${row('Date', escapeHtml(DOW[parseYmd(ds).getDay()] + ' ' + ds))}${row('Time', escapeHtml(t ? timeRange(t, mDur(m)) : 'Not set'))}${row('Repeat', isWeekly(m) ? 'Fixed weekly — every ' + DOW[parseYmd(mAnchor(m) || ds).getDay()] + (t ? ' at ' + t : '') : escapeHtml(m.interval || '—'))}${row('Status', '<span class="mw-chip st-' + stCls(st) + '">' + escapeHtml(st) + '</span>')}${row('Responsible', escapeHtml(m.responsiblePerson || 'Not recorded'))}${row('Last completed', escapeHtml(m.lastDone || '—'))}</div>
+    const detail = `<div class="mw-detail">${row('Equipment', escapeHtml(typeof displayEquipId === 'function' ? displayEquipId(eqId) : eqId))}${row('Shaft', escapeHtml(m.shaft || '—'))}${row('Workplace', escapeHtml(maintWorkplace(m) || '—'))}${row('Date', escapeHtml(DOW[parseYmd(ds).getDay()] + ' ' + ds))}${row('Time', escapeHtml(t ? timeRange(t, mDur(m)) : 'Not set'))}${row('Repeat', isWeekly(m) ? 'Fixed weekly — every ' + DOW[parseYmd(mAnchor(m) || ds).getDay()] + (t ? ' at ' + t : '') : escapeHtml(m.interval || '—'))}${row('Status', '<span class="mw-chip st-' + stCls(st) + '">' + escapeHtml(st) + '</span>')}${row('Responsible', escapeHtml(m.responsiblePerson || 'Not recorded'))}${row('Last completed', escapeHtml(m.lastDone || '—'))}</div>
       <div class="mw-scope"><span>Service scope</span>${escapeHtml(m.serviceDescription || 'Detailed scope not recorded')}</div>`;
     const btns = [];
     if (canEdit && st !== 'Completed') btns.push(`<button type="button" class="btn btn-success" style="width:100%;" onclick="closeModal('row-actions-modal');maintMarkDone('${escId}','${ds}');"><i class="fas fa-check"></i> Mark this service done</button>`);
@@ -6398,6 +6413,53 @@
 
   /* ---------- add / edit forms ---------- */
   function shaftListForForm() { return [...new Set((equipment || []).map(e => normaliseShaftName(e.shaft)).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); }
+  function maintShaftOptions() {
+    const set = new Set(), sf = document.getElementById('shaft-filter');
+    if (sf) Array.from(sf.options).forEach(o => { if (o.value) set.add(o.value); });
+    if (!set.size) shaftListForForm().forEach(x => set.add(x));
+    return [...set];
+  }
+  function maintFillShaftSelect(sel, extra) {
+    const cur = sel.value, list = maintShaftOptions();
+    [extra, cur].forEach(v => { v = normaliseShaftName(v); if (v && !list.includes(v)) list.push(v); });
+    list.sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+    sel.innerHTML = '<option value="">Select shaft…</option>' + list.map(x => '<option value="' + escapeHtml(x) + '">' + escapeHtml(x) + '</option>').join('');
+    if (cur) sel.value = cur;
+  }
+  /**
+   * Works out how a maintenance task links to a shaft and workplace.
+   *  - Add form + shaft filter active  -> shaft is locked to the filter.
+   *  - "All shafts"                    -> shaft comes from the equipment register (or ID) when known, otherwise it must be chosen.
+   *  - Workplace                       -> comes from the equipment profile (Work Place / Level) when recorded, otherwise it must be typed.
+   */
+  function maintLink(p, equipId, shaftNow) {
+    const scope = p === 'm-' && currentShaftFilter ? normaliseShaftName(currentShaftFilter) : '';
+    const cands = equipId ? (equipment || []).filter(e => normaliseEquipId(e.id) === normaliseEquipId(equipId)) : [];
+    const st = (equipId && typeof parseStructuredEquipId === 'function') ? parseStructuredEquipId(equipId) : null;
+    const stShaft = st && st.shaft ? normaliseShaftName(st.shaft) : '';
+    const out = { shaft: '', shaftNote: '', warn: '', wp: '', wpNote: '', eq: null };
+    if (scope) {
+      out.shaft = scope; out.shaftNote = 'Linked to the selected shaft filter: ' + scope + '.';
+      out.eq = cands.find(e => normaliseShaftName(e.shaft) === scope) || null;
+      if (!out.eq && cands.length) out.warn = equipId + ' is registered under ' + [...new Set(cands.map(e => normaliseShaftName(e.shaft) || 'no shaft'))].join(' / ') + ', not ' + scope + '. Clear the shaft filter or pick equipment from this shaft.';
+      else if (!out.eq && stShaft && stShaft !== scope) out.warn = equipId + ' belongs to ' + stShaft + ', not ' + scope + '. Clear the shaft filter or pick equipment from this shaft.';
+    } else {
+      const chosen = normaliseShaftName(shaftNow);
+      if (cands.length === 1) {
+        out.eq = cands[0];
+        const s1 = normaliseShaftName(cands[0].shaft);
+        if (s1) { out.shaft = s1; out.shaftNote = 'Linked from the equipment register: ' + s1 + '.'; }
+      } else if (cands.length > 1) {
+        out.eq = chosen ? (cands.find(e => normaliseShaftName(e.shaft) === chosen) || null) : null;
+        out.shaftNote = 'This ID exists on more than one shaft — choose the shaft.';
+      } else if (stShaft) { out.shaft = stShaft; out.shaftNote = 'Linked from the equipment ID: ' + stShaft + '.'; }
+    }
+    const wp = out.eq ? String(out.eq.level || out.eq.workPlace || '').trim() : '';
+    if (wp) { out.wp = wp; out.wpNote = 'Linked from the equipment profile.'; }
+    else if (out.eq) out.wpNote = 'No workplace is recorded on the equipment profile — enter it here.';
+    else out.wpNote = 'Required — enter the workplace (level / section) where this service is done.';
+    return out;
+  }
   function syncMaintForm(p) {
     const g = id => document.getElementById(p + id);
     const weekly = g('repeat') && g('repeat').value === 'weekly', due = g('due') && g('due').value;
@@ -6409,16 +6471,43 @@
       else if (weekly) hint.innerHTML = '<i class="fas fa-rotate"></i> Pick the first service date and time — it will repeat on that weekday and time every week.';
       else hint.textContent = '';
     }
-    const eq = g('equipment') || document.getElementById('m-equipment');
-    const wrap = g('shaft-wrap'), sel = g('shaft');
-    if (wrap && sel && eq) {
-      const resolved = resolveShaftForEquipment(String(eq.value || '').trim(), '');
-      if (!sel.dataset.filled) { sel.innerHTML = '<option value="">Select shaft…</option>' + shaftListForForm().map(s => '<option>' + escapeHtml(s) + '</option>').join(''); sel.dataset.filled = '1'; }
-      wrap.style.display = (eq.value && !resolved) ? '' : 'none';
+    const eqIn = g('equipment') || document.getElementById('m-equipment');
+    const sel = g('shaft'), wpIn = g('workplace');
+    if (sel && eqIn) {
+      const link = maintLink(p, String(eqIn.value || '').trim(), sel.dataset.auto === '1' ? '' : sel.value);
+      // --- Shaft: locked to the shaft filter / equipment register, otherwise the user must choose it
+      if (link.shaft) {
+        maintFillShaftSelect(sel, link.shaft);
+        sel.value = link.shaft; sel.disabled = true; sel.dataset.auto = '1'; sel.classList.add('mw-locked');
+      } else {
+        const keep = sel.dataset.auto === '1' ? '' : sel.value;
+        maintFillShaftSelect(sel, keep);
+        sel.value = keep; sel.disabled = false; sel.dataset.auto = ''; sel.classList.remove('mw-locked');
+      }
+      sel.required = true;
+      const sh = g('shaft-hint');
+      if (sh) { sh.classList.toggle('mw-warn', !!link.warn); sh.textContent = link.warn || link.shaftNote || 'Required — choose the shaft this task belongs to.'; }
+      // --- Workplace: linked from the equipment profile when it has one, otherwise required
+      if (wpIn) {
+        if (link.wp) { wpIn.value = link.wp; wpIn.readOnly = true; wpIn.dataset.auto = '1'; wpIn.classList.add('mw-locked'); }
+        else { if (wpIn.dataset.auto === '1') wpIn.value = ''; wpIn.readOnly = false; wpIn.dataset.auto = ''; wpIn.classList.remove('mw-locked'); }
+        wpIn.required = true;
+        const wh = g('workplace-hint');
+        if (wh) wh.textContent = link.wpNote;
+        const dl = document.getElementById('maint-wp-list');
+        if (dl) {
+          const want = normaliseShaftName(sel.value);
+          const lv = [...new Set((equipment || []).filter(e => !want || normaliseShaftName(e.shaft) === want).map(e => String(e.level || e.workPlace || '').trim()).filter(Boolean))].sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
+          dl.innerHTML = lv.map(v => '<option value="' + escapeHtml(v) + '">').join('');
+        }
+      }
     }
   }
+  window.syncMaintForm = syncMaintForm;
+  /** Opens the Add Task form and links it to the active shaft filter straight away. */
+  window.maintOpenAdd = function () { openModal('add-maint-modal'); syncMaintForm('m-'); };
   ['m-', 'edit-'].forEach(p => {
-    ['repeat', 'due', 'time', 'equipment'].forEach(f => {
+    ['repeat', 'due', 'time', 'equipment', 'shaft'].forEach(f => {
       const el = document.getElementById(p + f); if (!el) return;
       el.addEventListener(f === 'repeat' ? 'change' : 'input', () => syncMaintForm(p));
       el.addEventListener('change', () => syncMaintForm(p));
@@ -6429,30 +6518,34 @@
     const repeat = g('repeat').value, weekly = repeat === 'weekly';
     const equip = String(g('equipment').value || '').trim();
     const due = g('due').value, time = normTime(g('time').value);
-    const shaft = resolveShaftForEquipment(equip, '') || (g('shaft') ? g('shaft').value : '') || '';
+    const link = maintLink(p, equip, g('shaft') && g('shaft').dataset.auto !== '1' ? g('shaft').value : '');
+    const shaft = normaliseShaftName(link.shaft || (g('shaft') ? g('shaft').value : '') || '');
+    const workplace = String(link.wp || (g('workplace') ? g('workplace').value : '') || '').trim();
     const data = {
       equipment: equip, task: String(g('task').value || '').trim(), recurrence: weekly ? 'weekly' : 'none',
       interval: weekly ? 'weekly' : g('interval').value, lastDone: g('last').value || '', dueDate: due, dueTime: time,
       durationHours: Number(g('duration').value) || 1,
       serviceDescription: g('service-description').value.trim(), responsiblePerson: g('responsible').value.trim(),
-      workStatus: g('work-status').value, shaft: shaft
+      workStatus: g('work-status').value, shaft: shaft, workplace: workplace
     };
     if (weekly) { data.startDate = due; data.weekday = due ? parseYmd(due).getDay() : null; } else { data.startDate = ''; data.weekday = null; }
     return data;
   }
-  function validateMaintData(data, isNew) {
+  function validateMaintData(data, isNew, p) {
     if (!data.equipment) return 'Equipment ID is required.';
     if (!data.task) return 'Task is required.';
     if (!data.dueDate) return 'Planned service date is required.';
     if (!data.dueTime) return 'Planned start time is required (e.g. 06:00).';
     if (!data.serviceDescription) return 'Detailed service scope is required.';
     if (data.recurrence !== 'weekly' && !data.lastDone) return 'Last completed date is required for interval-based tasks.';
-    if (!data.shaft && (currentUserRole || '') !== 'admin') return 'Cannot determine the shaft for this equipment. Pick it from the equipment list or choose a shaft.';
+    if (!data.shaft) return 'Shaft is required — choose the shaft this maintenance task belongs to.';
+    if (!data.workplace) return 'Workplace is required — enter the workplace (level / section) for this service.';
+    if (p) { const lk = maintLink(p, data.equipment, data.shaft); if (lk.warn) return lk.warn; }
     return '';
   }
   document.getElementById('add-maint-form').addEventListener('submit', e => {
     e.preventDefault();
-    const data = readMaintForm('m-'), err = validateMaintData(data, true);
+    const data = readMaintForm('m-'), err = validateMaintData(data, true, 'm-');
     if (err) { showToast(err, 'error'); return; }
     data.source = 'manual'; data.createdAt = new Date().toISOString(); data.createdBy = getActor().email;
     const tmp = Object.assign({ id: 'tmp-' + Date.now() }, data);
@@ -6476,14 +6569,16 @@
     set('interval', m.interval && m.interval !== 'weekly' || !isWeekly(m) ? (m.interval || 'monthly') : 'weekly'); set('last', m.lastDone || '');
     set('due', isWeekly(m) ? (mAnchor(m) || resolveMaintDue(m)) : resolveMaintDue(m)); set('time', mTime(m) || ''); set('duration', String(mDur(m)));
     set('service-description', m.serviceDescription || ''); set('responsible', m.responsiblePerson || ''); set('work-status', m.workStatus || 'Scheduled');
-    const sel = document.getElementById('edit-shaft'); if (sel) { sel.dataset.filled = ''; }
-    syncMaintForm('edit-'); if (sel && m.shaft) sel.value = m.shaft;
+    const sel = document.getElementById('edit-shaft'), wpIn = document.getElementById('edit-workplace');
+    if (sel) { sel.dataset.auto = ''; sel.disabled = false; maintFillShaftSelect(sel, m.shaft); sel.value = normaliseShaftName(m.shaft) || ''; }
+    if (wpIn) { wpIn.dataset.auto = ''; wpIn.readOnly = false; wpIn.value = maintWorkplace(m); }
+    syncMaintForm('edit-');
     openModal('edit-modal');
   }
   window.openEditMaint = openEditMaint;
   document.getElementById('edit-maint-form').addEventListener('submit', async e => {
     e.preventDefault();
-    const id = document.getElementById('edit-index').value, data = readMaintForm('edit-'), err = validateMaintData(data, false);
+    const id = document.getElementById('edit-index').value, data = readMaintForm('edit-'), err = validateMaintData(data, false, 'edit-');
     if (err) { showToast(err, 'error'); return; }
     try {
       await updateDoc(doc(db, 'maintenance', id), data);
@@ -7404,9 +7499,9 @@
     const { doc, addFooter, startY } = createExecutivePDF('Maintenance Schedule', getActiveFilterLabel() || 'Full Fleet');
     const data = getFilteredMaintenance().map(m => {
       const days = m.dueDate ? Math.ceil((new Date(m.dueDate) - new Date()) / 86400000) : calculateDaysLeft(m.lastDone, m.interval);
-      return [m.equipment, m.task, isWeekly(m) ? 'Fixed weekly' : m.interval, m.lastDone, nextOccurrence(m) || '-', mTime(m) ? timeRange(mTime(m), mDur(m)) : '-', isNaN(days) ? '-' : days, m.source === 'failure-pattern' ? 'Predictive' : 'Manual'];
+      return [m.equipment, m.shaft || '-', maintWorkplace(m) || '-', m.task, isWeekly(m) ? 'Fixed weekly' : m.interval, m.lastDone, nextOccurrence(m) || '-', mTime(m) ? timeRange(mTime(m), mDur(m)) : '-', isNaN(days) ? '-' : days, m.source === 'failure-pattern' ? 'Predictive' : 'Manual'];
     });
-    doc.autoTable({ startY, head: [['Equipment', 'Task', 'Repeat / interval', 'Last Done', 'Next due', 'Time', 'Days Left', 'Source']], body: data,
+    doc.autoTable({ startY, head: [['Equipment', 'Shaft', 'Workplace', 'Task', 'Repeat / interval', 'Last Done', 'Next due', 'Time', 'Days Left', 'Source']], body: data,
       styles: { font: 'helvetica', fontSize: 8, cellPadding: 2.5 },
       headStyles: { fillColor: [29, 78, 216], textColor: 255, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [241, 245, 249] }, margin: { left: 14, right: 14 } });
@@ -7480,9 +7575,9 @@
   }
 
   window.exportEquipmentExcel = () => downloadXLSX('RBE_Equipment_Register.xlsx', [{ name: 'Equipment', headers: ['Operation','Work Place','Type','Size','ID','SECTION','OEM'], rows: getFilteredEquipment().map(e => [e.shaft||'', e.level||'', inferEquipmentType(e), e.locoSize||'', e.id||'', e.section||'', e.oem||e.OEM||'']) }]);
-  window.exportMaintExcel = () => downloadXLSX('RBE_Maintenance_Schedule.xlsx', [{ name: 'Maintenance', headers: ['Equipment','Task','Repeat / interval','Last Done','Next due','Time','Responsible','Scope','Days Left','Source'], rows: getFilteredMaintenance().map(m => {
+  window.exportMaintExcel = () => downloadXLSX('RBE_Maintenance_Schedule.xlsx', [{ name: 'Maintenance', headers: ['Equipment','Shaft','Workplace','Task','Repeat / interval','Last Done','Next due','Time','Responsible','Scope','Days Left','Source'], rows: getFilteredMaintenance().map(m => {
     const days = m.dueDate ? Math.ceil((new Date(m.dueDate) - new Date()) / 86400000) : calculateDaysLeft(m.lastDone, m.interval);
-    return [m.equipment, m.task, isWeekly(m) ? 'Fixed weekly' : m.interval, m.lastDone, nextOccurrence(m) || m.dueDate || '', mTime(m) ? timeRange(mTime(m), mDur(m)) : '', m.responsiblePerson || '', m.serviceDescription || '', days, m.source === 'failure-pattern' ? 'Predictive' : 'Manual'];
+    return [m.equipment, m.shaft || '', maintWorkplace(m) || '', m.task, isWeekly(m) ? 'Fixed weekly' : m.interval, m.lastDone, nextOccurrence(m) || m.dueDate || '', mTime(m) ? timeRange(mTime(m), mDur(m)) : '', m.responsiblePerson || '', m.serviceDescription || '', days, m.source === 'failure-pattern' ? 'Predictive' : 'Manual'];
   }) }]);
   window.exportOperationsExcel = () => {
     const problem = [], high = [];
