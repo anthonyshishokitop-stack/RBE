@@ -1192,6 +1192,28 @@
     #tm-bad-table tbody tr.row-clickable:hover td:first-child,#tm-recur-table tbody tr.row-clickable:hover td:first-child{box-shadow:inset 3px 0 0 var(--primary-light)}
 
   </style>
+<style id="enterprise-polish">
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.kpi-grid,#ri-kpis{grid-auto-rows:1fr;align-items:stretch}
+.kpi-card{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:132px;height:100%;box-sizing:border-box;min-width:0}
+.kpi-card h2{white-space:nowrap;line-height:1.15;letter-spacing:-.02em;max-width:100%}
+#ri-kpis .kpi-card h2,#reliability-kpi-grid .kpi-card.clickable h2{font-size:clamp(1.35rem,2vw,1.85rem)!important}
+@media(min-width:1100px){#ri-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1600px){.ri-two{grid-template-columns:minmax(0,1fr)!important}}
+.ri-tabs{flex-wrap:wrap;overflow:visible}
+table th{white-space:nowrap}
+table td{vertical-align:middle}
+.fc .fc-daygrid-day-frame{overflow:hidden}
+.fc .fc-daygrid-event-harness{min-width:0}
+.fc .fc-daygrid-event{display:block;white-space:normal;overflow:hidden;min-width:0;margin:2px 4px;padding:0;border:1px solid var(--border-light)!important;border-left:3px solid var(--ev)!important;border-radius:6px;background:var(--surface)!important;color:var(--text)!important;cursor:pointer}
+.fc .fc-daygrid-event:hover{box-shadow:var(--shadow-md)}
+.fc .ev{padding:3px 6px;min-width:0;line-height:1.3}
+.fc .ev b,.fc .ev span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc .ev b{font-size:.74rem;font-weight:600}
+.fc .ev span{font-size:.66rem;color:var(--text-3)}
+.fc .fc-daygrid-more-link{font-size:.72rem;font-weight:700;margin-left:6px;color:var(--primary-600)}
+#v23-fab{right:84px;bottom:28px}
+</style>
 </head>
 <body>
 <noscript><div style="padding:1rem;background:#fef2f2;color:#991b1b;font:600 14px Inter,sans-serif;text-align:center;">RBE Monitor needs JavaScript enabled to run.</div></noscript>
@@ -5943,7 +5965,7 @@
       if (st.failures >= 2 || parseFloat(st.availability) < 85 || st.downtime > 48) {
         highRisk++;
         if (highList) highList.innerHTML += `<li class="alert-li-clickable" style="margin:0.4rem 0;display:flex;justify-content:space-between;gap:8px;align-items:center;" onclick="focusAlertTarget('high','${String(id).replace(/'/g,"\\'")}')">
-          <span><strong>${id}</strong> – ${st.failures} failures · ${st.availability}% · ${st.downtime.toFixed(1)}h <span class="alert-focus-label">· View</span></span>
+          <span><strong>${id}</strong> – ${st.failures} failures · ${Number(st.availability).toFixed(1)}% · ${st.downtime.toFixed(1)}h <span class="alert-focus-label">· View</span></span>
           <button class="btn btn-primary" style="padding:0.25rem 0.6rem;font-size:0.8rem;" onclick="event.stopPropagation();openActionConfirm('dismiss','${id}','','high-${id}')">Dismiss</button></li>`;
       }
     });
@@ -6687,7 +6709,7 @@
       ? highRiskRows.map(r => {
           const escId = escJs(r[0]);
           return `<tr class="row-clickable" onclick="showHighRiskDetail('${escId}')" title="Click for detail">
-            <td><strong>${String(r[0]).replace(/</g,'&lt;')}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}%</td></tr>`;
+            <td><strong>${String(r[0]).replace(/</g,'&lt;')}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${Number(r[3]).toFixed(1)}%</td></tr>`;
         })
       : ['<tr><td colspan="4" style="text-align:center;padding:20px;">No high-risk equipment.</td></tr>'];
     if (highRiskRows.length) {
@@ -6874,6 +6896,9 @@
         headerToolbar: { left: 'prev,next today', center: 'title', right: isMobile ? 'listWeek,dayGridMonth' : 'dayGridMonth,listWeek' },
         height: 'auto',
         contentHeight: 480,
+        dayMaxEvents: 4,
+        eventDisplay: 'block',
+        eventDidMount: i => { i.el.style.setProperty('--ev', i.event.backgroundColor || '#0369a1'); i.el.title = i.event.title + (i.event.extendedProps.focus ? ' | ' + i.event.extendedProps.focus : ''); },
         events: events,
         eventContent: arg => {
           const x = arg.event.extendedProps || {};
@@ -6881,7 +6906,7 @@
           const daysLabel = (days == null || isNaN(days)) ? '—' : (days < 0 ? (Math.abs(days) + 'd overdue') : (days + 'd left'));
           const title = String(arg.event.title || '').replace(/</g, '&lt;');
           const focus = x.focus ? String(x.focus).slice(0, 40).replace(/</g, '&lt;') : '';
-          return { html: '<div style="padding:3px 4px;cursor:pointer;font-size:0.78rem;line-height:1.25;"><strong>' + title + '</strong><br><small>' + daysLabel + '</small>' + (focus ? '<br><small>Focus: ' + focus + '</small>' : '') + '</div>' };
+          return { html: '<div class="ev"><b>' + title + '</b><span>' + daysLabel + (focus ? ' · ' + focus : '') + '</span></div>' };
         },
         eventClick: info => { info.jsEvent.preventDefault(); openInspectionTaskFromEvent(info.event); },
         noEventsContent: 'No maintenance events in scope'
@@ -13154,5 +13179,30 @@ export default {
 })();
 </script>
 <script>document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('kpi-card')&&e.target.classList.contains('clickable')){e.preventDefault();e.target.click();}});</script>
+<script>
+/* Presentation formatting: 1 decimal on % and hours, thousands separators on headline figures */
+(function(){
+  var long=/(\d+\.\d{2,})(?=\s*(%|h\b))/g;
+  function fix(n){
+    var p=n.parentElement;
+    if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.tagName)||p.isContentEditable)return;
+    var t=n.nodeValue,o=t.replace(long,function(m){return Number(m).toFixed(1);});
+    if(p.closest('.kpi-card h2')){
+      o=o.replace(/^(\s*)(\d{4,}(?:\.\d+)?)(\s*h)?(\s*)$/,function(m,a,v,h,b){
+        var x=Number(v);if(x>=10000)x=Math.round(x);
+        return a+x.toLocaleString('en-US',{maximumFractionDigits:1})+(h||'')+b;});
+    }
+    if(o!==t)n.nodeValue=o;
+  }
+  function walk(r){
+    if(r.nodeType===3)return fix(r);
+    var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))fix(n);
+  }
+  walk(document.body);
+  new MutationObserver(function(l){l.forEach(function(m){
+    if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk);
+  });}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 </body>
 </html>
