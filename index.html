@@ -1006,6 +1006,14 @@
     .mw-ev.st-completed{background:rgba(22,163,74,.15)}.mw-ev.st-overdue{background:rgba(220,38,38,.14)}.mw-ev.st-duenow{background:rgba(234,88,12,.17)}
     .mw-now{position:absolute;left:0;right:0;height:2px;background:#dc2626;z-index:3}
     .mw-now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#dc2626}
+    .mw-actual{border:1px solid var(--border);border-radius:9px;padding:.6rem .7rem;margin-bottom:.7rem;display:grid;gap:.5rem}
+    .mw-actual h4{margin:0;font-size:.84rem}.mw-actual small{color:var(--text-3)}
+    .mw-afs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.5rem}
+    .mw-af>span{display:block;font-size:.64rem;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:.2rem}
+    .mw-af>div{display:flex;gap:.35rem}.mw-af input{flex:1;min-width:0;margin:0}.mw-af .btn{border:1px solid var(--border);margin:0}
+    .mw-flag{display:inline-block;font-size:.72rem;font-weight:700;margin-right:.6rem;color:var(--text-3)}
+    .mw-flag.g{color:#16a34a}.mw-flag.o{color:#ea580c}.mw-flag.r{color:#dc2626}
+    .mw-ev.st-inprogress{background:rgba(234,88,12,.17)}
     .mw-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin-bottom:.7rem}
     .mw-d{background:var(--surface-2);border:1px solid var(--border-light);border-radius:9px;padding:.4rem .6rem}
     .mw-d span,.mw-scope span{display:block;font-size:.64rem;font-weight:700;text-transform:uppercase;color:var(--text-3);letter-spacing:.03em}
@@ -6173,8 +6181,39 @@ table td{vertical-align:middle}
   }
   window.resolveMaintDue = resolveMaintDue;
   function occDone(m, date) { const c = m && m.completions && m.completions[compKey(date)]; return !!(c && c.done !== false); }
+  /* ---------- actual service start / finish ---------- */
+  const ONTIME_GRACE_MIN = 30;                 // start within 30 min of plan counts as on time
+  const SHORT_RATIO = 0.75, LONG_RATIO = 1.25; // actual vs planned duration
+  const occRec = (m, date) => (m && m.completions && m.completions[compKey(date)]) || {};
+  const fmtMin = n => { n = Math.round(Math.abs(n)); const h = Math.floor(n / 60), mm = n % 60; return h ? h + ' h' + (mm ? ' ' + mm + ' min' : '') : mm + ' min'; };
+  const fmtStamp = (v, date) => v ? (v.slice(0, 10) === date ? v.slice(11, 16) : v.slice(0, 10) + ' ' + v.slice(11, 16)) : '';
+  function actualInfo(m, date, start, finish) {
+    const c = occRec(m, date);
+    const s = start !== undefined ? start : (c.actualStart || ''), f = finish !== undefined ? finish : (c.actualFinish || '');
+    const out = { start: s, finish: f, startText: fmtStamp(s, date), finishText: fmtStamp(f, date), durText: '', punct: '', punctCls: '', quality: '', qualityCls: '' };
+    const t = mTime(m);
+    if (s && t) {
+      const diff = (new Date(s) - new Date(date + 'T' + t + ':00')) / 60000;
+      if (diff > ONTIME_GRACE_MIN) { out.punct = 'Late by ' + fmtMin(diff); out.punctCls = 'r'; }
+      else if (diff < -ONTIME_GRACE_MIN) { out.punct = 'Early by ' + fmtMin(diff); out.punctCls = 'g'; }
+      else { out.punct = 'On time'; out.punctCls = 'g'; }
+    }
+    if (s && f) {
+      const dur = (new Date(f) - new Date(s)) / 60000, plan = mDur(m) * 60;
+      if (dur > 0) {
+        out.durText = fmtMin(dur);
+        if (dur < plan * SHORT_RATIO) { out.quality = 'Short service: check quality'; out.qualityCls = 'r'; }
+        else if (dur > plan * LONG_RATIO) { out.quality = 'Overran planned time'; out.qualityCls = 'o'; }
+        else { out.quality = 'Within planned time'; out.qualityCls = 'g'; }
+      }
+    }
+    return out;
+  }
+  const actualLine = (s, f) => s ? 'Actual ' + s + '–' + (f || '…') : '';
   function occStatus(m, date, now) {
     if (occDone(m, date)) return 'Completed';
+    const rec = occRec(m, date);
+    if (rec.actualStart && !rec.actualFinish) return 'In progress';
     const ws = String(m.workStatus || m.status || '');
     if (!isWeekly(m) && /^(completed|cancelled|deferred|in progress)$/i.test(ws)) return ws.charAt(0).toUpperCase() + ws.slice(1).toLowerCase();
     const t = mTime(m), start = new Date(date + 'T' + (t || '00:00') + ':00'), end = new Date(start.getTime() + (t ? mDur(m) * 3600000 : 86400000));
@@ -6225,7 +6264,9 @@ table td{vertical-align:middle}
         const ds = ymd(d);
         const hit = isWeekly(m) ? (d.getDay() === parseYmd(anchor).getDay() && ds >= anchor) : ds === resolveMaintDue(m);
         if (!hit) return;
-        out.push(Object.assign({ date: ds, dow: d.getDay(), status: occStatus(m, ds, now), range: timeRange(common.time, common.dur) }, common));
+        const a = actualInfo(m, ds);
+        out.push(Object.assign({ date: ds, dow: d.getDay(), status: occStatus(m, ds, now), range: timeRange(common.time, common.dur),
+          aStart: a.startText, aFinish: a.finishText, aDur: a.durText, punct: a.punct, punctCls: a.punctCls, quality: a.quality, qualityCls: a.qualityCls }, common));
       });
     });
     out.sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99:99').localeCompare(b.time || '99:99') || String(a.equipment).localeCompare(String(b.equipment)));
@@ -6242,6 +6283,7 @@ table td{vertical-align:middle}
       <div class="mw-meta"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(r.workplace)}</div>
       <div class="mw-task">${escapeHtml(r.task)}</div>
       <div class="mw-meta"><i class="fas fa-user"></i> ${escapeHtml(r.responsible)}</div>
+      ${r.aStart ? `<div class="mw-meta"><i class="fas fa-stopwatch"></i> ${escapeHtml(actualLine(r.aStart, r.aFinish))}</div>` : ''}${r.punct ? `<div class="mw-flag ${r.punctCls}">${escapeHtml(r.punct)}</div>` : ''}${r.qualityCls && r.qualityCls !== 'g' ? `<div class="mw-flag ${r.qualityCls}">${escapeHtml(r.quality)}</div>` : ''}
       <span class="mw-chip">${escapeHtml(r.status)}</span></button>`;
   }
   function layoutDay(items) {
@@ -6288,7 +6330,11 @@ table td{vertical-align:middle}
     const late = rows.filter(r => r.status === 'Overdue').length, now = rows.filter(r => r.status === 'Due now').length;
     if (sum) sum.innerHTML = [
       ['Scheduled services', rows.length, ''], ['Distinct equipment', new Set(rows.map(r => r.equipment)).size, ''], ['Fixed weekly services', rows.filter(r => r.weekly).length, ''],
-      ['Completed', rows.filter(r => r.status === 'Completed').length, 'g'], ['Overdue / missed', late, late ? 'r' : 'g'], ['Due now', now, now ? 'o' : ''], ['Shaft scope', currentShaftFilter || 'All permitted shafts', 'sm']
+      ['Completed', rows.filter(r => r.status === 'Completed').length, 'g'],       ['Overdue / missed', late, late ? 'r' : 'g'], ['Due now', now, now ? 'o' : ''],
+      ['Started on time', rows.filter(r => r.punct && !/^Late/.test(r.punct)).length + ' / ' + rows.filter(r => r.punct).length, ''],
+      ['Late starts', rows.filter(r => /^Late/.test(r.punct)).length, rows.some(r => /^Late/.test(r.punct)) ? 'r' : 'g'],
+      ['Short services', rows.filter(r => r.qualityCls === 'r').length, rows.some(r => r.qualityCls === 'r') ? 'r' : 'g'],
+      ['Done, no actual time', rows.filter(r => r.status === 'Completed' && !(r.aStart && r.aFinish)).length, ''], ['Shaft scope', currentShaftFilter || 'All permitted shafts', 'sm']
     ].map(x => `<div class="kpi-card mw-k ${x[2]}"><p>${escapeHtml(x[0])}</p><h2>${escapeHtml(x[1])}</h2></div>`).join('');
     if (!rows.length) {
       host.innerHTML = `<div class="mw-none"><i class="fas fa-calendar-check"></i><div><strong>No planned services this week</strong><br>${currentShaftFilter ? 'Selected shaft: ' + escapeHtml(currentShaftFilter) + '. ' : ''}Use <em>+ Add Task</em> to plan a service. Choose <em>Fixed weekly service</em> for work that happens on the same day and time every week.</div></div>`;
@@ -6296,8 +6342,8 @@ table td{vertical-align:middle}
     }
     if (MW.view === 'grid') { host.innerHTML = gridHtml(rows, wr, todayS); return; }
     if (MW.view === 'list') {
-      host.innerHTML = `<div class="ri-tbl"><table style="min-width:1080px"><thead><tr><th>Day</th><th>Date</th><th>Time</th><th>Equipment</th><th>Shaft</th><th>Workplace</th><th>Service / work scope</th><th>Repeat</th><th>Responsible</th><th>Status</th></tr></thead><tbody>` +
-        rows.map(r => `<tr class="row-clickable" onclick="openMaintOccurrence('${escJs(r.id)}','${r.date}')"><td>${DOW[r.dow].slice(0, 3)}</td><td>${r.date}</td><td style="white-space:nowrap">${escapeHtml(r.range)}</td><td><strong>${escapeHtml(r.label)}</strong></td><td>${escapeHtml(r.shaft)}</td><td>${escapeHtml(r.workplace)}</td><td style="white-space:normal;min-width:220px">${escapeHtml([r.task, r.scope || 'Detailed scope not recorded'].join(' — '))}</td><td>${escapeHtml(r.interval)}</td><td>${escapeHtml(r.responsible)}</td><td><span class="mw-chip st-${stCls(r.status)}">${escapeHtml(r.status)}</span></td></tr>`).join('') + '</tbody></table></div>';
+      host.innerHTML = `<div class="ri-tbl"><table style="min-width:1480px"><thead><tr><th>Day</th><th>Date</th><th>Time</th><th>Equipment</th><th>Shaft</th><th>Workplace</th><th>Service / work scope</th><th>Repeat</th><th>Responsible</th><th>Status</th><th>Actual start</th><th>Actual finish</th><th>Duration</th><th>Punctuality</th></tr></thead><tbody>` +
+        rows.map(r => `<tr class="row-clickable" onclick="openMaintOccurrence('${escJs(r.id)}','${r.date}')"><td>${DOW[r.dow].slice(0, 3)}</td><td>${r.date}</td><td style="white-space:nowrap">${escapeHtml(r.range)}</td><td><strong>${escapeHtml(r.label)}</strong></td><td>${escapeHtml(r.shaft)}</td><td>${escapeHtml(r.workplace)}</td><td style="white-space:normal;min-width:220px">${escapeHtml([r.task, r.scope || 'Detailed scope not recorded'].join(' — '))}</td><td>${escapeHtml(r.interval)}</td><td>${escapeHtml(r.responsible)}</td><td><span class="mw-chip st-${stCls(r.status)}">${escapeHtml(r.status)}</span></td><td>${escapeHtml(r.aStart || '—')}</td><td>${escapeHtml(r.aFinish || '—')}</td><td>${escapeHtml(r.aDur || '—')}${r.qualityCls && r.qualityCls !== 'g' ? `<div class="mw-flag ${r.qualityCls}">${escapeHtml(r.quality)}</div>` : ''}</td><td><span class="mw-flag ${r.punctCls}">${escapeHtml(r.punct || '—')}</span></td></tr>`).join('') + '</tbody></table></div>';
       return;
     }
     host.innerHTML = '<div class="mw-board">' + wr.days.map(d => {
@@ -6316,9 +6362,10 @@ table td{vertical-align:middle}
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(rows.map(r => ({
       'Day': DOW[r.dow], 'Planned date': r.date, 'Start time': r.time || 'Not set', 'Time slot': r.range, 'Equipment ID': r.equipment, 'Shaft': r.shaft, 'Workplace': r.workplace,
-      'Service / work scope': [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), 'Repeat': r.interval, 'Last completed': r.lastDone, 'Responsible person': r.responsible, 'Work status': r.status
+      'Service / work scope': [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), 'Repeat': r.interval, 'Last completed': r.lastDone, 'Responsible person': r.responsible, 'Work status': r.status,
+      'Actual start': r.aStart || 'Not recorded', 'Actual finish': r.aFinish || 'Not recorded', 'Actual duration': r.aDur || '', 'Punctuality': r.punct || '', 'Duration check': r.quality || ''
     })));
-    ws['!cols'] = [{ wch: 11 }, { wch: 12 }, { wch: 10 }, { wch: 13 }, { wch: 18 }, { wch: 16 }, { wch: 20 }, { wch: 48 }, { wch: 14 }, { wch: 14 }, { wch: 24 }, { wch: 14 }];
+    ws['!cols'] = [{ wch: 11 }, { wch: 12 }, { wch: 10 }, { wch: 13 }, { wch: 18 }, { wch: 16 }, { wch: 20 }, { wch: 48 }, { wch: 14 }, { wch: 14 }, { wch: 24 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 18 }, { wch: 28 }];
     XLSX.utils.book_append_sheet(wb, ws, 'Weekly Service Plan');
     XLSX.writeFile(wb, 'RBE_Weekly_Planned_Maintenance_' + ymd(weekRange(MW.offset).mon) + '.xlsx');
   };
@@ -6334,8 +6381,8 @@ table td{vertical-align:middle}
     doc.setTextColor(15, 23, 42);
     if (typeof doc.autoTable !== 'function') { showToast('PDF table component is unavailable', 'error'); return; }
     doc.autoTable({
-      startY: 28, head: [['Day', 'Date', 'Time', 'Equipment', 'Shaft', 'Workplace', 'Service / work scope', 'Repeat', 'Responsible person', 'Status']],
-      body: rows.map(r => [DOW[r.dow].slice(0, 3), r.date, r.range, r.label, r.shaft, r.workplace, [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), r.interval, r.responsible, r.status]),
+      startY: 28, head: [['Day', 'Date', 'Time', 'Equipment', 'Shaft', 'Workplace', 'Service / work scope', 'Repeat', 'Responsible person', 'Status', 'Actual time', 'Check']],
+      body: rows.map(r => [DOW[r.dow].slice(0, 3), r.date, r.range, r.label, r.shaft, r.workplace, [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), r.interval, r.responsible, r.status, r.aStart ? r.aStart + ' to ' + (r.aFinish || '...') : 'Not recorded', [r.punct, r.quality].filter(Boolean).join('; ')]),
       styles: { font: 'helvetica', fontSize: 7, cellPadding: 2.5, overflow: 'linebreak' }, headStyles: { fillColor: [12, 74, 110], textColor: 255, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [241, 245, 249] }, margin: { left: 10, right: 10, bottom: 15 },
       didDrawPage: () => { const h = doc.internal.pageSize.getHeight(); doc.setFontSize(7); doc.setTextColor(100, 116, 139); doc.text('RBE operational planning report | Verify work execution against approved work orders.', 10, h - 7); }
@@ -6391,13 +6438,20 @@ table td{vertical-align:middle}
     const row = (k, v) => `<div class="mw-d"><span>${k}</span><b>${v}</b></div>`;
     const detail = `<div class="mw-detail">${row('Equipment', escapeHtml(typeof displayEquipId === 'function' ? displayEquipId(eqId) : eqId))}${row('Shaft', escapeHtml(m.shaft || '—'))}${row('Workplace', escapeHtml(maintWorkplace(m) || '—'))}${row('Date', escapeHtml(DOW[parseYmd(ds).getDay()] + ' ' + ds))}${row('Time', escapeHtml(t ? timeRange(t, mDur(m)) : 'Not set'))}${row('Repeat', isWeekly(m) ? 'Fixed weekly — every ' + DOW[parseYmd(mAnchor(m) || ds).getDay()] + (t ? ' at ' + t : '') : escapeHtml(m.interval || '—'))}${row('Status', '<span class="mw-chip st-' + stCls(st) + '">' + escapeHtml(st) + '</span>')}${row('Responsible', escapeHtml(m.responsiblePerson || 'Not recorded'))}${row('Last completed', escapeHtml(m.lastDone || '—'))}</div>
       <div class="mw-scope"><span>Service scope</span>${escapeHtml(m.serviceDescription || 'Detailed scope not recorded')}</div>`;
+    const rec = occRec(m, ds), info = actualInfo(m, ds);
+    const field = (fid, label, val) => `<label class="mw-af"><span>${label}</span><div><input type="datetime-local" id="${fid}" value="${escapeHtml(val)}" ${canEdit ? '' : 'disabled'} oninput="maintActualPreview('${escId}','${ds}')">${canEdit ? `<button type="button" class="btn" onclick="maintActualNow('${fid}','${escId}','${ds}')">Now</button>` : ''}</div></label>`;
+    const actual = `<div class="mw-actual"><h4><i class="fas fa-stopwatch"></i> Actual service time</h4>
+      <div class="mw-afs">${field('mw-act-start', 'Service started', rec.actualStart || '')}${field('mw-act-finish', 'Service finished', rec.actualFinish || '')}</div>
+      <div id="mw-act-result">${actualResult(info)}</div>
+      ${rec.timeBy ? `<small>Last entered by ${escapeHtml(String(rec.timeBy).split('@')[0].replace(/[._]+/g, ' ').replace(/\b\w/g, x => x.toUpperCase()))}${rec.timeAt ? ' on ' + escapeHtml(new Date(rec.timeAt).toLocaleString('en-ZA')) : ''}</small>` : ''}
+      ${canEdit ? `<button type="button" class="btn btn-primary" style="width:100%;" onclick="maintSaveActual('${escId}','${ds}')"><i class="fas fa-floppy-disk"></i> Save actual time</button>` : ''}</div>`;
     const btns = [];
-    if (canEdit && st !== 'Completed') btns.push(`<button type="button" class="btn btn-success" style="width:100%;" onclick="closeModal('row-actions-modal');maintMarkDone('${escId}','${ds}');"><i class="fas fa-check"></i> Mark this service done</button>`);
+    if (canEdit && st !== 'Completed') btns.push(`<button type="button" class="btn btn-success" style="width:100%;" onclick="maintMarkDone('${escId}','${ds}');"><i class="fas fa-check"></i> Mark this service done</button>`);
     if (canEdit && st === 'Completed') btns.push(`<button type="button" class="btn" style="width:100%;border:1px solid var(--border);" onclick="closeModal('row-actions-modal');maintMarkDone('${escId}','${ds}',true);"><i class="fas fa-rotate-left"></i> Reopen this service</button>`);
     if (canEdit) btns.push(`<button type="button" class="btn btn-primary" style="width:100%;" onclick="closeModal('row-actions-modal');openEditMaint('${escId}');"><i class="fas fa-pen"></i> Edit task</button>`);
     btns.push(`<button type="button" class="btn btn-primary" style="width:100%;" onclick="closeModal('row-actions-modal');showEquipmentDetail('${escEq}');"><i class="fas fa-id-card"></i> Equipment profile</button>`);
     if (can('delete_equipment')) btns.push(`<button type="button" class="btn btn-danger" style="width:100%;" onclick="closeModal('row-actions-modal');maintDelete('${escId}');"><i class="fas fa-trash"></i> Delete task</button>`);
-    showRowActions('Maintenance: ' + eqId, detail + btns.join(''));
+    showRowActions('Maintenance: ' + eqId, detail + actual + btns.join(''));
   }
   window.openMaintOccurrence = openMaintOccurrence;
   function openMaintRowActions(equipId, maintId) {
@@ -6409,16 +6463,68 @@ table td{vertical-align:middle}
   }
   window.openMaintRowActions = openMaintRowActions;
 
+  function actualResult(a) {
+    const bits = [];
+    if (a.punct) bits.push(`<span class="mw-flag ${a.punctCls}">${escapeHtml(a.punct)}</span>`);
+    if (a.durText) bits.push(`<span class="mw-flag">Duration ${escapeHtml(a.durText)}</span><span class="mw-flag ${a.qualityCls}">${escapeHtml(a.quality)}</span>`);
+    return bits.join('') || '<span class="mw-flag">No actual time recorded</span>';
+  }
+  const actualInputs = () => ({ start: (document.getElementById('mw-act-start') || {}).value || '', finish: (document.getElementById('mw-act-finish') || {}).value || '' });
+  function actualError(start, finish) {
+    const soon = Date.now() + 5 * 60000;
+    if (finish && !start) return 'Enter the start time as well as the finish time.';
+    if ((start && new Date(start) > soon) || (finish && new Date(finish) > soon)) return 'Actual times cannot be in the future.';
+    if (start && finish && new Date(finish) <= new Date(start)) return 'Finish time must be after the start time.';
+    if (start && finish && new Date(finish) - new Date(start) > 48 * 3600000) return 'Service duration is over 48 hours. Check the dates.';
+    return '';
+  }
+  window.maintActualPreview = function (id, date) {
+    const m = maintById(id), box = document.getElementById('mw-act-result'); if (!m || !box) return;
+    const v = actualInputs(), err = (v.start || v.finish) ? actualError(v.start, v.finish) : '';
+    box.innerHTML = err ? `<span class="mw-flag r">${escapeHtml(err)}</span>` : actualResult(actualInfo(m, date, v.start, v.finish));
+  };
+  window.maintActualNow = function (fid, id, date) {
+    const el = document.getElementById(fid), d = new Date(); if (!el) return;
+    el.value = ymd(d) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    window.maintActualPreview(id, date);
+  };
+  /** Completion fields: never move "last completed" backwards when an older week is edited. */
+  function applyDone(m, date, upd) {
+    const last = String(m.lastDone || '').slice(0, 10);
+    if (isWeekly(m)) {
+      if (!last || date >= last) { const n = parseYmd(date); n.setDate(n.getDate() + 7); upd.lastDone = date; upd.dueDate = ymd(n); upd.startDate = mAnchor(m) || date; upd.workStatus = 'Scheduled'; }
+    } else { upd.lastDone = date; upd.workStatus = 'Completed'; }
+  }
+  /** Saves actual start / finish. A finish time completes the service; a start on its own shows it as In progress. */
+  async function maintSaveActual(id, date, forceDone) {
+    const m = maintById(id); if (!m) return;
+    if (!can('maint') && (currentUserRole || '') !== 'admin') { showToast('You do not have permission to update maintenance', 'error'); return; }
+    const v = actualInputs(), prev = occRec(m, date), err = actualError(v.start, v.finish);
+    if (err) { showToast(err, 'error'); return; }
+    const changed = v.start !== (prev.actualStart || '') || v.finish !== (prev.actualFinish || '');
+    if (!changed && !forceDone) { showToast(v.start ? 'No change to save' : 'Enter the actual start time', 'error'); return; }
+    const a = getActor(), now = new Date().toISOString(), wasDone = occDone(m, date), done = !!(forceDone || wasDone || v.finish);
+    const rec = Object.assign({}, prev, { done: done, actualStart: v.start, actualFinish: v.finish });
+    if (changed) { rec.timeBy = a.email; rec.timeAt = now; }
+    if (done && !wasDone) { rec.at = now; rec.by = a.email; }
+    const upd = {}; upd['completions.' + compKey(date)] = rec;
+    if (done && !wasDone) applyDone(m, date, upd);
+    closeModal('row-actions-modal');
+    try {
+      await updateDoc(doc(db, 'maintenance', id), upd);
+      showToast(done && !wasDone ? 'Service marked done' : 'Actual service time saved', 'success');
+      try { if (typeof logAudit === 'function') logAudit('maintenance_actual_time', (m.task || '') + ' ' + date + ' start ' + (v.start || '-') + ' finish ' + (v.finish || '-'), m.equipment || ''); } catch (e) {}
+    } catch (ex) { showToast('Update failed: ' + (ex.message || ex), 'error'); }
+  }
+  window.maintSaveActual = maintSaveActual;
+
   async function maintMarkDone(id, date, reopen) {
     const m = maintById(id); if (!m) return;
     if (!can('maint') && (currentUserRole || '') !== 'admin') { showToast('You do not have permission to update maintenance', 'error'); return; }
+    if (!reopen) return maintSaveActual(id, date, true);   // keeps any actual times typed in the form
     const a = getActor(), key = 'completions.' + compKey(date), upd = {};
-    upd[key] = reopen ? { done: false, at: new Date().toISOString(), by: a.email } : { done: true, at: new Date().toISOString(), by: a.email };
-    if (!reopen) {
-      upd.lastDone = date;
-      if (isWeekly(m)) { const n = parseYmd(date); n.setDate(n.getDate() + 7); upd.dueDate = ymd(n); upd.startDate = mAnchor(m) || date; upd.workStatus = 'Scheduled'; }
-      else upd.workStatus = 'Completed';
-    } else if (!isWeekly(m)) upd.workStatus = 'Scheduled';
+    upd[key] = Object.assign({}, occRec(m, date), { done: false, at: new Date().toISOString(), by: a.email });
+    if (!isWeekly(m)) upd.workStatus = 'Scheduled';
     try {
       await updateDoc(doc(db, 'maintenance', id), upd);
       showToast(reopen ? 'Service reopened' : 'Service marked done', 'success');
