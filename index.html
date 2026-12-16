@@ -1576,6 +1576,11 @@ table td{vertical-align:middle}
             <h2 style="margin:0 0 0.75rem;font-size:1.1rem;"><i class="fas fa-id-card"></i> Equipment Profile</h2>
             <div id="equipment-profile-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem 1.25rem;"></div>
           </div>
+          <div id="history-export-bar" style="display:none;margin-top:1.5rem;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;">
+            <span id="history-export-count" style="margin-right:auto;font-weight:600;"></span>
+            <button type="button" class="btn btn-primary" onclick="exportHistoryPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+            <button type="button" class="btn btn-primary" onclick="exportHistoryExcel()"><i class="fas fa-file-excel"></i> Export Excel</button>
+          </div>
           <div id="search-results" style="margin-top:1.5rem;"></div>
           <div id="history-container" style="margin-top:3rem;background:white;padding:1.5rem;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
             <h5 style="margin-bottom:12px;color:#1e3a8a;">Recent Searches</h5>
@@ -1588,6 +1593,7 @@ table td{vertical-align:middle}
           <div class="header-bar">
             <h1>Equipment Register</h1>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-success" onclick="openRegisterImport()"><i class="fas fa-file-import"></i> Import Register</button>
               <button class="btn btn-primary" onclick="exportEquipmentExcel()"><i class="fas fa-file-excel"></i> Excel</button>
               <button class="btn btn-primary" onclick="exportEquipmentPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
             </div>
@@ -2211,7 +2217,7 @@ table td{vertical-align:middle}
     <div class="modal-content" style="max-width:720px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
         <h2 style="margin:0;color:var(--primary);"><i class="fas fa-clipboard-list"></i> Breakdown Detail</h2>
-        <button type="button" onclick="closeModal('breakdown-detail-modal')" style="background:none;border:none;font-size:1.7rem;cursor:pointer;">×</button>
+        <span style="display:flex;gap:.5rem;align-items:center;margin-left:auto;"><button type="button" class="btn" style="border:1px solid var(--border);margin:0;" onclick="exportPopupCSV('breakdown-detail-modal')"><i class="fas fa-file-csv"></i> Export CSV</button><button type="button" onclick="closeModal('breakdown-detail-modal')" style="background:none;border:none;font-size:1.7rem;cursor:pointer;">×</button></span>
       </div>
       <div id="breakdown-detail-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.85rem;"></div>
       <div style="margin-top:1.35rem;text-align:right;">
@@ -2268,7 +2274,7 @@ table td{vertical-align:middle}
     <div class="modal-content" style="max-width:920px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
         <h2 style="margin:0;color:var(--primary);" id="equip-list-title"><i class="fas fa-list"></i> Equipment List</h2>
-        <button type="button" onclick="closeModal('equip-list-modal')" style="background:none;border:none;font-size:1.7rem;cursor:pointer;">×</button>
+        <span style="display:flex;gap:.5rem;align-items:center;margin-left:auto;"><button type="button" class="btn" style="border:1px solid var(--border);margin:0;" onclick="exportPopupCSV('equip-list-modal')"><i class="fas fa-file-csv"></i> Export CSV</button><button type="button" onclick="closeModal('equip-list-modal')" style="background:none;border:none;font-size:1.7rem;cursor:pointer;">×</button></span>
       </div>
       <div id="equip-list-summary" style="margin-bottom:0.75rem;font-size:0.9rem;color:var(--text-3);"></div>
       <div id="equip-list-admin-bar" class="hidden" style="display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.55rem;margin-bottom:0.75rem;padding:0.65rem 0.85rem;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;">
@@ -2300,13 +2306,28 @@ table td{vertical-align:middle}
     <div class="modal-content" style="max-width:720px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
         <h2 style="margin:0;color:var(--primary);" id="equip-detail-title"><i class="fas fa-id-card"></i> Equipment Detail</h2>
-        <button type="button" onclick="closeModal('equip-detail-modal')" style="background:none;border:none;font-size:1.7rem;cursor:pointer;">×</button>
+        <span style="display:flex;gap:.5rem;align-items:center;margin-left:auto;"><button type="button" class="btn" style="border:1px solid var(--border);margin:0;" onclick="exportPopupCSV('equip-detail-modal')"><i class="fas fa-file-csv"></i> Export CSV</button><button type="button" onclick="closeModal('equip-detail-modal')" style="background:none;border:none;font-size:1.7rem;cursor:pointer;">×</button></span>
       </div>
       <div id="equip-detail-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.85rem;"></div>
       <div id="equip-detail-actions" style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.35rem;"></div>
       <div style="margin-top:1rem;text-align:right;">
         <button type="button" class="btn btn-primary" onclick="closeModal('equip-detail-modal')">Close</button>
       </div>
+    </div>
+  </div>
+
+  <div id="reg-import-modal" class="modal">
+    <div class="modal-content" style="max-width:640px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
+        <h2 style="margin:0;color:var(--primary);"><i class="fas fa-file-import"></i> Import Equipment Register</h2>
+        <button type="button" onclick="closeModal('reg-import-modal')" style="background:none;border:none;font-size:1.7rem;cursor:pointer;">×</button>
+      </div>
+      <p style="font-size:.88rem;">Excel or CSV. <strong>Equipment ID</strong> is required; Workplace, Size, Section, OEM, Type and Shaft / Operation are optional. Existing units only have their blank fields filled.</p>
+      <button type="button" class="btn" style="border:1px solid var(--border);" onclick="downloadRegisterTemplate()"><i class="fas fa-download"></i> Download template</button>
+      <input type="file" id="reg-import-file" accept=".xlsx,.xls,.csv" onchange="previewRegisterImport()" style="margin:.75rem 0;">
+      <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;"><input type="checkbox" id="reg-import-overwrite" onchange="previewRegisterImport()" style="width:auto;margin:0;"> Also replace existing values that differ from the file</label>
+      <div id="reg-import-preview"></div>
+      <div style="text-align:right;margin-top:1rem;"><button type="button" class="btn btn-primary" id="reg-import-confirm" onclick="confirmRegisterImport()" disabled>Import</button></div>
     </div>
   </div>
 
@@ -7321,7 +7342,7 @@ table td{vertical-align:middle}
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...RBE_C.muted); doc.text(ctx, M, 50);
     let y = 50 + ctx.length * 3.6 + 2;
 
-    const k = /audit/i.test(title) ? null : reportKpis();
+    const k = (o.noKpi || /audit/i.test(title)) ? null : reportKpis();
     if (k) {
       const cards = [
         ['AVAILABILITY', k.avail == null ? 'No data' : rNum(k.avail, 1) + ' %', k.avail == null ? RBE_C.muted : k.avail >= 90 ? RBE_C.green : k.avail >= 75 ? RBE_C.amber : RBE_C.red],
@@ -7445,6 +7466,193 @@ table td{vertical-align:middle}
       exportProfessionalExcel(wb, filename).catch(e => { console.error('styled Excel export', e); plainWrite(wb, filename); });
     };
   }
+
+  // ── Search history export, pop-up CSV, Equipment Register import ──
+  function safeCsvCell(v) { let s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); if (/^[=+@]|^-(?![\d.])/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+  function saveCsv(name, rows) {
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(safeCsvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
+    a.href = url; a.download = name + '_' + rStamp().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  window.exportPopupCSV = function (modalId) {
+    const modal = document.getElementById(modalId); if (!modal) return;
+    const titleEl = modal.querySelector('h2, h3'), title = (titleEl ? titleEl.innerText : 'Details').trim();
+    const rows = [[title], ['Data as of', rStamp()], ['Scope', reportMeta().filters], []];
+    const start = rows.length;
+    const fields = modal.querySelector('#equip-detail-body');
+    if (modalId === 'equip-detail-modal' && fields) [...fields.children].forEach(el => {
+      if (el.querySelector('table') || el.tagName === 'TABLE') return;
+      const parts = el.innerText.split('\n').map(x => x.trim()).filter(Boolean);
+      if (parts.length) rows.push([parts[0], parts.slice(1).join(' ')]);
+    });
+    modal.querySelectorAll('table').forEach(t => {
+      let grid = [...t.rows].filter(r => r.style.display !== 'none').map(r => [...r.cells].map(c => c.innerText.trim()));
+      if (!grid.length) return;
+      const keep = grid[0].map((_, i) => grid.some(r => r[i]));
+      if (rows.length > start) rows.push([]);
+      grid.forEach(r => rows.push(r.filter((_, i) => keep[i] !== false)));
+    });
+    if (rows.length === start) return showToast('Nothing to export in this card', 'error');
+    saveCsv('RBE_' + title.replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').slice(0, 60), rows);
+  };
+
+  let _histExport = null;
+  const HIST_HEAD = ['Date', 'Time', 'Equipment', 'Shaft', 'Workplace', 'Status', 'Reason / fault', 'Action / notes', 'Logged by'];
+  const firstOf = (u, keys) => { for (const k of keys) if (u[k] != null && u[k] !== '') return String(u[k]); return ''; };
+  function setHistoryExport(rows, label) {
+    _histExport = rows && rows.length ? { rows: rows.slice(), label } : null;
+    const bar = document.getElementById('history-export-bar'); if (!bar) return;
+    bar.style.display = _histExport ? 'flex' : 'none';
+    const n = document.getElementById('history-export-count'); if (n && _histExport) n.textContent = _histExport.rows.length + ' record(s) ready to export';
+  }
+  const histRows = () => _histExport.rows.map(u => [String(u.date || '').slice(0, 10), firstOf(u, ['time']), firstOf(u, ['equipmentId', 'locoNumber']), firstOf(u, ['shaft']), firstOf(u, ['level', 'workplace']), firstOf(u, ['status']), firstOf(u, ['reason', 'fault']), firstOf(u, ['actionTaken', 'action', 'notes', 'comment', 'comments']), firstOf(u, ['updatedBy', 'by', 'loggedBy', 'artisan'])]);
+  window.exportHistoryPDF = function () {
+    if (!_histExport) return showToast('Run a search first', 'error');
+    const { doc, startY } = createExecutivePdfHeader('Equipment History', ('Search: ' + _histExport.label).slice(0, 150), { landscape: true, noKpi: true });
+    doc.autoTable({ startY, head: [HIST_HEAD], body: histRows(), styles: { fontSize: 7.5 }, columnStyles: { 0: { cellWidth: 20 }, 6: { cellWidth: 60 }, 7: { cellWidth: 50 } } });
+    doc.save('RBE_Equipment_History.pdf');
+  };
+  window.exportHistoryExcel = function () {
+    if (!_histExport) return showToast('Run a search first', 'error');
+    downloadXLSX('RBE_Equipment_History.xlsx', [{ name: 'History', headers: HIST_HEAD, rows: histRows() }]);
+  };
+
+  /* Equipment Register import: adds new units and fills blank fields on existing ones. */
+  const REG_COLS = [
+    ['id', 'Equipment ID', ['equipment id', 'equipment', 'id', 'equipment no', 'equipment number', 'loco number', 'loco', 'unit', 'asset id', 'machine']],
+    ['level', 'Workplace', ['work place', 'workplace', 'level', 'location']],
+    ['locoSize', 'Size', ['size', 'loco size', 'capacity']],
+    ['section', 'Section', ['section']],
+    ['oem', 'OEM', ['oem', 'manufacturer', 'make']],
+    ['equipmentType', 'Type', ['type', 'equipment type']],
+    ['shaft', 'Shaft / Operation', ['shaft', 'operation', 'shaft or operation', 'shaft operation']]];
+  const headKey = h => String(h == null ? '' : h).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const isBlank = v => /^(|-+|—|–|n\/?a|unknown|none|tbc)$/i.test(String(v == null ? '' : v).trim());
+  let _regPlan = null;
+
+  function regClean(key, v) {
+    let s = String(v == null ? '' : v).trim(); if (isBlank(s)) return '';
+    if (key === 'shaft') return normaliseShaftName(s) || s;
+    if (key === 'locoSize') { const m = s.match(/^(\d+(?:\.\d+)?)\s*(t|ton|tons|tonne)?$/i); if (m) return m[1] + ' Ton'; }
+    if (key === 'equipmentType') return EQUIPMENT_TYPES.find(t => t.toLowerCase() === s.toLowerCase()) || s;
+    return s;
+  }
+  async function regReadFile(file) {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', raw: true });
+    const out = []; let found = false; const used = new Set();
+    wb.SheetNames.forEach(name => {
+      if (name === 'Report Info') return;
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: '' });
+      const hi = aoa.slice(0, 15).findIndex(r => r.some(h => REG_COLS[0][2].includes(headKey(h))));
+      if (hi < 0) return;
+      found = true;
+      const map = {};
+      aoa[hi].forEach((h, i) => { const col = REG_COLS.find(c => c[2].includes(headKey(h))); if (col && map[col[0]] == null) { map[col[0]] = i; used.add(col[1]); } });
+      aoa.slice(hi + 1).forEach((r, n) => {
+        if (!r.some(x => String(x).trim())) return;
+        const row = { line: n + hi + 2 };
+        Object.keys(map).forEach(k => row[k] = regClean(k, r[map[k]]));
+        out.push(row);
+      });
+    });
+    if (!found) throw new Error('No "Equipment ID" column was found. An ID is needed to identify each unit.');
+    return { rows: out, columns: [...used] };
+  }
+  async function regBuildPlan(rows, overwrite) {
+    const snap = await getDocs(scoped('equipment'));
+    const docs = snap.docs.map(d => ({ docId: d.id, data: d.data() || {} }));
+    const taken = new Set(docs.map(d => d.docId));
+    const index = new Map();
+    docs.forEach(d => { const k = normaliseEquipId(d.data.id || d.docId); if (!index.has(k)) index.set(k, []); index.get(k).push(d); });
+    const plan = { add: [], update: [], same: 0, skipped: [], conflicts: [] };
+    const pending = new Map();
+    rows.forEach(row => {
+      const id = normaliseEquipId(row.id);
+      const skip = why => plan.skipped.push('Row ' + row.line + (row.id ? ' (' + row.id + ')' : '') + ': ' + why);
+      if (!id) return skip('no Equipment ID');
+      let shaft = row.shaft || '';
+      if (SHAFT_SCOPE) { if (shaft && !shaftsMatch(shaft, SHAFT_SCOPE)) return skip('belongs to another shaft'); shaft = shaft || normaliseShaftName(SHAFT_SCOPE); }
+      const all = index.get(id) || [];
+      const matches = shaft ? all.filter(d => !d.data.shaft || shaftsMatch(d.data.shaft, shaft)) : all;
+      if (matches.length > 1) return skip('this ID exists more than once; add the shaft to the file');
+      const hit = matches[0];
+      const key = hit ? hit.docId : id + '|' + shaft;
+      let item = pending.get(key);
+      const cur = item ? Object.assign({}, hit && hit.data, item.payload) : (hit ? hit.data : {});
+      const target = hit ? (hit.data.shaft || shaft) : shaft;
+      if (!can(hit ? 'edit_equipment' : 'add_equipment', { shaft: target })) return skip('no permission for this shaft');
+      const payload = {}, filled = [];
+      REG_COLS.slice(1).forEach(([k, label]) => {
+        const v = k === 'shaft' ? shaft : (row[k] || '');
+        if (!v) return;
+        const old = k === 'oem' ? (cur.oem || cur.OEM) : cur[k];
+        if (isBlank(old) || (k === 'equipmentType' && old === 'Other')) { payload[k] = v; filled.push(label); return; }
+        const same = k === 'shaft' ? shaftsMatch(old, v) : String(old).trim().toLowerCase() === v.toLowerCase();
+        if (!same) {
+          plan.conflicts.push(id + ': ' + label + ' is "' + old + '", file has "' + v + '"');
+          if (overwrite && k !== 'shaft') { payload[k] = v; filled.push(label); }
+        }
+      });
+      if (item) { Object.assign(item.payload, payload); return; }
+      if (hit) {
+        if (!filled.length) { plan.same++; return; }
+        item = { docId: hit.docId, id, payload, note: filled.join(', ') };
+        plan.update.push(item);
+      } else {
+        let docId = id.replace(/\//g, '-');
+        if (taken.has(docId)) docId += '__' + shaft.replace(/[^A-Za-z0-9]+/g, '');
+        taken.add(docId);
+        item = { docId, id, payload: Object.assign({ id }, payload), note: (shaft || 'no shaft given') + (all.length ? ' (same ID also exists on another shaft, please check)' : '') };
+        plan.add.push(item);
+      }
+      pending.set(key, item);
+    });
+    return plan;
+  }
+  function regList(title, items) {
+    if (!items.length) return '';
+    return `<details style="margin-top:.5rem"><summary><strong>${title}: ${items.length}</strong></summary><ul style="max-height:160px;overflow:auto;font-size:.8rem">${items.slice(0, 300).map(t => '<li>' + escapeHtml(t) + '</li>').join('')}</ul></details>`;
+  }
+  window.openRegisterImport = function () {
+    if (!can('import')) return showToast('You do not have permission to import equipment', 'error');
+    _regPlan = null;
+    document.getElementById('reg-import-file').value = '';
+    document.getElementById('reg-import-preview').innerHTML = '';
+    document.getElementById('reg-import-confirm').disabled = true;
+    openModal('reg-import-modal');
+  };
+  window.previewRegisterImport = async function () {
+    const file = document.getElementById('reg-import-file').files[0], box = document.getElementById('reg-import-preview'), btn = document.getElementById('reg-import-confirm');
+    _regPlan = null; btn.disabled = true;
+    if (!file) { box.innerHTML = ''; return; }
+    box.innerHTML = '<p>Checking file…</p>';
+    try {
+      const { rows, columns } = await regReadFile(file);
+      const p = await regBuildPlan(rows, document.getElementById('reg-import-overwrite').checked);
+      _regPlan = p;
+      box.innerHTML = `<p><strong>${rows.length}</strong> row(s) read. Columns recognised: ${escapeHtml(columns.join(', '))}.</p>
+        <p><strong>${p.add.length}</strong> new · <strong>${p.update.length}</strong> to update · ${p.same} unchanged · ${p.skipped.length} skipped</p>` +
+        regList('New equipment', p.add.map(i => i.id + ' · ' + i.note)) + regList('Updates', p.update.map(i => i.id + ' · fills ' + i.note)) +
+        regList('Different values in file', p.conflicts) + regList('Skipped rows', p.skipped);
+      btn.disabled = !(p.add.length + p.update.length);
+    } catch (e) { box.innerHTML = '<p style="color:#dc2626">' + escapeHtml(e.message || String(e)) + '</p>'; }
+  };
+  window.confirmRegisterImport = async function () {
+    const p = _regPlan; if (!p) return;
+    const btn = document.getElementById('reg-import-confirm'), box = document.getElementById('reg-import-preview'); btn.disabled = true; _regPlan = null;
+    const a = getActor(), items = p.add.concat(p.update); let ok = 0; const failed = [];
+    for (let i = 0; i < items.length; i += 25) {
+      btn.textContent = 'Saving ' + Math.min(i + 25, items.length) + ' of ' + items.length + '…';
+      await Promise.all(items.slice(i, i + 25).map(async it => {
+        try { await setDoc(doc(db, 'equipment', it.docId), Object.assign({}, it.payload, { updatedAt: new Date().toISOString(), updatedBy: a.name, updatedByEmail: a.email }), { merge: true }); ok++; }
+        catch (e) { failed.push(it.id + ': ' + (e.message || e)); }
+      }));
+    }
+    btn.textContent = 'Import';
+    box.innerHTML = `<p><strong>${ok}</strong> equipment record(s) saved.</p>` + regList('Failed', failed);
+    showToast(ok + ' equipment record(s) saved' + (failed.length ? ', ' + failed.length + ' failed' : ''), failed.length ? 'error' : 'success');
+    try { if (typeof logAudit === 'function') logAudit('equipment_import', p.add.length + ' new, ' + p.update.length + ' updated, ' + failed.length + ' failed', ''); } catch (e) {}
+  };
+  window.downloadRegisterTemplate = () => downloadXLSX('RBE_Equipment_Import_Template.xlsx', [{ name: 'Equipment', headers: REG_COLS.map(c => c[1]), rows: [] }]);
 
   window.exportDashboardPDF = function() {
     const { doc, pageWidth, pageHeight, addFooter, startY } = createExecutivePDF('Executive Dashboard Summary', getActiveFilterLabel() || 'All Shafts · All Types');
@@ -8686,6 +8894,7 @@ document.getElementById('add-eq-form').addEventListener('submit', async e => {
 
     const resultsContainer = document.getElementById('search-results');
     resultsContainer.innerHTML = '<p>Searching…</p>';
+    setHistoryExport(null);
     if (typeof syncSearchFilterIndicators === 'function') syncSearchFilterIndicators();
 
     // Honour main-dashboard shaft + equipment-type filters (and RBAC shaft scope)
@@ -8724,6 +8933,7 @@ document.getElementById('add-eq-form').addEventListener('submit', async e => {
       .slice()
       .sort((a, b) => String((b.date||'')+' '+(b.time||'')).localeCompare(String((a.date||'')+' '+(a.time||''))));
 
+    setHistoryExport(filtered, parts.join(' · '));
     const profileCard = document.getElementById('equipment-profile');
     const profileBody = document.getElementById('equipment-profile-body');
     if (equipmentId && profileCard && profileBody) {
