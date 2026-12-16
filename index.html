@@ -28,6 +28,7 @@
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
   <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
@@ -4672,7 +4673,7 @@ table td{vertical-align:middle}
     if (typeof createExecutivePDF !== 'function') return showToast('PDF engine not ready', 'error');
     const { doc, addFooter, startY } = createExecutivePDF('Reliability Center – Fleet Health', getActiveFilterLabel() || 'All Shafts · All Types');
     const ids = collectFilteredIds ? collectFilteredIds() : [];
-    const rows = ids.slice(0, 40).map(id => {
+    const rows = ids.map(id => {
       const m = getReliabilityMetrics(id);
       return [id, m.health != null ? String(m.health) : 'Insuff.', m.rulLabel || 'N/A', String(m.anomaly), m.mtbfLabel || 'Insuff.', m.mttrLabel || 'Insuff.', m.status];
     });
@@ -4698,7 +4699,7 @@ table td{vertical-align:middle}
   window.exportAuditPDF = function() {
     if (typeof createExecutivePDF !== 'function') return;
     const { doc, addFooter, startY } = createExecutivePDF('Audit Trail', 'Privileged & change events');
-    const rows = auditEvents.slice(0, 60).map(e => [
+    const rows = auditEvents.map(e => [
       e.ts ? new Date(e.ts).toLocaleString('en-ZA') : '',
       e.action || '',
       (e.detail || '').slice(0, 60),
@@ -6372,20 +6373,13 @@ table td{vertical-align:middle}
   window.exportWeeklyMaintenancePDF = function () {
     if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF export library is unavailable', 'error'); return; }
     const { rows, wr } = weekRowsForExport();
-    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-    const w = doc.internal.pageSize.getWidth();
-    doc.setFillColor(12, 74, 110); doc.rect(0, 0, w, 22, 'F');
-    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('RBE | WEEKLY PLANNED SERVICE MAINTENANCE', 12, 10);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
-    doc.text('Week ' + isoWeek(wr.mon) + ': ' + ymd(wr.mon) + ' to ' + ymd(wr.sun) + '  |  Shaft scope: ' + (currentShaftFilter || 'All permitted shafts') + '  |  Generated: ' + new Date().toLocaleString('en-ZA'), 12, 17);
-    doc.setTextColor(15, 23, 42);
+    const { doc, startY } = createExecutivePdfHeader('Weekly Planned Service Maintenance', '', { landscape: true });
     if (typeof doc.autoTable !== 'function') { showToast('PDF table component is unavailable', 'error'); return; }
     doc.autoTable({
-      startY: 28, head: [['Day', 'Date', 'Time', 'Equipment', 'Shaft', 'Workplace', 'Service / work scope', 'Repeat', 'Responsible person', 'Status', 'Actual time', 'Check']],
+      startY, head: [['Day', 'Date', 'Time', 'Equipment', 'Shaft', 'Workplace', 'Service / work scope', 'Repeat', 'Responsible person', 'Status', 'Actual time', 'Check']],
       body: rows.map(r => [DOW[r.dow].slice(0, 3), r.date, r.range, r.label, r.shaft, r.workplace, [r.task, r.scope || 'Detailed scope not recorded'].join(' — '), r.interval, r.responsible, r.status, r.aStart ? r.aStart + ' to ' + (r.aFinish || '...') : 'Not recorded', [r.punct, r.quality].filter(Boolean).join('; ')]),
       styles: { font: 'helvetica', fontSize: 7, cellPadding: 2.5, overflow: 'linebreak' }, headStyles: { fillColor: [12, 74, 110], textColor: 255, fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: [241, 245, 249] }, margin: { left: 10, right: 10, bottom: 15 },
-      didDrawPage: () => { const h = doc.internal.pageSize.getHeight(); doc.setFontSize(7); doc.setTextColor(100, 116, 139); doc.text('RBE operational planning report | Verify work execution against approved work orders.', 10, h - 7); }
+      alternateRowStyles: { fillColor: [241, 245, 249] }, margin: { left: 10, right: 10, bottom: 15 }
     });
     doc.save('RBE_Weekly_Planned_Maintenance_' + ymd(wr.mon) + '.pdf');
   };
@@ -7255,40 +7249,201 @@ table td{vertical-align:middle}
   }
   window.tmTestClassify = tmTestClassify;
 
-  // ── Professional PDF / Excel ─────────────────────────────────
-  function createExecutivePDF(title, subtitle) {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    doc.setFillColor(29, 78, 216);
-    doc.rect(0, 0, pageWidth, 22, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(14);
-    doc.text('RBE MONITOR', 14, 10);
-    doc.setFontSize(9);
-    doc.setFont('helvetica', 'normal');
-    doc.text('Reliability & Business Excellence | Operational Report', 14, 16);
-    doc.setTextColor(15, 23, 42);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(16);
-    doc.text(title, 14, 32);
-    if (subtitle) {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      doc.setTextColor(71, 85, 105);
-      doc.text(subtitle, 14, 39);
+  // ── Enterprise reporting engine (PDF + Excel) ────────────────
+  const RBE_VER = 'RBE Monitor Enterprise 2.8.2';
+  const RBE_C = { primary: [12, 74, 110], accent: [3, 105, 161], slate: [15, 23, 42], muted: [100, 116, 139], line: [226, 232, 240], zebra: [248, 250, 252], green: [21, 128, 61], amber: [180, 83, 9], red: [185, 28, 28] };
+  const RBE_ADVICE = 'Based on logged status data only — not a formal pre-use clearance.';
+  const rStamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  const rNum = (v, d) => Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  function reportMeta() {
+    const tryIt = (f, alt) => { try { return f() || alt; } catch (e) { return alt; } };
+    const shaft = tryIt(() => currentShaftFilter, 'All permitted shafts'), type = tryIt(() => currentTypeFilter, 'All types'), period = tryIt(() => getSystemPeriod().label, 'All recorded data');
+    const user = tryIt(() => { const a = getActor(); return a.uid ? a.name + (a.companyNumber ? ' (' + a.companyNumber + ')' : '') : ''; }, '');
+    const role = tryIt(() => currentUserRole, '');
+    return { shaft, type, period, stamp: rStamp(), by: [user, role].filter(Boolean).join(' · ') || 'User not identified',
+      filters: 'Shaft: ' + shaft + '  |  Type: ' + type + '  |  Period: ' + period };
+  }
+
+  function reportKpis() {
+    try {
+      const ids = collectFilteredIds(); if (!ids.length) return null;
+      let av = 0, avN = 0, fails = 0, down = 0;
+      ids.forEach(id => { const s = getEquipmentStatus(id), a = parseFloat(s.availability); if (!isNaN(a)) { av += a; avN++; } fails += Number(s.failures) || 0; down += Number(s.downtime) || 0; });
+      const want = new Set(ids.map(i => normaliseEquipId(i)));
+      const logged = new Set(getFilteredUpdates().map(u => normaliseEquipId(u.equipmentId || u.locoNumber)).filter(k => want.has(k)));
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const late = new Set(weeklyOccurrences(0).rows.filter(r => r.status === 'Overdue').map(r => r.id));
+      getFilteredMaintenance().forEach(m => { const d = resolveMaintDue(m); if (!isWeekly(m) && d && !/^(completed|cancelled)$/i.test(m.workStatus || '') && new Date(d + 'T00:00:00') < today) late.add(m.id); });
+      const cover = logged.size / want.size * 100;
+      return { avail: avN ? av / avN : null, fails, down, late: late.size, cover, assets: ids.length };
+    } catch (e) { console.warn('report KPIs', e); return null; }
+  }
+
+  function reportLogo() {
+    try {
+      const img = document.querySelector('img.logo-img'); if (!img || !img.naturalWidth) return null;
+      const c = document.createElement('canvas'), k = Math.min(1, 240 / img.naturalWidth);
+      c.width = img.naturalWidth * k; c.height = img.naturalHeight * k;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      return { data: c.toDataURL('image/jpeg', 0.85), ratio: c.width / c.height };
+    } catch (e) { return null; }
+  }
+
+  const PURPOSE = [
+    [/dashboard summary/i, 'Executive Fleet Reliability Snapshot'], [/upcoming|overdue/i, 'Overdue and Upcoming Maintenance Action List'],
+    [/weekly/i, 'Weekly Planned Service and Execution Record'], [/maintenance/i, 'Planned Maintenance Register'], [/register/i, 'Controlled Asset List'],
+    [/reliability/i, 'Fleet Health and Equipment Reliability'], [/bad actors/i, 'Assets Ranked by Logged Fault Frequency'], [/recurrence/i, 'Repeated Failure Modes Requiring Escalation'],
+    [/operations/i, 'Operational Status Summary'], [/alerts/i, 'High-Risk and Predictive Alerts'], [/audit/i, 'Record of Privileged and Change Events']];
+
+  function createExecutivePdfHeader(title, subtitle, opts) {
+    const o = opts || {}, meta = reportMeta();
+    const landscape = o.landscape != null ? o.landscape : /maintenance|register|reliability|weekly|audit/i.test(title);
+    const doc = new window.jspdf.jsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14;
+    const text = (t, x, y, size, color, bold, align) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...color); doc.text(String(t), x, y, align ? { align } : undefined); };
+    const fill = (c, x, y, w, h) => { doc.setFillColor(...c); doc.rect(x, y, w, h, 'F'); };
+
+    fill(RBE_C.slate, 0, 0, W, 24); fill(RBE_C.accent, 0, 24, W, 1.2);
+    const logo = reportLogo(); let tx = M;
+    if (logo) { const h = 13, w = Math.min(30, h * logo.ratio); fill([255, 255, 255], M, 4.5, w + 2, h + 2); doc.addImage(logo.data, 'JPEG', M + 1, 5.5, w, w / logo.ratio); tx = M + w + 7; }
+    else { fill(RBE_C.accent, M, 5.5, 14, 13); text('RBE', M + 7, 13.6, 10, [255, 255, 255], true, 'center'); tx = M + 18; }
+    text(RBE_VER.replace(' 2.8.2', ''), tx, 11, 12, [255, 255, 255], true);
+    text('Confidential – Internal Use', tx, 17, 8, [186, 201, 220]);
+    text('Generated ' + meta.stamp, W - M, 11, 8.5, [255, 255, 255], false, 'right');
+    text(meta.by, W - M, 17, 8, [186, 201, 220], false, 'right');
+
+    text(title, M, 36, 17, RBE_C.slate, true);
+    const purpose = (PURPOSE.find(p => p[0].test(title)) || [])[1] || subtitle || '';
+    text(purpose, M, 42, 10, RBE_C.accent);
+    doc.setDrawColor(...RBE_C.line); doc.line(M, 45, W - M, 45);
+    const ctx = doc.splitTextToSize('Data as of ' + meta.stamp + ' · Scope: ' + meta.filters + ' (records permitted for your role)', W - 2 * M);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...RBE_C.muted); doc.text(ctx, M, 50);
+    let y = 50 + ctx.length * 3.6 + 2;
+
+    const k = /audit/i.test(title) ? null : reportKpis();
+    if (k) {
+      const cards = [
+        ['AVAILABILITY', k.avail == null ? 'No data' : rNum(k.avail, 1) + ' %', k.avail == null ? RBE_C.muted : k.avail >= 90 ? RBE_C.green : k.avail >= 75 ? RBE_C.amber : RBE_C.red],
+        ['FAILURES LOGGED', rNum(k.fails, 0), RBE_C.primary], ['DOWNTIME', rNum(k.down, 1) + ' h', RBE_C.primary],
+        ['OVERDUE PM', rNum(k.late, 0), k.late ? RBE_C.red : RBE_C.green],
+        ['ASSETS WITH LOGS', rNum(k.cover, 1) + ' %', k.cover >= 70 ? RBE_C.green : RBE_C.amber]];
+      const cw = (W - 2 * M - 4 * 3) / 5;
+      cards.forEach((c, i) => { const x = M + i * (cw + 3); fill(RBE_C.zebra, x, y, cw, 17); fill(c[2], x, y, 1.2, 17); text(c[0], x + 4, y + 5.5, 6.5, RBE_C.muted, true); text(c[1], x + 4, y + 13, 13, RBE_C.slate, true); });
+      y += 22;
+      const insight = 'Summary: ' + rNum(k.assets, 0) + ' assets in scope recorded ' + rNum(k.fails, 0) + ' failures and ' + rNum(k.down, 1) + ' h of downtime' +
+        (k.avail == null ? '.' : ', with average availability of ' + rNum(k.avail, 1) + ' %.') + ' ' + (k.late ? rNum(k.late, 0) + ' planned maintenance item(s) are overdue and require action.' : 'No overdue planned maintenance was identified.') +
+        (k.cover < 70 ? ' Only ' + rNum(k.cover, 1) + ' % of assets have logged data; interpret fleet averages with caution.' : '');
+      const lines = doc.splitTextToSize(insight, W - 2 * M);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...RBE_C.slate); doc.text(lines, M, y);
+      y += lines.length * 4 + 3;
+      text('Status colours: green = satisfactory, amber = attention, red = action required. Availability: green 90 % or higher, amber 75–89.9 %.', M, y, 7, RBE_C.muted);
+      y += 6;
     }
-    const addFooter = (pageNum) => {
-      doc.setDrawColor(226, 232, 240);
-      doc.line(14, pageHeight - 12, pageWidth - 14, pageHeight - 12);
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text(`Generated ${new Date().toLocaleString('en-ZA')}  |  RBE Operational Report | Controlled copy when approved`, 14, pageHeight - 7);
-      doc.text(`Page ${pageNum}`, pageWidth - 14, pageHeight - 7, { align: 'right' });
+
+    const rawTable = doc.autoTable.bind(doc);
+    doc.autoTable = opt => styleEnterpriseTable(doc, rawTable, opt);
+    const rawSave = doc.save.bind(doc);
+    doc.save = name => { addPdfFooter(doc, title, meta); return rawSave(String(name).replace(/\.pdf$/i, '') + '_' + meta.stamp.slice(0, 10) + '.pdf'); };
+    return { doc, pageWidth: W, pageHeight: H, addFooter: () => {}, startY: y };
+  }
+  const createExecutivePDF = createExecutivePdfHeader;
+
+  function styleEnterpriseTable(doc, draw, opt) {
+    const cols = ((opt.head && opt.head[0]) || []).length || 1;
+    const empty = !opt.body || !opt.body.length;
+    const userParse = opt.didParseCell;
+    return draw(Object.assign({}, opt, {
+      body: empty ? [[{ content: 'No records match the current filters and scope.', colSpan: cols, styles: { halign: 'center', textColor: RBE_C.muted, fontStyle: 'italic', cellPadding: 6 } }]] : opt.body,
+      theme: 'plain', showHead: 'everyPage', rowPageBreak: 'avoid',
+      margin: { left: 14, right: 14, top: 18, bottom: 18 },
+      styles: Object.assign({ font: 'helvetica', fontSize: 8 }, opt.styles, { cellPadding: 2.4, overflow: 'linebreak', textColor: RBE_C.slate, lineColor: RBE_C.line, lineWidth: { bottom: 0.15 } }),
+      headStyles: { fillColor: RBE_C.slate, textColor: [255, 255, 255], fontStyle: 'bold' },
+      bodyStyles: { fillColor: [255, 255, 255] },
+      alternateRowStyles: { fillColor: RBE_C.zebra },
+      didParseCell: d => {
+        if (userParse) userParse(d);
+        if (empty) return;
+        const v = String(d.cell.raw == null ? '' : d.cell.raw).trim();
+        if (d.column.index > 0 && /^-?[\d,]+(\.\d+)?\s?(%|h|d)?$/.test(v)) d.cell.styles.halign = 'right';
+        if (d.section === 'head') { const first = opt.body[0], f = Array.isArray(first) ? String(first[d.column.index]) : ''; if (d.column.index > 0 && /^-?[\d,]+(\.\d+)?\s?(%|h|d)?$/.test(f)) d.cell.styles.halign = 'right'; }
+        if (d.section !== 'body') return;
+        if (!v) d.cell.text = ['—'];
+        const c = /^(down\b|overdue|late|critical|red\b|short service|escalate)/i.test(v) || /\boverdue\b/i.test(v) && v.length < 20 ? RBE_C.red
+          : /^(due\b|due now|due soon|restricted|orange\b|amber|in progress|insuff|watch|warning|overran)/i.test(v) ? RBE_C.amber
+          : /^(up\b|completed|on time|green\b|healthy)/i.test(v) ? RBE_C.green : null;
+        if (c && v.length < 40) { d.cell.styles.textColor = c; d.cell.styles.fontStyle = 'bold'; }
+      }
+    }));
+  }
+
+  function addPdfFooter(doc, title, meta) {
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), n = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= n; p++) {
+      doc.setPage(p); doc.setFont('helvetica', 'normal');
+      if (p > 1) {
+        doc.setFillColor(...RBE_C.slate); doc.rect(0, 0, W, 10, 'F'); doc.setFillColor(...RBE_C.accent); doc.rect(0, 10, W, 0.8, 'F');
+        doc.setFontSize(8); doc.setTextColor(255, 255, 255); doc.text('RBE Monitor Enterprise  |  ' + title, 14, 6.5);
+        doc.text(meta.stamp + '  ·  Confidential – Internal Use', W - 14, 6.5, { align: 'right' });
+      }
+      doc.setDrawColor(...RBE_C.line); doc.line(14, H - 14, W - 14, H - 14);
+      doc.setFontSize(7); doc.setTextColor(...RBE_C.muted);
+      doc.text('Generated by ' + RBE_VER + '  ·  ' + meta.by, 14, H - 9.5);
+      doc.text('Page ' + p + ' of ' + n, W - 14, H - 9.5, { align: 'right' });
+      doc.text(RBE_ADVICE, 14, H - 5.5);
+    }
+  }
+
+  /* Excel: every XLSX.writeFile call is rendered through ExcelJS for styling, freeze panes and filters. */
+  async function exportProfessionalExcel(wb, filename) {
+    const meta = reportMeta(), book = new ExcelJS.Workbook();
+    book.creator = RBE_VER; book.created = new Date();
+    const title = String(filename).replace(/\.xlsx$/i, '').replace(/_/g, ' ').replace(/\s*\d{4}-\d{2}-\d{2}$/, '');
+    const counts = [];
+    wb.SheetNames.forEach(name => {
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' });
+      const head = (aoa[0] || []).map(String), rows = aoa.slice(1);
+      counts.push([name, rows.length]);
+      const ws = book.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }], pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '1:1' } });
+      if (!head.length) { ws.addRow(['No records match the current filters and scope.']); return; }
+      ws.addRow(head);
+      rows.forEach(r => ws.addRow(head.map((h, i) => {
+        const v = r[i] == null ? '' : r[i], s = String(v).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s + 'T00:00:00Z');
+        if (/avail|hours|hrs|mtbf|mttr|fail|fault|days|count|times|score/i.test(h) && /^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+        return v;
+      })));
+      head.forEach((h, i) => {
+        const col = ws.getColumn(i + 1);
+        col.width = Math.min(55, Math.max(12, h.length + 4, ...rows.slice(0, 500).map(r => String(r[i] == null ? '' : r[i]).length + 2)));
+        col.eachCell((c, n) => {
+          c.alignment = { vertical: 'top', wrapText: true };
+          c.border = { bottom: { style: 'hair', color: { argb: 'FFE2E8F0' } } };
+          if (n === 1) { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } }; return; }
+          if (n % 2) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+          if (c.value instanceof Date) c.numFmt = 'yyyy-mm-dd';
+          else if (typeof c.value === 'number') c.numFmt = /avail|hours|hrs|mtbf|mttr|%/i.test(h) ? '#,##0.0' : Number.isInteger(c.value) ? '#,##0' : '#,##0.0';
+        });
+      });
+      ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: rows.length + 1, column: head.length } };
+    });
+    // Cover sheet is placed last so data sheets keep their header in row 1 for re-use and re-import.
+    const info = book.addWorksheet('Report Info');
+    info.columns = [{ width: 22 }, { width: 100 }];
+    info.addRow([title]).font = { bold: true, size: 16, color: { argb: 'FF0C4A6E' } };
+    [['System', RBE_VER], ['Classification', 'Confidential – Internal Use'], ['Data as of', meta.stamp], ['Generated by', meta.by], ['Scope', meta.filters], ...counts.map(c => ['Records: ' + c[0], c[1]]), ['Disclaimer', RBE_ADVICE]]
+      .forEach(r => { const row = info.addRow(r); row.getCell(1).font = { bold: true }; row.getCell(2).alignment = { wrapText: true, horizontal: 'left' }; });
+    const buf = await book.xlsx.writeBuffer();
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.href = url; a.download = String(filename).replace(/\.xlsx$/i, '').replace(/_\d{4}-\d{2}-\d{2}$/, '') + '_' + meta.stamp.slice(0, 10) + '.xlsx';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  if (window.XLSX) {
+    const plainWrite = window.XLSX.writeFile.bind(window.XLSX);
+    window.XLSX.writeFile = (wb, filename) => {
+      if (!window.ExcelJS) return plainWrite(wb, filename);
+      exportProfessionalExcel(wb, filename).catch(e => { console.error('styled Excel export', e); plainWrite(wb, filename); });
     };
-    return { doc, pageWidth, pageHeight, addFooter, startY: subtitle ? 45 : 38 };
   }
 
   window.exportDashboardPDF = function() {
