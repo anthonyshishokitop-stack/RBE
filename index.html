@@ -1250,6 +1250,9 @@
     [data-theme="dark"] .bs-chip.closed{color:#4ade80}
     [data-theme="dark"] .bs-chip.open{color:#fb923c}
     [data-theme="dark"] .bs-chip.old{color:#f87171}
+
+    /* Main dashboard: hidden blocks (Availability / Failure Count / MTBF charts, Upcoming & Overdue Maintenance) */
+    .dash-hide, .dash-hide[hidden]{display:none !important}
 </style>
 <style id="enterprise-polish">
 body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -1574,20 +1577,20 @@ table td{vertical-align:middle}
             </div>
           </div>
 
-          <div class="card chart-wrapper">
+          <div class="card chart-wrapper dash-hide" id="dash-card-availability" hidden>
             <div class="chart-title"><i class="fas fa-chart-bar"></i> Fleet Availability by Equipment (%)</div>
             <div class="chart-container"><canvas id="availabilityChart"></canvas></div>
           </div>
-          <div class="card chart-wrapper">
+          <div class="card chart-wrapper dash-hide" id="dash-card-failures" hidden>
             <div class="chart-title"><i class="fas fa-exclamation-triangle"></i> Failure Count by Equipment</div>
             <div class="chart-container"><canvas id="failuresChart"></canvas></div>
           </div>
-          <div class="card chart-wrapper">
+          <div class="card chart-wrapper dash-hide" id="dash-card-mtbf" hidden>
             <div class="chart-title"><i class="fas fa-clock"></i> Mean Time To Failure (Hours)</div>
             <div class="chart-container"><canvas id="mttfChart"></canvas></div>
           </div>
 
-          <div class="card" style="border-left:6px solid var(--info);">
+          <div class="card dash-hide" id="dash-card-upcoming" hidden style="border-left:6px solid var(--info);">
             <div class="table-toolbar">
               <h2 style="margin:0;"><i class="fas fa-wrench"></i> Upcoming &amp; Overdue Maintenance</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
