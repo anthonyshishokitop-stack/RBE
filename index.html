@@ -11684,7 +11684,8 @@ window.RBE = {
   };
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var S = { p: '7d', type: '', status: 'all', q: '', limit: 15 };
+  var S = { p: '7d', type: '', status: 'all', q: '', limit: 15, older: false };
+  var LAST_R = null;
   try {
     var sv = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
     if (sv.p && PER[sv.p]) S.p = sv.p;
@@ -11794,17 +11795,32 @@ window.RBE = {
     });
     Object.keys(ups).forEach(function (k) { ups[k].sort(function (a, b) { return a - b; }); });
     var now = Date.now();
+    /* Same rule the dashboard uses for "Down / Restricted": a unit's CURRENT status comes from its latest log.
+       So a breakdown is only still OPEN when it is the unit's latest breakdown AND the unit is currently Down/Restricted.
+       Any earlier breakdown that was followed by a later log (the unit ran again) is closed. */
+    var latest = {};
+    fails.forEach(function (ev) { var k = ev.id + '|' + ev.shaft; if (!latest[k] || ev.start > latest[k].start) latest[k] = ev; });
+    var curDown = {};
+    Object.keys(latest).forEach(function (k) {
+      var ev = latest[k], st = '';
+      try { var gs = rb.getEquipmentStatus(ev.shaft ? ev.id + '@' + ev.shaft : ev.id); st = gs && gs.status ? String(gs.status) : ''; } catch (e) {}
+      curDown[k] = st ? (st === 'Down' || st === 'Restricted') : null;
+    });
     fails.forEach(function (ev) {
       var u = ev.u, end = endOf(u);
       if (end && end < ev.start) end = null;
-      ev.end = end; ev.how = '';
-      if (explicitClosed(u)) { ev.closed = true; ev.how = end ? 'Repair time recorded' : 'Marked fixed'; }
-      else {
-        var arr = ups[ev.id + '|' + ev.shaft] || [], t = ev.start.getTime(), hit = null;
-        for (var i = 0; i < arr.length; i++) { if (arr[i] > t) { hit = arr[i]; break; } }
-        if (hit != null) { ev.closed = true; ev.end = new Date(hit); ev.how = 'Restored (later Up status)'; }
-        else ev.closed = false;
-      }
+      ev.end = end; ev.how = ''; ev.note = '';
+      var k = ev.id + '|' + ev.shaft, isLatest = latest[k] === ev, own = explicitClosed(u);
+      var arr = ups[k] || [], t = ev.start.getTime(), hit = null;
+      for (var i = 0; i < arr.length; i++) { if (arr[i] > t) { hit = arr[i]; break; } }
+      var down = curDown[k]; if (down === null || down === undefined) down = !own;
+      if (isLatest && down && hit == null) {
+        ev.closed = false;
+        if (own) ev.note = 'Repair/fixed entry exists but unit status is still Down';
+      } else if (own) { ev.closed = true; ev.how = end ? 'Repair time recorded' : 'Marked fixed'; }
+      else if (hit != null) { ev.closed = true; ev.end = new Date(hit); ev.how = 'Restored (later Up status)'; }
+      else if (!isLatest) { ev.closed = true; ev.how = 'Superseded by a later log'; ev.end = null; }
+      else { ev.closed = true; ev.how = 'Unit currently Up'; }
       ev.hours = (ev.closed && ev.end) ? (ev.end - ev.start) / 36e5 : null;
       var dh = Number(u.downtimeHours != null ? u.downtimeHours : u.downtime);
       ev.down = (isFinite(dh) && dh > 0) ? dh : null;
@@ -11884,10 +11900,20 @@ window.RBE = {
       kpi(pct == null ? 'blue' : (pct >= 90 ? 'green' : pct >= 70 ? 'orange' : 'red'), 'fa-percent', pct == null ? '—' : pct + '%', 'Closure rate', 'all', 'Closed ÷ reported') +
       kpi('purple', 'fa-stopwatch', fmtH(med), 'Median time to close', 'closed', 'Reported → repaired/restored (closed breakdowns with a known close time)');
 
-    var older = EV.filter(function (e) { return e.start < r.from && !e.closed && (!S.type || e.type === S.type); }).length;
+    LAST_R = r;
+    var openAll = EV.filter(function (e) { return !e.closed && (!S.type || e.type === S.type); });
+    var older = openAll.filter(function (e) { return e.start < r.from; });
+    var units = {}; openAll.forEach(function (e) { units[e.id + '|' + e.shaft] = 1; });
+    var nUnits = Object.keys(units).length;
+    var stale = openAll.filter(function (e) { return e.age >= 720; }).length;
     var note = $('bs-note');
-    if (older) { note.hidden = false; note.innerHTML = '<i class="fas fa-circle-info"></i> <strong>' + older + '</strong> older breakdown' + (older === 1 ? '' : 's') + ' reported before ' + E(fmtD(r.from)) + ' ' + (older === 1 ? 'is' : 'are') + ' still open and not counted above. <button type="button" class="bs-link" data-older="1">Show them</button>'; }
-    else note.hidden = true;
+    if (nUnits) {
+      note.hidden = false;
+      note.innerHTML = '<i class="fas fa-circle-info"></i> <strong>' + nUnits + '</strong> unit' + (nUnits === 1 ? ' is' : 's are') + ' currently Down / Restricted in this scope (same units as the Down / Restricted card at the top). ' +
+        (older.length ? '<strong>' + older.length + '</strong> of ' + (older.length === 1 ? 'its' : 'their') + ' breakdown' + (older.length === 1 ? ' was' : 's were') + ' reported before ' + E(fmtD(r.from)) + ', so ' + (older.length === 1 ? 'it is' : 'they are') + ' not in the cards above. ' : '') +
+        (stale ? '<strong>' + stale + '</strong> ha' + (stale === 1 ? 's' : 've') + ' had no close-out for over 30 days – check the control log for a missing repair/Up entry. ' : '') +
+        '<button type="button" class="bs-link" data-older="1">Show open breakdowns</button>';
+    } else note.hidden = true;
 
     var body = $('bs-body');
     killCharts();
@@ -11973,7 +11999,9 @@ window.RBE = {
 
   function detailRows() {
     var q = S.q.toLowerCase();
-    var rows = VIEW.filter(function (e) {
+    var base = VIEW;
+    if (S.older && LAST_R) base = EV.filter(function (e) { return !e.closed && (!S.type || e.type === S.type); });
+    var rows = base.filter(function (e) {
       if (S.status === 'open' && e.closed) return false;
       if (S.status === 'closed' && !e.closed) return false;
       if (q && (e.disp + ' ' + e.shaft + ' ' + e.type + ' ' + e.fault).toLowerCase().indexOf(q) < 0) return false;
@@ -11987,7 +12015,7 @@ window.RBE = {
   }
   function drawDetail() {
     var rows = detailRows(), shown = rows.slice(0, S.limit);
-    $('bs-count').textContent = '· ' + rows.length + ' record' + (rows.length === 1 ? '' : 's');
+    $('bs-count').innerHTML = '· ' + rows.length + ' record' + (rows.length === 1 ? '' : 's') + (S.older ? ' · all currently open breakdowns <button type="button" class="bs-link" data-back="1">Back to period view</button>' : '');
     var h = '<thead><tr><th>Status</th><th>Equipment</th><th>Shaft</th><th>Type</th><th>Reported</th><th>Reported fault</th><th>Closed at</th><th class="num">Duration</th></tr></thead><tbody>';
     if (!shown.length) h += '<tr><td colspan="8" class="bs-empty">No breakdowns match the current filters.</td></tr>';
     shown.forEach(function (e) {
@@ -11995,7 +12023,7 @@ window.RBE = {
         : '<span class="bs-chip ' + (e.age >= 72 ? 'old' : 'open') + '"><i class="fas fa-circle-exclamation"></i> Open</span>';
       var dur = e.closed ? fmtH(e.down != null ? e.down : e.hours) : 'open ' + fmtH(e.age);
       var f = e.fault.length > 90 ? e.fault.slice(0, 88) + '…' : e.fault;
-      h += '<tr><td>' + chip + '</td><td class="nw"><strong>' + E(e.disp || e.id) + '</strong></td><td class="nw">' + E(e.shaft || '—') + '</td><td class="nw">' + E(e.type) + '</td><td class="nw">' + E(fmtDT(e.start)) + '</td><td class="wrap" title="' + E(e.fault) + '">' + E(f || '—') + '</td><td class="nw">' + (e.closed ? E(e.end ? fmtDT(e.end) : '—') + '<br><span class="bs-hint">' + E(e.how) + '</span>' : '—') + '</td><td class="num nw">' + E(dur) + '</td></tr>';
+      h += '<tr><td>' + chip + (e.note ? '<br><span class="bs-hint">' + E(e.note) + '</span>' : '') + '</td><td class="nw"><strong>' + E(e.disp || e.id) + '</strong></td><td class="nw">' + E(e.shaft || '—') + '</td><td class="nw">' + E(e.type) + '</td><td class="nw">' + E(fmtDT(e.start)) + '</td><td class="wrap" title="' + E(e.fault) + '">' + E(f || '—') + '</td><td class="nw">' + (e.closed ? E(e.end ? fmtDT(e.end) : '—') + '<br><span class="bs-hint">' + E(e.how) + '</span>' : '—') + '</td><td class="num nw">' + E(dur) + '</td></tr>';
     });
     $('bs-tbl').innerHTML = h + '</tbody>';
     var more = $('bs-more-wrap');
@@ -12043,12 +12071,13 @@ window.RBE = {
     card.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target : null; if (!t) return;
       var b = t.closest('[data-p]');
-      if (b && card.contains(b)) { S.p = b.getAttribute('data-p'); S.limit = 15; save(); refresh(false); return; }
+      if (b && card.contains(b)) { S.p = b.getAttribute('data-p'); S.older = false; S.limit = 15; save(); refresh(false); return; }
       var k = t.closest('[data-f]');
-      if (k) { setStatus(k.getAttribute('data-f')); var tb = $('bs-tbl'); if (tb && tb.scrollIntoView) tb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+      if (k) { S.older = false; setStatus(k.getAttribute('data-f')); var tb = $('bs-tbl'); if (tb && tb.scrollIntoView) tb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
       var ty = t.closest('[data-type]');
       if (ty) { var v = ty.getAttribute('data-type'); S.type = S.type === v ? '' : v; S.limit = 15; save(); refresh(false); return; }
-      if (t.closest('[data-older]')) { S.p = 'year'; S.status = 'open'; S.limit = 15; save(); refresh(false); return; }
+      if (t.closest('[data-older]')) { S.older = true; S.status = 'all'; S.limit = 15; syncSeg(); drawDetail(); var tb2 = $('bs-tbl'); if (tb2 && tb2.scrollIntoView) tb2.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+      if (t.closest('[data-back]')) { S.older = false; S.limit = 15; drawDetail(); return; }
       if (t.closest('#bs-more')) { S.limit = 500; drawDetail(); return; }
       if (t.closest('#bs-export')) { exportCsv(); }
     });
