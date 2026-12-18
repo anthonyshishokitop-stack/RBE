@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>RBE Monitor Enterprise 2.8.2 | Reliability Improvement</title>
+  <title>RBE Monitor Enterprise 2.8.3 | Reliability Improvement</title>
   <meta name="description" content="RBE operational reliability monitoring, equipment status, maintenance planning and reporting."/>
 
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com https://www.googletagmanager.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.workers.dev https://*.cloudfunctions.net https://*.run.app https://*.googleapis.com https://*.firebaseio.com https://*.google-analytics.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://tessdata.projectnaptha.com blob: data:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'">
@@ -1200,7 +1200,57 @@
     .tm-cta{margin-left:.6rem;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:.2rem .65rem;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit}
     #tm-bad-table tbody tr.row-clickable:hover td:first-child,#tm-recur-table tbody tr.row-clickable:hover td:first-child{box-shadow:inset 3px 0 0 var(--primary-light)}
 
-  </style>
+  
+    /* ── Breakdown Status: Reported vs Closed (v2.8.3) ── */
+    .bs-card{border-left:6px solid var(--primary-600)}
+    .bs-head{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem}
+    .bs-head h2{margin:0 0 .15rem}
+    .bs-range{font-size:.84rem;color:var(--text-3)}
+    .bs-controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+    .bs-seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;background:var(--surface)}
+    .bs-seg button{border:0;background:transparent;padding:.5rem .95rem;font:600 .85rem 'Inter',system-ui,sans-serif;color:var(--text-2);cursor:pointer;border-right:1px solid var(--border-light)}
+    .bs-seg button:last-child{border-right:0}
+    .bs-seg button:hover{background:var(--surface-2)}
+    .bs-seg button[aria-pressed="true"]{background:var(--primary);color:#fff}
+    .bs-seg button:focus-visible,.bs-link:focus-visible{outline:2px solid var(--primary-light);outline-offset:-2px}
+    .bs-lab{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:600;color:var(--text-2)}
+    .bs-card select,.bs-card input[type="search"]{padding:.45rem .7rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text);font:600 .85rem 'Inter',system-ui,sans-serif}
+    .bs-kpis{grid-template-columns:repeat(auto-fit,minmax(165px,1fr));margin:.5rem 0 1rem}
+    .bs-kpis .kpi-card{padding:1rem .75rem}
+    .bs-kpis .kpi-card h2{font-size:clamp(1.5rem,2.4vw,1.9rem)}
+    .bs-note{margin:-.25rem 0 1rem;padding:.55rem .85rem;border-radius:var(--radius-md);background:rgba(194,65,12,.08);border:1px solid rgba(194,65,12,.25);color:var(--text-2);font-size:.84rem}
+    .bs-note[hidden]{display:none}
+    .bs-charts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.1rem;margin-bottom:1.1rem}
+    .bs-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1rem;margin-bottom:1.25rem}
+    @media (max-width:900px){.bs-charts,.bs-grid2{grid-template-columns:minmax(0,1fr)}}
+    .bs-box{border:1px solid var(--border-light);border-radius:var(--radius-md);padding:.85rem 1rem;background:var(--surface);min-width:0}
+    .bs-cc{position:relative;height:270px}
+    .bs-hint{font-size:.78rem;font-weight:500;color:var(--text-3)}
+    .bs-empty{padding:1.6rem 1rem;text-align:center;color:var(--text-3);font-size:.92rem}
+    .bs-detail-head{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;margin:.25rem 0 .65rem}
+    .bs-detail-head h3{margin:0;font-size:1.02rem;color:var(--primary)}
+    .bs-tw{overflow-x:auto;border:1px solid var(--border-light);border-radius:var(--radius-md)}
+    .bs-tbl{width:100%;min-width:780px;margin:0;border-collapse:collapse;font-size:.84rem}
+    .bs-tbl-sm{min-width:0}
+    .bs-tbl th,.bs-tbl td{padding:.5rem .65rem;text-align:left;vertical-align:middle;border-bottom:1px solid var(--border-light)}
+    .bs-tbl th{white-space:nowrap}
+    .bs-tbl td.num,.bs-tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+    .bs-tbl td.nw{white-space:nowrap}
+    .bs-tbl td.wrap{min-width:200px;max-width:340px}
+    .bs-tbl tr.bs-sel td{background:var(--primary-soft)}
+    .bs-tbl tfoot td{font-weight:700;background:var(--surface-2)}
+    .bs-link{border:0;background:none;padding:0;font:700 .84rem 'Inter',system-ui,sans-serif;color:var(--primary-600);cursor:pointer;text-align:left}
+    .bs-link:hover{text-decoration:underline}
+    .bs-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .6rem;border-radius:999px;font-size:.74rem;font-weight:700;white-space:nowrap}
+    .bs-chip.closed{background:rgba(21,128,61,.13);color:var(--success)}
+    .bs-chip.open{background:rgba(194,65,12,.13);color:var(--warning)}
+    .bs-chip.old{background:rgba(185,28,28,.14);color:var(--danger)}
+    .bs-bar{display:inline-block;vertical-align:middle;width:70px;height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-right:.45rem}
+    .bs-bar span{display:block;height:100%;background:var(--success)}
+    [data-theme="dark"] .bs-chip.closed{color:#4ade80}
+    [data-theme="dark"] .bs-chip.open{color:#fb923c}
+    [data-theme="dark"] .bs-chip.old{color:#f87171}
+</style>
 <style id="enterprise-polish">
 body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 .kpi-grid,#ri-kpis{grid-auto-rows:1fr;align-items:stretch}
@@ -1343,7 +1393,7 @@ table td{vertical-align:middle}
       </ul>
 
       <div class="version-footer">
-        <div class="enterprise-badge" style="margin-bottom:0.45rem;"><i class="fas fa-cube"></i> ENTERPRISE 2.8.2</div>
+        <div class="enterprise-badge" style="margin-bottom:0.45rem;"><i class="fas fa-cube"></i> ENTERPRISE 2.8.3</div>
       </div>
     </aside>
 
@@ -1421,6 +1471,73 @@ table td{vertical-align:middle}
           </div>
 
           <div class="kpi-grid" id="kpi-grid"></div>
+          <!-- BREAKDOWN STATUS: REPORTED vs CLOSED (v2.8.3) -->
+          <div class="card bs-card" id="bs-card" aria-labelledby="bs-title">
+            <div class="bs-head">
+              <div>
+                <h2 id="bs-title"><i class="fas fa-clipboard-check"></i> Breakdown Status – Reported vs Closed</h2>
+                <div class="bs-range" id="bs-range">Loading…</div>
+              </div>
+              <div class="bs-controls">
+                <div class="bs-seg" role="group" aria-label="Breakdown period">
+                  <button type="button" data-p="7d" aria-pressed="true">7 Days</button>
+                  <button type="button" data-p="month" aria-pressed="false">Monthly</button>
+                  <button type="button" data-p="quarter" aria-pressed="false">Quarterly</button>
+                  <button type="button" data-p="year" aria-pressed="false">Yearly</button>
+                </div>
+                <label class="bs-lab" for="bs-type">Equipment type
+                  <select id="bs-type"><option value="">All Types</option></select>
+                </label>
+                <button type="button" class="btn btn-primary bs-exp" id="bs-export" style="padding:0.45rem 0.9rem;"><i class="fas fa-file-csv"></i> Export CSV</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid bs-kpis" id="bs-kpis"></div>
+            <div class="bs-note" id="bs-note" hidden></div>
+
+            <div id="bs-body">
+              <div class="bs-charts">
+                <div class="bs-box">
+                  <div class="chart-title" id="bs-trend-title"><i class="fas fa-chart-column"></i> Breakdowns reported – closed vs still open</div>
+                  <div class="bs-cc"><canvas id="bs-trend" role="img" aria-label="Stacked bar chart of breakdowns reported per period, split into closed and still open"></canvas></div>
+                </div>
+                <div class="bs-box">
+                  <div class="chart-title"><i class="fas fa-chart-pie"></i> Closed vs open</div>
+                  <div class="bs-cc"><canvas id="bs-donut" role="img" aria-label="Doughnut chart of closed versus open breakdowns"></canvas></div>
+                </div>
+              </div>
+
+              <div class="bs-grid2">
+                <div class="bs-box">
+                  <div class="chart-title"><i class="fas fa-layer-group"></i> By equipment type</div>
+                  <div class="bs-cc"><canvas id="bs-types" role="img" aria-label="Stacked horizontal bar chart of closed and open breakdowns by equipment type"></canvas></div>
+                </div>
+                <div class="bs-box">
+                  <div class="chart-title"><i class="fas fa-table"></i> Equipment type summary <span class="bs-hint">(click a type to filter)</span></div>
+                  <div class="bs-tw"><table class="bs-tbl bs-tbl-sm" id="bs-type-tbl"></table></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bs-detail-head">
+              <h3><i class="fas fa-list-check"></i> Breakdown register <span id="bs-count" class="bs-hint"></span></h3>
+              <div class="bs-controls">
+                <label class="bs-lab" for="bs-status">Status
+                  <select id="bs-status">
+                    <option value="all">All</option>
+                    <option value="open">Still open</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </label>
+                <input type="search" id="bs-q" placeholder="Search equipment, fault, shaft…" aria-label="Search breakdowns" style="min-width:220px;">
+              </div>
+            </div>
+            <div class="bs-tw"><table class="bs-tbl" id="bs-tbl"></table></div>
+            <div style="text-align:center;margin-top:.75rem;" id="bs-more-wrap" hidden>
+              <button type="button" class="btn btn-primary" id="bs-more" style="padding:0.45rem 1rem;">View more</button>
+            </div>
+          </div>
+
 
           <!-- Trend period selector -->
           <div class="card" style="padding:0.85rem 1.15rem;margin-bottom:1rem;">
@@ -7271,7 +7388,7 @@ table td{vertical-align:middle}
   window.tmTestClassify = tmTestClassify;
 
   // ── Enterprise reporting engine (PDF + Excel) ────────────────
-  const RBE_VER = 'RBE Monitor Enterprise 2.8.2';
+  const RBE_VER = 'RBE Monitor Enterprise 2.8.3';
   const RBE_C = { primary: [12, 74, 110], accent: [3, 105, 161], slate: [15, 23, 42], muted: [100, 116, 139], line: [226, 232, 240], zebra: [248, 250, 252], green: [21, 128, 61], amber: [180, 83, 9], red: [185, 28, 28] };
   const RBE_ADVICE = 'Based on logged status data only — not a formal pre-use clearance.';
   const rStamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
@@ -7329,7 +7446,7 @@ table td{vertical-align:middle}
     const logo = reportLogo(); let tx = M;
     if (logo) { const h = 13, w = Math.min(30, h * logo.ratio); fill([255, 255, 255], M, 4.5, w + 2, h + 2); doc.addImage(logo.data, 'JPEG', M + 1, 5.5, w, w / logo.ratio); tx = M + w + 7; }
     else { fill(RBE_C.accent, M, 5.5, 14, 13); text('RBE', M + 7, 13.6, 10, [255, 255, 255], true, 'center'); tx = M + 18; }
-    text(RBE_VER.replace(' 2.8.2', ''), tx, 11, 12, [255, 255, 255], true);
+    text(RBE_VER.replace(' 2.8.3', ''), tx, 11, 12, [255, 255, 255], true);
     text('Confidential – Internal Use', tx, 17, 8, [186, 201, 220]);
     text('Generated ' + meta.stamp, W - M, 11, 8.5, [255, 255, 255], false, 'right');
     text(meta.by, W - M, 17, 8, [186, 201, 220], false, 'right');
@@ -11548,6 +11665,407 @@ window.RBE = {
   window.addEventListener('rbe:data-updated', schedule);
   document.addEventListener('change', e => { if (e.target && e.target.id === 'trend-period') schedule(); });
   document.addEventListener('click', e => { if (dirty && e.target.closest('#sidebar-menu li[data-section="reliability-improvement"]')) { dirty = false; } });
+})();
+</script>
+
+<script>
+/* ── Breakdown Status: Reported vs Closed (v2.8.3) ──
+   Reads live data through window.RBE (same scope, RBAC, shaft and type filters as the rest of the dashboard).
+   A breakdown = any event the system counts as a failure. It is CLOSED when the record says fixed/repaired
+   (Fixed Y/N = Yes, repair date+time, end time) or when a later "Up" status exists for the same equipment. */
+(function () {
+  'use strict';
+  var LS_KEY = 'rbe_bs_prefs';
+  var PER = {
+    '7d':      { label: 'Last 7 days',    days: 7,  b: 'day' },
+    'month':   { label: 'Last 30 days',   days: 30, b: 'day' },
+    'quarter': { label: 'Last 13 weeks',  days: 91, b: 'week' },
+    'year':    { label: 'Last 12 months', days: 0,  b: 'month' }
+  };
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var S = { p: '7d', type: '', status: 'all', q: '', limit: 15 };
+  try {
+    var sv = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+    if (sv.p && PER[sv.p]) S.p = sv.p;
+    if (typeof sv.type === 'string') S.type = sv.type;
+  } catch (e) {}
+  var EV = [];            // every breakdown in the user's current scope (all time)
+  var VIEW = [];          // period + type filtered
+  var INPER = [];         // period filtered (all types)
+  var charts = { trend: null, donut: null, types: null };
+  var timer = null, dirty = false, ready = false;
+
+  function $(id) { return document.getElementById(id); }
+  function T(v) { return v == null ? '' : String(v).trim(); }
+  function E(v) {
+    if (typeof window.escapeHtml === 'function') return window.escapeHtml(v);
+    return T(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function ok(d) { return d instanceof Date && !isNaN(d.getTime()); }
+  function sod(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function eod(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999); }
+  function fmtD(d) { return ok(d) ? pad(d.getDate()) + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() : '—'; }
+  function fmtDT(d) { return ok(d) ? fmtD(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '—'; }
+  function fmtH(h) {
+    if (h == null || !isFinite(h)) return '—';
+    if (h < 1) return Math.max(1, Math.round(h * 60)) + ' min';
+    if (h < 48) return (Math.round(h * 10) / 10) + ' h';
+    var d = Math.floor(h / 24), r = Math.round(h - d * 24);
+    return d + 'd ' + r + 'h';
+  }
+  function first(u, keys) {
+    for (var i = 0; i < keys.length; i++) { var v = u[keys[i]]; if (v != null && T(v) !== '') return v; }
+    return '';
+  }
+  function parseD(date, time) {
+    var d = T(date); if (!d) return null;
+    var y, m, dd, iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(d);
+    if (iso) { y = +iso[1]; m = +iso[2] - 1; dd = +iso[3]; }
+    else { var t = new Date(d); if (!ok(t)) return null; y = t.getFullYear(); m = t.getMonth(); dd = t.getDate(); }
+    var hh = 0, mm = 0, tm = /(\d{1,2}):(\d{2})/.exec(T(time));
+    if (tm) { hh = +tm[1]; mm = +tm[2]; }
+    var out = new Date(y, m, dd, hh, mm);
+    return ok(out) ? out : null;
+  }
+  function startOf(u) {
+    var d = parseD(first(u, ['date', 'dateReported']), first(u, ['time', 'timeReported']));
+    if (ok(d)) return d;
+    if (u.startAt) { d = new Date(u.startAt); if (ok(d)) return d; }
+    return null;
+  }
+  function endOf(u) {
+    var d;
+    if (u.endAt) { d = new Date(u.endAt); if (ok(d)) return d; }
+    var df = first(u, ['dateFixed', 'dateRepaired']);
+    if (df) { d = parseD(df, first(u, ['timeFinished', 'timeOff', 'timeRepaired'])); if (ok(d)) return d; }
+    return null;
+  }
+  function explicitClosed(u) {
+    var fx = T(first(u, ['fixedYn', 'fixedY/N'])).toLowerCase();
+    if (['yes', 'y', 'true', '1'].indexOf(fx) > -1) return true;
+    var st = T(u.status).toLowerCase();
+    if (['fixed', 'up', 'closed', 'repaired'].indexOf(st) > -1) return true;
+    return !!endOf(u);
+  }
+  function isUpLike(u) {
+    var st = T(u.statusCode || u.status).toLowerCase();
+    return ['up', 'fixed', 'operational', 'running', 'available', 'repaired', 'done', 'ok'].indexOf(st) > -1;
+  }
+  function median(a) {
+    if (!a.length) return null;
+    a = a.slice().sort(function (x, y) { return x - y; });
+    var m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+  function css(n, fb) { var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || fb; }
+
+  /* ---------- build every breakdown from live data ---------- */
+  function build() {
+    var rb = window.RBE;
+    if (!rb || typeof rb.getScopedUpdates !== 'function') return false;
+    var list;
+    try { list = rb.getScopedUpdates() || []; } catch (e) { return false; }
+    if (typeof window.dedupeStatusUpdates === 'function') { try { list = window.dedupeStatusUpdates(list); } catch (e) {} }
+    var reg = {};
+    (rb.equipment || []).forEach(function (e) {
+      var id = rb.normaliseEquipId(e.id); if (!id) return;
+      reg[id + '|' + rb.normaliseShaftName(e.shaft)] = e;
+      if (!reg[id]) reg[id] = e;
+    });
+    var tcache = {};
+    function typeOf(id, sh) {
+      var k = id + '|' + sh;
+      if (tcache[k] !== undefined) return tcache[k];
+      var t = '';
+      try { t = T(rb.inferEquipmentType(reg[k] || reg[id] || id)); } catch (x) {}
+      if (!t || t === '—' || t === '-') t = 'Unclassified';
+      return (tcache[k] = t);
+    }
+    var ups = {}, fails = [];
+    list.forEach(function (u) {
+      var id = rb.normaliseEquipId(u.equipmentId || u.locoNumber); if (!id) return;
+      var sh = rb.normaliseShaftName(u.shaft) || (reg[id] ? rb.normaliseShaftName(reg[id].shaft) : '');
+      var st = startOf(u); if (!st) return;
+      var f = false; try { f = !!rb.isFailureEvent(u); } catch (e) {}
+      if (f) fails.push({ u: u, id: id, shaft: sh, type: typeOf(id, sh), start: st, disp: T(u.equipmentId || u.locoNumber) });
+      else if (isUpLike(u)) { var k = id + '|' + sh; (ups[k] = ups[k] || []).push(st.getTime()); }
+    });
+    Object.keys(ups).forEach(function (k) { ups[k].sort(function (a, b) { return a - b; }); });
+    var now = Date.now();
+    fails.forEach(function (ev) {
+      var u = ev.u, end = endOf(u);
+      if (end && end < ev.start) end = null;
+      ev.end = end; ev.how = '';
+      if (explicitClosed(u)) { ev.closed = true; ev.how = end ? 'Repair time recorded' : 'Marked fixed'; }
+      else {
+        var arr = ups[ev.id + '|' + ev.shaft] || [], t = ev.start.getTime(), hit = null;
+        for (var i = 0; i < arr.length; i++) { if (arr[i] > t) { hit = arr[i]; break; } }
+        if (hit != null) { ev.closed = true; ev.end = new Date(hit); ev.how = 'Restored (later Up status)'; }
+        else ev.closed = false;
+      }
+      ev.hours = (ev.closed && ev.end) ? (ev.end - ev.start) / 36e5 : null;
+      var dh = Number(u.downtimeHours != null ? u.downtimeHours : u.downtime);
+      ev.down = (isFinite(dh) && dh > 0) ? dh : null;
+      ev.age = ev.closed ? null : Math.max(0, (now - ev.start.getTime()) / 36e5);
+      ev.fault = T(first(u, ['reason', 'fault', 'description', 'actualFault']));
+    });
+    EV = fails;
+    return true;
+  }
+
+  /* ---------- period maths ---------- */
+  function range() {
+    var today = sod(new Date()), cfg = PER[S.p], from;
+    if (cfg.b === 'month') from = new Date(today.getFullYear(), today.getMonth() - 11, 1);
+    else from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (cfg.days - 1));
+    return { from: from, to: eod(today), today: today };
+  }
+  function buckets(r) {
+    var cfg = PER[S.p], b = [], i, d;
+    if (cfg.b === 'day') {
+      for (i = 0; i < cfg.days; i++) {
+        d = new Date(r.from.getFullYear(), r.from.getMonth(), r.from.getDate() + i);
+        b.push({ label: cfg.days <= 7 ? WD[d.getDay()] + ' ' + d.getDate() : d.getDate() + ' ' + MON[d.getMonth()], from: d, to: eod(d), rep: 0, cl: 0, op: 0 });
+      }
+    } else if (cfg.b === 'week') {
+      for (i = 0; i < cfg.days / 7; i++) {
+        d = new Date(r.from.getFullYear(), r.from.getMonth(), r.from.getDate() + i * 7);
+        var e = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6);
+        b.push({ label: 'W/c ' + d.getDate() + ' ' + MON[d.getMonth()], from: d, to: eod(e), rep: 0, cl: 0, op: 0 });
+      }
+    } else {
+      for (i = 0; i < 12; i++) {
+        d = new Date(r.from.getFullYear(), r.from.getMonth() + i, 1);
+        b.push({ label: MON[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2), from: d, to: eod(new Date(d.getFullYear(), d.getMonth() + 1, 0)), rep: 0, cl: 0, op: 0 });
+      }
+    }
+    return b;
+  }
+
+  function compute() {
+    var r = range();
+    INPER = EV.filter(function (e) { return e.start >= r.from && e.start <= r.to; });
+    var seen = {};
+    EV.forEach(function (e) { seen[e.type] = 1; });
+    var types = Object.keys(seen).sort();
+    var sel = $('bs-type');
+    if (sel) {
+      if (S.type && !seen[S.type]) S.type = '';
+      var html = '<option value="">All Types</option>' + types.map(function (t) { return '<option value="' + E(t) + '">' + E(t) + '</option>'; }).join('');
+      if (sel.getAttribute('data-sig') !== html) { sel.innerHTML = html; sel.setAttribute('data-sig', html); }
+      sel.value = S.type;
+    }
+    VIEW = INPER.filter(function (e) { return !S.type || e.type === S.type; });
+    return r;
+  }
+
+  /* ---------- render ---------- */
+  function kpi(cls, icon, val, label, f, title) {
+    return '<div class="kpi-card ' + cls + ' clickable" role="button" tabindex="0" data-f="' + f + '" title="' + E(title) + '"><i class="fas ' + icon + '"></i><h2>' + val + '</h2><p>' + label + '</p></div>';
+  }
+  function killCharts() { Object.keys(charts).forEach(function (k) { if (charts[k]) { try { charts[k].destroy(); } catch (e) {} charts[k] = null; } }); }
+
+  function render() {
+    var r = compute();
+    var rep = VIEW.length, cl = VIEW.filter(function (e) { return e.closed; }).length, op = rep - cl;
+    var pct = rep ? Math.round(cl / rep * 100) : null;
+    var med = median(VIEW.filter(function (e) { return e.closed && e.hours != null && e.hours >= 0; }).map(function (e) { return e.hours; }));
+    var rb = window.RBE || {};
+    var scope = (rb.currentShaftFilter || 'All Shafts') + ' · ' + (S.type || rb.currentTypeFilter || 'All Types');
+    var cfg = PER[S.p];
+    $('bs-range').textContent = fmtD(r.from) + ' – ' + fmtD(r.today) + '  ·  ' + cfg.label + '  ·  ' + scope;
+
+    $('bs-kpis').innerHTML =
+      kpi('blue', 'fa-clipboard-list', rep, 'Breakdowns reported', 'all', 'Show all breakdowns in the register') +
+      kpi('green', 'fa-circle-check', cl, 'Closed', 'closed', 'Show closed breakdowns') +
+      kpi(op ? 'red' : 'green', 'fa-triangle-exclamation', op, 'Still open', 'open', 'Show open breakdowns') +
+      kpi(pct == null ? 'blue' : (pct >= 90 ? 'green' : pct >= 70 ? 'orange' : 'red'), 'fa-percent', pct == null ? '—' : pct + '%', 'Closure rate', 'all', 'Closed ÷ reported') +
+      kpi('purple', 'fa-stopwatch', fmtH(med), 'Median time to close', 'closed', 'Reported → repaired/restored (closed breakdowns with a known close time)');
+
+    var older = EV.filter(function (e) { return e.start < r.from && !e.closed && (!S.type || e.type === S.type); }).length;
+    var note = $('bs-note');
+    if (older) { note.hidden = false; note.innerHTML = '<i class="fas fa-circle-info"></i> <strong>' + older + '</strong> older breakdown' + (older === 1 ? '' : 's') + ' reported before ' + E(fmtD(r.from)) + ' ' + (older === 1 ? 'is' : 'are') + ' still open and not counted above. <button type="button" class="bs-link" data-older="1">Show them</button>'; }
+    else note.hidden = true;
+
+    var body = $('bs-body');
+    killCharts();
+    if (!rep && !INPER.length) {
+      body.innerHTML = '<div class="bs-empty"><i class="fas fa-inbox"></i> No breakdowns were reported in this period for the current shaft / type scope.</div>';
+    } else {
+      if (!$('bs-trend')) { body.innerHTML = BODY_HTML; }
+      drawCharts(r, cl, op);
+      drawTypeTable();
+    }
+    drawDetail();
+  }
+
+  var BODY_HTML = '';
+
+  function drawCharts(r, cl, op) {
+    if (typeof Chart === 'undefined') return;
+    var tx = css('--text-3', '#64748b'), gr = css('--border-light', '#e2e8f0');
+    var cG = '#15803d', cO = '#c2410c';
+    var b = buckets(r);
+    VIEW.forEach(function (e) {
+      for (var i = 0; i < b.length; i++) {
+        if (e.start >= b[i].from && e.start <= b[i].to) { b[i].rep++; if (e.closed) b[i].cl++; else b[i].op++; break; }
+      }
+    });
+    var cfg = PER[S.p];
+    var tt = $('bs-trend-title');
+    if (tt) tt.innerHTML = '<i class="fas fa-chart-column"></i> Breakdowns reported per ' + (cfg.b === 'day' ? 'day' : cfg.b === 'week' ? 'week' : 'month') + ' – closed vs still open';
+    var c1 = $('bs-trend');
+    if (c1) charts.trend = new Chart(c1.getContext('2d'), {
+      type: 'bar',
+      data: { labels: b.map(function (x) { return x.label; }), datasets: [
+        { label: 'Closed', data: b.map(function (x) { return x.cl; }), backgroundColor: cG, borderRadius: 3, stack: 's' },
+        { label: 'Still open', data: b.map(function (x) { return x.op; }), backgroundColor: cO, borderRadius: 3, stack: 's' } ] },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'bottom', labels: { color: tx, usePointStyle: true } },
+          tooltip: { callbacks: { footer: function (items) { var i = items[0].dataIndex; return 'Reported: ' + b[i].rep; } } } },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tx, maxRotation: 60, autoSkip: true } },
+          y: { stacked: true, beginAtZero: true, grid: { color: gr }, ticks: { precision: 0, color: tx }, title: { display: true, text: 'Breakdowns', color: tx } } } }
+    });
+    var c2 = $('bs-donut');
+    if (c2) charts.donut = new Chart(c2.getContext('2d'), {
+      type: 'doughnut',
+      data: { labels: ['Closed', 'Still open'], datasets: [{ data: [cl, op], backgroundColor: [cG, cO], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+        plugins: { legend: { position: 'bottom', labels: { color: tx, usePointStyle: true } },
+          tooltip: { callbacks: { label: function (c) { var t = cl + op; return c.label + ': ' + c.raw + (t ? ' (' + Math.round(c.raw / t * 100) + '%)' : ''); } } } } }
+    });
+    var rows = typeRows().slice(0, 10);
+    var c3 = $('bs-types');
+    if (c3) charts.types = new Chart(c3.getContext('2d'), {
+      type: 'bar',
+      data: { labels: rows.map(function (x) { return x.t; }), datasets: [
+        { label: 'Closed', data: rows.map(function (x) { return x.cl; }), backgroundColor: cG, stack: 's' },
+        { label: 'Still open', data: rows.map(function (x) { return x.op; }), backgroundColor: cO, stack: 's' } ] },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: tx, usePointStyle: true } } },
+        scales: { x: { stacked: true, beginAtZero: true, grid: { color: gr }, ticks: { precision: 0, color: tx } },
+          y: { stacked: true, grid: { display: false }, ticks: { color: tx } } } }
+    });
+  }
+
+  function typeRows() {
+    var m = {};
+    INPER.forEach(function (e) {
+      var o = m[e.type] || (m[e.type] = { t: e.type, rep: 0, cl: 0, op: 0 });
+      o.rep++; if (e.closed) o.cl++; else o.op++;
+    });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.rep - a.rep || a.t.localeCompare(b.t); });
+  }
+  function drawTypeTable() {
+    var rows = typeRows(), tr = 0, tc = 0, to = 0;
+    var h = '<thead><tr><th>Equipment type</th><th class="num">Reported</th><th class="num">Closed</th><th class="num">Open</th><th>Closure</th></tr></thead><tbody>';
+    rows.forEach(function (x) {
+      tr += x.rep; tc += x.cl; to += x.op;
+      var p = Math.round(x.cl / x.rep * 100);
+      h += '<tr class="' + (S.type === x.t ? 'bs-sel' : '') + '"><td><button type="button" class="bs-link" data-type="' + E(x.t) + '">' + E(x.t) + '</button></td><td class="num">' + x.rep + '</td><td class="num">' + x.cl + '</td><td class="num">' + x.op + '</td><td class="nw"><span class="bs-bar" aria-hidden="true"><span style="width:' + p + '%"></span></span>' + p + '%</td></tr>';
+    });
+    var tp = tr ? Math.round(tc / tr * 100) : 0;
+    h += '</tbody><tfoot><tr><td>Total</td><td class="num">' + tr + '</td><td class="num">' + tc + '</td><td class="num">' + to + '</td><td>' + tp + '%</td></tr></tfoot>';
+    $('bs-type-tbl').innerHTML = h;
+  }
+
+  function detailRows() {
+    var q = S.q.toLowerCase();
+    var rows = VIEW.filter(function (e) {
+      if (S.status === 'open' && e.closed) return false;
+      if (S.status === 'closed' && !e.closed) return false;
+      if (q && (e.disp + ' ' + e.shaft + ' ' + e.type + ' ' + e.fault).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    rows.sort(function (a, b) {
+      if (a.closed !== b.closed) return a.closed ? 1 : -1;
+      return a.closed ? b.start - a.start : a.start - b.start;   // open: oldest first · closed: newest first
+    });
+    return rows;
+  }
+  function drawDetail() {
+    var rows = detailRows(), shown = rows.slice(0, S.limit);
+    $('bs-count').textContent = '· ' + rows.length + ' record' + (rows.length === 1 ? '' : 's');
+    var h = '<thead><tr><th>Status</th><th>Equipment</th><th>Shaft</th><th>Type</th><th>Reported</th><th>Reported fault</th><th>Closed at</th><th class="num">Duration</th></tr></thead><tbody>';
+    if (!shown.length) h += '<tr><td colspan="8" class="bs-empty">No breakdowns match the current filters.</td></tr>';
+    shown.forEach(function (e) {
+      var chip = e.closed ? '<span class="bs-chip closed"><i class="fas fa-check"></i> Closed</span>'
+        : '<span class="bs-chip ' + (e.age >= 72 ? 'old' : 'open') + '"><i class="fas fa-circle-exclamation"></i> Open</span>';
+      var dur = e.closed ? fmtH(e.down != null ? e.down : e.hours) : 'open ' + fmtH(e.age);
+      var f = e.fault.length > 90 ? e.fault.slice(0, 88) + '…' : e.fault;
+      h += '<tr><td>' + chip + '</td><td class="nw"><strong>' + E(e.disp || e.id) + '</strong></td><td class="nw">' + E(e.shaft || '—') + '</td><td class="nw">' + E(e.type) + '</td><td class="nw">' + E(fmtDT(e.start)) + '</td><td class="wrap" title="' + E(e.fault) + '">' + E(f || '—') + '</td><td class="nw">' + (e.closed ? E(e.end ? fmtDT(e.end) : '—') + '<br><span class="bs-hint">' + E(e.how) + '</span>' : '—') + '</td><td class="num nw">' + E(dur) + '</td></tr>';
+    });
+    $('bs-tbl').innerHTML = h + '</tbody>';
+    var more = $('bs-more-wrap');
+    if (rows.length > S.limit) { more.hidden = false; $('bs-more').textContent = 'View more (' + (rows.length - S.limit) + ' more)'; }
+    else more.hidden = true;
+  }
+
+  function exportCsv() {
+    var rows = detailRows();
+    var L = [['Status', 'Equipment', 'Shaft', 'Equipment type', 'Reported', 'Reported fault', 'Closed at', 'Closure basis', 'Time to close (h)', 'Downtime logged (h)', 'Open age (h)']];
+    rows.forEach(function (e) {
+      L.push([e.closed ? 'Closed' : 'Open', e.disp || e.id, e.shaft, e.type, fmtDT(e.start), e.fault, e.closed && e.end ? fmtDT(e.end) : '', e.closed ? e.how : '',
+        e.hours != null ? e.hours.toFixed(2) : '', e.down != null ? e.down.toFixed(2) : '', e.age != null ? e.age.toFixed(1) : '']);
+    });
+    var safe = function (v) { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; };
+    var body = '\ufeff' + L.map(function (r) { return r.map(function (v) { return '"' + safe(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([body], { type: 'text/csv;charset=utf-8;' }));
+    a.href = url; a.download = 'rbe_breakdown_status_' + S.p + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+  }
+
+  /* ---------- wiring ---------- */
+  function save() { try { localStorage.setItem(LS_KEY, JSON.stringify({ p: S.p, type: S.type })); } catch (e) {} }
+  function syncSeg() {
+    var btns = document.querySelectorAll('#bs-card .bs-seg button');
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-p') === S.p ? 'true' : 'false');
+    var st = $('bs-status'); if (st) st.value = S.status;
+  }
+  function refresh(full) {
+    if (full !== false && !build()) { var rg = $('bs-range'); if (rg) rg.textContent = 'Waiting for data…'; return; }
+    ready = true; syncSeg();
+    try { render(); } catch (e) { console.warn('[RBE] breakdown status', e); }
+  }
+  function visible() { var s = $('dashboard'); return !!s && !s.classList.contains('hidden'); }
+  function schedule() {
+    if (!visible()) { dirty = true; return; }
+    clearTimeout(timer);
+    timer = setTimeout(function () { dirty = false; refresh(true); }, 150);
+  }
+  function setStatus(v) { S.status = v; S.limit = 15; syncSeg(); drawDetail(); }
+
+  function init() {
+    var card = $('bs-card'); if (!card) return;
+    BODY_HTML = $('bs-body').innerHTML;
+    card.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target : null; if (!t) return;
+      var b = t.closest('[data-p]');
+      if (b && card.contains(b)) { S.p = b.getAttribute('data-p'); S.limit = 15; save(); refresh(false); return; }
+      var k = t.closest('[data-f]');
+      if (k) { setStatus(k.getAttribute('data-f')); var tb = $('bs-tbl'); if (tb && tb.scrollIntoView) tb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+      var ty = t.closest('[data-type]');
+      if (ty) { var v = ty.getAttribute('data-type'); S.type = S.type === v ? '' : v; S.limit = 15; save(); refresh(false); return; }
+      if (t.closest('[data-older]')) { S.p = 'year'; S.status = 'open'; S.limit = 15; save(); refresh(false); return; }
+      if (t.closest('#bs-more')) { S.limit = 500; drawDetail(); return; }
+      if (t.closest('#bs-export')) { exportCsv(); }
+    });
+    $('bs-type').addEventListener('change', function () { S.type = this.value; S.limit = 15; save(); refresh(false); });
+    $('bs-status').addEventListener('change', function () { setStatus(this.value); });
+    $('bs-q').addEventListener('input', function () { S.q = this.value; S.limit = 15; drawDetail(); });
+    if (window.MutationObserver) {
+      var kg = $('kpi-grid'); if (kg) new MutationObserver(schedule).observe(kg, { childList: true });
+      var sec = $('dashboard'); if (sec) new MutationObserver(function () { if (dirty && visible()) schedule(); }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(function () { if (ready && visible()) refresh(false); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+    window.addEventListener('rbe:data-updated', schedule);
+    document.addEventListener('change', function (e) { var id = e.target && e.target.id; if (id === 'shaft-filter' || id === 'type-filter' || id === 'trend-period') setTimeout(schedule, 80); });
+    [800, 2500, 6000].forEach(function (ms) { setTimeout(schedule, ms); });
+    syncSeg(); schedule();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 
