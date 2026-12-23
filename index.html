@@ -1276,6 +1276,55 @@ table td{vertical-align:middle}
 .fc .fc-daygrid-more-link{font-size:.72rem;font-weight:700;margin-left:6px;color:var(--primary-600)}
 #v23-fab{right:84px;bottom:28px}
 </style>
+<style id="layout-2026">
+:root{--s1:8px;--s2:16px;--s3:24px;--primary:#1f4e79;--primary-600:#1f4e79;--primary-light:#4f7ea8;--glass:rgba(255,255,255,.72);--line:rgba(100,116,139,.2);--purple:#1f4e79;--info:#1f4e79}
+[data-theme="dark"]{--primary:#8fb8e0;--primary-600:#6d9cca;--glass:rgba(23,32,51,.72);--purple:#8fb8e0;--info:#8fb8e0}
+body{background:linear-gradient(160deg,#e8eef5,#f6f8fb 45%,#e5ecf3) fixed}
+[data-theme="dark"] body,body[data-theme="dark"]{background:linear-gradient(160deg,#0b1220,#101a2c 50%,#0b1220) fixed}
+.main .container{max-width:1440px;margin-inline:auto}
+.main .card,.kpi-card,.acc{background:var(--glass)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(15,23,42,.05)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.main .card{padding:var(--s3);margin-bottom:var(--s2)}
+.main .header-bar{background:var(--glass);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:none;margin:0 0 var(--s2);padding:var(--s2) var(--s3);gap:var(--s2)}
+.header-bar h1{color:var(--text);font-size:1.3rem}
+.header-bar .dash-filters label{color:var(--text-3)}
+.header-bar .dash-filters select{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.header-bar .dash-filters .btn{background:var(--surface)!important;color:var(--primary)!important;border:1px solid var(--border)!important}
+.header-bar .dash-filters .btn:last-child{background:#1f4e79!important;color:#fff!important}
+.header-bar .filter-chip{background:transparent;color:var(--text-3);border:0}
+.compliance-bar{display:none!important}
+.summary-alert-bar{border-radius:12px;margin:0 0 var(--s2)!important}
+.main .kpi-grid{gap:var(--s2);margin-bottom:var(--s2);grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.main .kpi-card{align-items:flex-start!important;text-align:left!important;min-height:104px!important;padding:var(--s2)!important}
+.kpi-card::before,.kpi-card i,.kpi-card.clickable::after,#ri-kpis .kpi-card.clickable::after{display:none!important}
+.main .kpi-card h2{color:var(--text);font-size:1.7rem!important;margin:0 0 4px}
+.main .kpi-card.red h2{color:var(--danger)}.main .kpi-card.orange h2{color:var(--warning)}
+.main .kpi-card p{font-size:.82rem;text-transform:none;letter-spacing:0}
+.kpi-card:hover{transform:none}.kpi-card.clickable:hover{outline:0;border-color:var(--primary-light)!important}
+.acc{margin-bottom:var(--s2)}
+.acc>summary,.acc-in>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--s2);font-weight:700}
+.acc>summary{padding:var(--s2) var(--s3)}
+.acc>summary small{font-weight:500;color:var(--text-3)}
+.acc>summary::after,.acc-in>summary::after{content:"+";margin-left:auto;font-size:1.3rem;color:var(--text-3)}
+.acc[open]>summary::after,.acc-in[open]>summary::after{content:"\2212"}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible,.menu-group-label:focus-visible{outline:2px solid var(--primary-light);outline-offset:-2px}
+.acc-body{padding:0 var(--s2) var(--s2)}
+.acc-body .card{box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+#acc-status .bs-card{border:0!important;background:transparent!important;padding:var(--s1);margin:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.acc-in{border-top:1px solid var(--line);margin-top:var(--s2)}.acc-in>summary{padding:var(--s2) 0}
+.bs-charts,.bs-grid2{grid-template-columns:minmax(0,1fr)!important;gap:var(--s2)}
+.bs-charts>.bs-box:nth-child(2),.bs-grid2>.bs-box:first-child{display:none!important}
+.chart-container{height:280px}
+.main table th{background:transparent!important;color:var(--text-3);font-size:.78rem;font-weight:600;text-transform:none;letter-spacing:0;border-bottom:1px solid var(--border)}
+.main table td{padding:10px 12px;border-bottom:1px solid var(--line)}
+.main table tbody tr:hover{background:var(--primary-soft)}
+#sidebar-menu li.menu-group-label{cursor:pointer;display:flex;justify-content:space-between;opacity:.85;text-transform:none;font-size:.8rem;letter-spacing:0}
+#sidebar-menu li.menu-group-label::after{content:"\2212"}
+#sidebar-menu li.menu-group-label[aria-expanded="false"]::after{content:"+"}
+.sidebar:not(.collapsed):not(.searching) #sidebar-menu li.grp-shut{display:none!important}
+.sidebar.collapsed #sidebar-menu li.menu-group-label{pointer-events:none}
+@media(max-width:700px){.main .card{padding:var(--s2)}.acc>summary small{display:none}}
+</style>
 </head>
 <body>
 <noscript><div style="padding:1rem;background:#fef2f2;color:#991b1b;font:600 14px Inter,sans-serif;text-align:center;">RBE Monitor needs JavaScript enabled to run.</div></noscript>
@@ -1331,26 +1380,11 @@ table td{vertical-align:middle}
       </div>
 
       <ul id="sidebar-menu">
-        <li class="menu-group-label" data-group="overview">Overview</li>
+        <li class="menu-group-label" data-group="overview" role="button" tabindex="0" aria-expanded="true">Overview</li>
         <li class="active" data-section="dashboard" data-tooltip="Dashboard" data-keywords="dashboard home overview kpi">
           <i class="fas fa-tachometer-alt"></i><span class="menu-label">Dashboard</span>
         </li>
-
-        <li class="menu-group-label" data-group="analytics">Monitoring &amp; Analytics</li>
-        <li data-section="text-mining" data-roles="admin,operations,reliability" data-tooltip="Text Mining & Anomaly" data-keywords="text mining anomaly nlp failure pattern">
-          <i class="fas fa-brain"></i><span class="menu-label">Text Mining &amp; Anomaly</span>
-        </li>
-        <li data-section="reliability-improvement" data-roles="admin,operations,reliability,executive" data-tooltip="Reliability Improvement" data-keywords="reliability data quality open breakdowns 90 day mtbf mttr repeat failures failure classification shift start">
-          <i class="fas fa-chart-line"></i><span class="menu-label">Reliability Improvement</span>
-        </li>
-        <li data-section="reliability-center" data-roles="admin,operations,reliability,executive" data-tooltip="Reliability Center" data-keywords="reliability center health score rul mttf">
-          <i class="fas fa-industry"></i><span class="menu-label">Reliability Center</span>
-        </li>
-
-        <li class="menu-group-label" data-group="operations">Operations</li>
-        <li data-section="search-status" data-tooltip="Search History" data-keywords="search history fault reason equipment">
-          <i class="fas fa-search"></i><span class="menu-label">Search History</span>
-        </li>
+        <li class="menu-group-label" data-group="capture" role="button" tabindex="0" aria-expanded="true">1. Capture</li>
         <li data-section="import-spreadsheet" data-roles="admin,operations,reliability" data-tooltip="Import Excel / PDF" data-keywords="import excel pdf breakdown checklist work order spreadsheet">
           <i class="fas fa-file-upload"></i><span class="menu-label">Import Reports</span>
         </li>
@@ -1360,8 +1394,20 @@ table td{vertical-align:middle}
         <li data-section="add-equipment" data-roles="admin,operations,reliability" data-tooltip="New Equipment" data-keywords="new equipment add asset">
           <i class="fas fa-plus-circle"></i><span class="menu-label">+ New Equipment</span>
         </li>
-
-        <li class="menu-group-label" data-group="assets">Assets &amp; Planning</li>
+        <li class="menu-group-label" data-group="analyse" role="button" tabindex="0" aria-expanded="true">2. Analyse</li>
+        <li data-section="search-status" data-tooltip="Search History" data-keywords="search history fault reason equipment">
+          <i class="fas fa-search"></i><span class="menu-label">Search History</span>
+        </li>
+        <li data-section="text-mining" data-roles="admin,operations,reliability" data-tooltip="Text Mining & Anomaly" data-keywords="text mining anomaly nlp failure pattern">
+          <i class="fas fa-brain"></i><span class="menu-label">Text Mining &amp; Anomaly</span>
+        </li>
+        <li data-section="reliability-improvement" data-roles="admin,operations,reliability,executive" data-tooltip="Reliability Improvement" data-keywords="reliability data quality open breakdowns 90 day mtbf mttr repeat failures failure classification shift start">
+          <i class="fas fa-chart-line"></i><span class="menu-label">Reliability Improvement</span>
+        </li>
+        <li data-section="reliability-center" data-roles="admin,operations,reliability,executive" data-tooltip="Reliability Center" data-keywords="reliability center health score rul mttf">
+          <i class="fas fa-industry"></i><span class="menu-label">Reliability Center</span>
+        </li>
+        <li class="menu-group-label" data-group="plan" role="button" tabindex="0" aria-expanded="true">3. Plan</li>
         <li data-section="manage-equipment" data-tooltip="Equipment Register" data-keywords="equipment register assets fleet">
           <i class="fas fa-tools"></i><span class="menu-label">Equipment Register</span>
         </li>
@@ -1372,11 +1418,11 @@ table td{vertical-align:middle}
         <li data-section="calendar" data-tooltip="Calendar" data-keywords="calendar schedule events">
           <i class="fas fa-calendar"></i><span class="menu-label">Calendar</span>
         </li>
-
-        <li class="menu-group-label" data-group="reporting">Reporting &amp; Governance</li>
+        <li class="menu-group-label" data-group="report" role="button" tabindex="0" aria-expanded="true">4. Report</li>
         <li data-section="operations-report" data-tooltip="Operations Report" data-keywords="operations report status problem high risk">
           <i class="fas fa-file-alt"></i><span class="menu-label">Operations Report</span>
         </li>
+        <li class="menu-group-label" data-group="admin" role="button" tabindex="0" aria-expanded="true">Administration</li>
         <li data-section="audit-log" data-roles="admin,executive" data-tooltip="Audit Trail" data-keywords="audit trail log compliance">
           <i class="fas fa-shield-alt"></i><span class="menu-label">Audit Trail</span>
         </li>
@@ -1389,7 +1435,6 @@ table td{vertical-align:middle}
         <li data-section="enterprise-support" data-roles="admin,executive,reliability" data-tooltip="Support & Platform" data-keywords="support governance platform">
           <i class="fas fa-headset"></i><span class="menu-label">Support &amp; Platform</span>
         </li>
-
         <li id="logout-btn" data-tooltip="Logout">
           <i class="fas fa-sign-out-alt"></i><span class="menu-label">Logout</span>
         </li>
@@ -1474,6 +1519,9 @@ table td{vertical-align:middle}
           </div>
 
           <div class="kpi-grid" id="kpi-grid"></div>
+<details class="acc" id="acc-status" open>
+<summary><span>1. Review breakdowns</span><small>Reported and closed, by period and type</small></summary>
+<div class="acc-body">
           <!-- BREAKDOWN STATUS: REPORTED vs CLOSED (v2.8.3) -->
           <div class="card bs-card" id="bs-card" aria-labelledby="bs-title">
             <div class="bs-head">
@@ -1522,7 +1570,9 @@ table td{vertical-align:middle}
               </div>
             </div>
 
-            <div class="bs-detail-head">
+            <details class="acc-in" id="acc-register">
+<summary>2. Work the breakdown register</summary>
+<div class="bs-detail-head">
               <h3><i class="fas fa-list-check"></i> Breakdown register <span id="bs-count" class="bs-hint"></span></h3>
               <div class="bs-controls">
                 <label class="bs-lab" for="bs-status">Status
@@ -1539,9 +1589,15 @@ table td{vertical-align:middle}
             <div style="text-align:center;margin-top:.75rem;" id="bs-more-wrap" hidden>
               <button type="button" class="btn btn-primary" id="bs-more" style="padding:0.45rem 1rem;">View more</button>
             </div>
+</details>
           </div>
 
 
+</div>
+</details>
+<details class="acc" id="acc-trends">
+<summary><span>3. Study performance trends</span><small>Availability and downtime</small></summary>
+<div class="acc-body">
           <!-- Trend period selector -->
           <div class="card" style="padding:0.85rem 1.15rem;margin-bottom:1rem;">
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
@@ -1590,6 +1646,8 @@ table td{vertical-align:middle}
             <div class="chart-container"><canvas id="mttfChart"></canvas></div>
           </div>
 
+          </div>
+</details>
           <div class="card dash-hide" id="dash-card-upcoming" hidden style="border-left:6px solid var(--info);">
             <div class="table-toolbar">
               <h2 style="margin:0;"><i class="fas fa-wrench"></i> Upcoming &amp; Overdue Maintenance</h2>
@@ -4756,7 +4814,7 @@ table td{vertical-align:middle}
           type: 'doughnut',
           data: {
             labels: ['Excellent', 'Good', 'Fair', 'Poor', 'Critical'],
-            datasets: [{ data: [bands.excellent, bands.good, bands.fair, bands.poor, bands.critical], backgroundColor: ['#16a34a','#65a30d','#ea580c','#dc2626','#7f1d1d'], borderWidth: 2, borderColor: '#fff' }]
+            datasets: [{ data: [bands.excellent, bands.good, bands.fair, bands.poor, bands.critical], backgroundColor: ['#1f4e79','#4f7ea8','#93aac2','#d97706','#b91c1c'], borderWidth: 2, borderColor: '#fff' }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
         });
@@ -5173,8 +5231,8 @@ table td{vertical-align:middle}
     lineChart('availTrendChart', [{
       label: 'Fleet availability %',
       data: availData.length ? availData : [100],
-      borderColor: '#1d4ed8',
-      backgroundColor: 'rgba(29,78,216,0.12)',
+      borderColor: '#1f4e79',
+      backgroundColor: 'rgba(31,78,121,0.10)',
       fill: true,
       tension: 0.3,
       pointRadius: 3,
@@ -5198,7 +5256,7 @@ table td{vertical-align:middle}
       {
         label: 'Breakdowns opened',
         data: breakdownData.length ? breakdownData : [0],
-        borderColor: '#ea580c',
+        borderColor: '#8a9bb0',
         backgroundColor: 'transparent',
         fill: false,
         tension: 0.25,
@@ -5210,7 +5268,7 @@ table td{vertical-align:middle}
       {
         label: 'Closures (fixed)',
         data: closeData.length ? closeData : [0],
-        borderColor: '#16a34a',
+        borderColor: '#4f7ea8',
         backgroundColor: 'transparent',
         fill: false,
         tension: 0.25,
@@ -7314,7 +7372,7 @@ table td{vertical-align:middle}
         const levelLabels = Object.keys(analysis.levelCounts).sort((a, b) => analysis.levelCounts[b] - analysis.levelCounts[a]);
         window._tmLevelChart = new Chart(levelCanvas, {
           type: 'bar',
-          data: { labels: levelLabels.length ? levelLabels : ['No data'], datasets: [{ data: levelLabels.map(l => analysis.levelCounts[l]), backgroundColor: '#1d4ed8', borderRadius: 6 }] },
+          data: { labels: levelLabels.length ? levelLabels : ['No data'], datasets: [{ data: levelLabels.map(l => analysis.levelCounts[l]), backgroundColor: '#1f4e79', borderRadius: 6 }] },
           options: { responsive: true, maintainAspectRatio: false, onClick: (e, els) => { if (els.length) tmDrill('level', levelLabels[els[0].index]); }, onHover: (e, els) => { try { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; } catch (x) {} }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
         });
       }
@@ -11935,7 +11993,7 @@ window.RBE = {
   function drawCharts(r, cl, op) {
     if (typeof Chart === 'undefined') return;
     var tx = css('--text-3', '#64748b'), gr = css('--border-light', '#e2e8f0');
-    var cG = '#15803d', cO = '#c2410c';
+    var cG = '#7d97b3', cO = '#d97706';
     var b = buckets(r);
     VIEW.forEach(function (e) {
       for (var i = 0; i < b.length; i++) {
@@ -14223,6 +14281,30 @@ export default {
   new MutationObserver(function(l){l.forEach(function(m){
     if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk);
   });}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<script id="layout-2026-js">
+(function(){
+  var menu=document.getElementById('sidebar-menu');
+  if(menu){
+    var heads=[].slice.call(menu.querySelectorAll('.menu-group-label'));
+    var members=function(h){var a=[],n=h.nextElementSibling;while(n&&!n.classList.contains('menu-group-label')&&n.id!=='logout-btn'){a.push(n);n=n.nextElementSibling;}return a;};
+    var set=function(h,open){h.setAttribute('aria-expanded',open);members(h).forEach(function(li){li.classList.toggle('grp-shut',!open);});};
+    var openActive=function(){heads.forEach(function(h){if(members(h).some(function(li){return li.classList.contains('active');}))set(h,true);});};
+    heads.forEach(function(h){
+      set(h,h.dataset.group!=='admin');
+      h.addEventListener('click',function(){set(h,h.getAttribute('aria-expanded')!=='true');});
+      h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click();}});
+    });
+    openActive();
+    new MutationObserver(function(m){if(m.some(function(r){return r.target.classList.contains('active')&&!String(r.oldValue).split(' ').includes('active');}))openActive();}).observe(menu,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+    var q=document.getElementById('menu-search');
+    if(q)q.addEventListener('input',function(){document.getElementById('sidebar').classList.toggle('searching',!!q.value.trim());});
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest('#bs-kpis .kpi-card,[data-older]')){var r=document.getElementById('acc-register');if(r)r.open=true;}
+  },true);
+  document.addEventListener('toggle',function(e){if(e.target.open)setTimeout(function(){window.dispatchEvent(new Event('resize'));},50);},true);
 })();
 </script>
 </body>
