@@ -1338,6 +1338,12 @@ body{background-attachment:scroll!important}
 .hamburger{display:none!important}
 .main .header-bar{position:static;flex-direction:column;align-items:stretch;margin:10px 0!important;padding:12px!important;gap:10px;width:100%}
 .header-bar h1{font-size:1.15rem;line-height:1.25}
+/* iPhone date and time fields: same size as the other inputs */
+.form-group{min-width:0;max-width:100%}
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-webkit-appearance:none!important;appearance:none!important;display:block;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:48px;min-height:48px!important;line-height:1.4;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
+input::-webkit-datetime-edit{padding:0;text-align:left}
+.main select,.main input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]){min-height:48px}
 .header-bar .dash-filters{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
 .header-bar .dash-filters label{display:none}
 .header-bar .dash-filters select,.header-bar .dash-filters .btn{width:100%;min-width:0!important;margin:0;justify-content:center}
