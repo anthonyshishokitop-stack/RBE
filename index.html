@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>RBE Monitor Enterprise 2.8.3 | Reliability Improvement</title>
   <meta name="description" content="RBE operational reliability monitoring, equipment status, maintenance planning and reporting."/>
 
@@ -1324,6 +1324,69 @@ summary:focus-visible,.menu-group-label:focus-visible{outline:2px solid var(--pr
 .sidebar:not(.collapsed):not(.searching) #sidebar-menu li.grp-shut{display:none!important}
 .sidebar.collapsed #sidebar-menu li.menu-group-label{pointer-events:none}
 @media(max-width:700px){.main .card{padding:var(--s2)}.acc>summary small{display:none}}
+</style>
+<style id="phone-layer">
+#mnav{display:none}
+@media (max-width:700px),(max-width:950px) and (max-height:500px){
+:root{--nav:calc(60px + env(safe-area-inset-bottom,0px))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:auto;min-height:100%;overflow-x:hidden}
+body{background-attachment:scroll!important}
+.wrapper,.main,.main .container,.main section{min-width:0;max-width:100%}
+.main{padding:0!important;overflow:visible}
+.main .container{padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) calc(var(--nav) + 76px) max(10px,env(safe-area-inset-left,0px))!important}
+.hamburger{display:none!important}
+.main .header-bar{position:static;flex-direction:column;align-items:stretch;margin:10px 0!important;padding:12px!important;gap:10px;width:100%}
+.header-bar h1{font-size:1.15rem;line-height:1.25}
+.header-bar .dash-filters{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+.header-bar .dash-filters label{display:none}
+.header-bar .dash-filters select,.header-bar .dash-filters .btn{width:100%;min-width:0!important;margin:0;justify-content:center}
+.header-bar .filter-chip{grid-column:1/-1;text-align:center}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important;max-width:100%}
+input:not([type=checkbox]):not([type=radio]),select,.btn,.main button,.modal button,.ri-tab{min-height:44px}
+textarea{width:100%}
+.main h2{font-size:1.1rem;line-height:1.3}.main h3{font-size:1rem}
+.main .card{padding:12px;margin-bottom:12px;border-radius:12px!important;min-width:0}
+.main .card,.kpi-card,.acc{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.main .card [style*="grid-template-columns"],.modal [style*="grid-template-columns"],.user-form-grid,.mw-form-row,.ri-two{grid-template-columns:minmax(0,1fr)!important}
+.main .kpi-grid,#ri-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+.main .kpi-card{min-height:92px!important;padding:12px!important}
+.main .kpi-card h2,#ri-kpis .kpi-card h2,#reliability-kpi-grid .kpi-card.clickable h2{font-size:1.4rem!important;white-space:normal;overflow-wrap:anywhere}
+.main .kpi-card p{font-size:.75rem;line-height:1.3}
+.summary-alert-bar{flex-direction:column;align-items:stretch!important;gap:8px}
+.summary-alert-bar .bar-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.summary-alert-bar .bar-actions>span{grid-column:1/-1}
+.ri-tabs{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}.ri-tab{flex:0 0 auto}
+.acc>summary,.acc-in>summary{min-height:48px}.acc>summary{padding:10px 12px}.acc-body{padding:0 8px 10px}
+.chart-container{height:240px!important;min-width:0;position:relative}
+.main table,.modal table,.rd-body table{display:block;width:100%!important;max-width:100%;min-width:0!important;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.main table th,.modal table th{white-space:nowrap}
+.main table td,.modal table td{padding:8px 10px;min-width:88px;font-size:.82rem}
+.main .fc table{display:table;overflow:visible}.main .fc table td{min-width:0;padding:0}
+.fc .fc-toolbar{flex-direction:column;gap:8px}.fc .fc-toolbar-title{font-size:1.05rem!important}
+.fc .ev span{display:none}.fc .ev{padding:2px}.fc .fc-daygrid-event{margin:1px}
+.mw-grid{min-width:760px}
+.modal{padding:0!important;align-items:flex-end!important;justify-content:center}
+.modal .modal-content,#equip-list-modal .modal-content,#equip-detail-modal .modal-content,#breakdown-detail-modal .modal-content{width:100%!important;max-width:100%!important;margin:0!important;max-height:92vh!important;max-height:92dvh!important;overflow-y:auto;border-radius:16px 16px 0 0!important;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px))!important}
+.sidebar,.sidebar.collapsed{width:86vw!important;max-width:300px;height:100vh;height:100dvh}
+#sidebar-menu{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:var(--nav)}
+#sidebar-menu li{min-height:46px}
+#sidebar-close-mobile{min-width:44px;min-height:44px}
+#v23-fab{left:10px!important;right:auto!important;bottom:calc(var(--nav) + 10px)!important}
+#v23-fab button{min-height:40px}
+#rbe-chat-fab{right:10px!important;bottom:calc(var(--nav) + 8px)!important;width:48px;height:48px}
+#rbe-chat-panel{left:6px!important;right:6px!important;width:auto!important;bottom:calc(var(--nav) + 64px)!important;height:calc(100vh - var(--nav) - 80px)!important;height:calc(100dvh - var(--nav) - 80px)!important}
+.toast{left:10px!important;right:10px!important;bottom:calc(var(--nav) + 68px)!important;max-width:none}
+#auth-section{padding:16px;min-height:100dvh}.auth-card{width:100%;max-width:420px;padding:24px 18px}
+#app #mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:990;height:var(--nav);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--border)}
+#mnav button{flex:1;min-width:0;border:0;border-top:3px solid transparent;background:none;color:var(--text-3);font:600 .7rem/1.2 Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+#mnav button i{font-size:1.15rem}
+#mnav button[aria-current="page"]{color:var(--primary);border-top-color:var(--primary);background:var(--primary-soft)}
+#mnav button:focus-visible{outline:2px solid var(--primary);outline-offset:-4px}
+body.modal-open #mnav{display:none}
+}
+@media (max-width:340px){.header-bar .dash-filters,.summary-alert-bar .bar-actions{grid-template-columns:minmax(0,1fr)}}
+@media print{#mnav{display:none!important}}
 </style>
 </head>
 <body>
@@ -14305,6 +14368,40 @@ export default {
     if(e.target.closest('#bs-kpis .kpi-card,[data-older]')){var r=document.getElementById('acc-register');if(r)r.open=true;}
   },true);
   document.addEventListener('toggle',function(e){if(e.target.open)setTimeout(function(){window.dispatchEvent(new Event('resize'));},50);},true);
+})();
+</script>
+<script id="phone-nav">
+(function(){
+  var app=document.getElementById('app'),menu=document.getElementById('sidebar-menu');
+  if(!app||!menu)return;
+  var items=[['dashboard','fa-tachometer-alt','Home'],['add-status','fa-edit','Log'],['search-status','fa-search','Search'],['operations-report','fa-file-alt','Report'],['','fa-bars','Menu']];
+  var nav=document.createElement('nav');nav.id='mnav';nav.setAttribute('aria-label','Quick navigation');
+  function li(s){return menu.querySelector('li[data-section="'+s+'"]');}
+  items.forEach(function(it){
+    var b=document.createElement('button');b.type='button';b.dataset.go=it[0];
+    b.innerHTML='<i class="fas '+it[1]+'" aria-hidden="true"></i><span>'+it[2]+'</span>';
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(!it[0]){var sb=document.getElementById('sidebar');
+        if(sb.classList.contains('open'))document.getElementById('sidebar-close-mobile').click();
+        else document.getElementById('hamburger-btn').click();return;}
+      var t=li(it[0]);if(t){t.click();window.scrollTo(0,0);}
+    });
+    nav.appendChild(b);
+  });
+  app.appendChild(nav);
+  function sync(){
+    Array.prototype.forEach.call(nav.children,function(b){
+      var s=b.dataset.go;if(!s)return;var t=li(s);
+      var off=!t||t.classList.contains('hidden')||t.style.display==='none'&&!document.getElementById('menu-search').value;
+      b.style.display=off?'none':'';
+      if(t&&t.classList.contains('active'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    });
+  }
+  new MutationObserver(sync).observe(menu,{subtree:true,attributes:true,attributeFilter:['class','style']});
+  sync();
+  /* redraw charts and calendar after rotating the phone */
+  window.addEventListener('orientationchange',function(){setTimeout(function(){window.dispatchEvent(new Event('resize'));},300);});
 })();
 </script>
 </body>
